@@ -1,0 +1,29 @@
+
+body.quick main{display:none!important}body:not(.quick) #workspace{display:none}
+#workspace{max-width:1580px;margin:auto;padding:14px 2%;display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:14px;align-items:start;background:#f2f6f8;height:100dvh;overflow:auto}
+#workspace *{box-sizing:border-box}#workViz{min-width:0;border-radius:16px;overflow:hidden;background:white;position:sticky;top:0}#workViz canvas{height:calc(100dvh - 30px);min-height:250px}
+#workBox{background:white;border-radius:16px;padding:17px}#workspace button,#workspace select{min-height:44px;font:inherit;font-size:14px;padding:6px 10px;border-radius:10px;border:1px solid #c1d1d6;background:#fff;color:#173746}
+#workspace .qgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}#workspace .qgrid select{display:block;width:100%;margin-top:4px}
+#workspace label{display:block;color:#375563;font-size:13px;min-width:0}
+#workspace .qrow{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:8px}#workspace #ret{font-weight:600;color:#036957}
+#workspace #qnum{font-size:21px;font-weight:bold;color:#007362}
+#workspace #qname{font-size:16px;font-weight:bold}
+#workspace .qfull{width:100%;margin:0;min-height:42px}
+#workspace .qbtn{display:flex;gap:6px}#workspace .qbtn button{flex:1}
+#workspace button[aria-pressed=true],#workspace .qbtn #applyPreview{background:#006958;color:white}
+#workspace #zones{height:min(85dvh,720px);grid-template-rows:repeat(4,minmax(0,1fr))}
+#workspace #zones button{min-width:0;min-height:0;background:var(--bg);color:#123646;display:flex;flex-direction:column;justify-content:space-evenly;border-radius:5px;border:1px solid #b4c7cb;padding:4px}
+#workspace #zones button[aria-pressed=true]{outline:3px solid #007261;outline-offset:-3px}
+#workspace #zones svg{height:55%;max-width:100%;aspect-ratio:auto}#workspace #zones button b{width:100%}
+#workspace .qhelp{color:#43606d;font-size:13px;margin-top:12px;line-height:1.55}
+#toggleQuick{position:sticky;top:4px;margin:6px 0;z-index:7;background:#005f52;color:#fff;border-radius:9px;padding:10px 14px}
+#workspace button:focus-visible,#workspace select:focus-visible{outline:3px solid #176fbd}
+@media(max-width:1050px) and (orientation:portrait), (max-width:680px){#workspace{display:block;padding:6px 10px;--h:clamp(205px,calc(100dvh - 393px),760px)}
+#workViz{z-index:2}#workViz canvas,#workspace #zones{height:var(--h);min-height:0}
+#workBox{padding:10px 12px;margin-top:6px}#workspace .qgrid{gap:5px 10px;margin:4px 0 8px}#workspace .qgrid select{margin-top:1px}#workspace .qrow{margin:0}#workspace #qnum{font-size:16px}#workspace #qname{font-size:14px}
+#workspace #zones button{padding:4px;font-size:12px}#workspace #zones em{display:none}#workspace #zones svg{height:48%}#workspace .qhelp{margin-top:8px}
+#workspace #zones button b{display:block}
+#workspace .layers button{min-height:38px;padding:3px 7px}#workspace .overlay{font-size:11px}
+}
+@media(max-height:610px) and (orientation:landscape){#workspace{grid-template-columns:minmax(0,1fr) 298px;padding:4px;gap:5px}#workBox{padding:6px}#workspace .qrow,#workspace .qgrid{margin:0;gap:2px}#workspace #zones em,.qhelp{display:none}#workspace #zones button{font-size:12px}#workspace #qnum{font-size:15px}#workspace #qname{font-size:13px}#workViz canvas{height:calc(100dvh - 12px)}}
+#workspace button:disabled{opacity:.5}@media(max-height:670px){#workspace .qhelp{display:none}#workspace .qrow{margin:0}#workspace .qgrid{gap:4px;margin:0}#workspace .qgrid select{margin-top:0;min-height:40px}#workspace button{min-height:40px}#workspace .qfull{min-height:32px}#workspace #qnum{font-size:14px}#workBox{margin-top:3px;padding:5px 9px}#workspace .layers button{min-height:33px}}@media(orientation:portrait) and (max-height:720px){#workspace{--h:clamp(190px,calc(100dvh - 358px),330px)}}@media(orientation:landscape) and (max-height:450px){#workspace{grid-template-columns:minmax(0,1fr) 310px}#workspace .qgrid{grid-template-columns:1fr 1fr}#workspace .qbtn button{padding:2px;font-size:13px}}

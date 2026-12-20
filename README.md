@@ -18,6 +18,14 @@ Building controls engineers and researchers can compare two thermostat policies 
 
 **Reading the chart.** The solid teal line rises while the room is empty. Only temperatures outside the shaded 20–24 °C band during the occupancy bars count toward discomfort. With seed 42, waiting until arrival to cool saves 35.71 kWh over the week but leaves 6 of 44 occupied hours outside the band.
 
+## [3D lighting in four buildings](https://labs.atrn.ai/demo/building-gym/lighting/studio.html)
+
+Switch between the operating console, TalTech and three European façades. Change time and occupancy to compare simulated output. Only TalTech includes room geometry. See [model and image credits](lighting/NOTICE.md). [Try 20,000 simulated fixtures](https://labs.atrn.ai/demo/building-gym/campus/fleet.html) and undo a policy change.
+
+This interactive example uses simulated operations. It sends no commands to building equipment. · 4개 건물 3D 조명
+
+[![3D lighting in four buildings](docs/campus.jpg)](https://labs.atrn.ai/demo/building-gym/lighting/studio.html)
+
 ## Quick start
 
 **Dashboard.** Open `index.html` locally with `gym.js` alongside it. Change **Temp signal** to **Lost 05–11 daily** and watch the discomfort count change. The chart shows hourly end temperatures over seven days.
