@@ -4,6 +4,8 @@
 
 ![TalTech geometry with simulated lighting](twin.png)
 
+Use 안내 따라 체험하기 for a guided walkthrough of either demo. The twin also plays four times of day on the same east-facing room. Save a setting as A under 절감 효과 보기 and change a condition to compare daily energy within the same room or fleet size. The comparison stays in memory until reload.
+
 Select 동향 아침 in the Korean interface. Compare fixtures near the window with those deeper in the room, then change the sky, orientation or occupancy. The twin compares the selected space with daylight compensation disabled under the same occupancy. Manual settings apply to the selected hour in the daily estimate. The 115 spaces use 399 synthetic lights. Archived building observations are context only.
 
 The separate fleet experiment compares a timer with occupancy control across up to 48,000 virtual fixtures. Change the hour, inspect a zone and export the hourly curve. Instantaneous power is sampled at the start of the interval. Hourly energy integrates timed overrides. One light per group stays on. The impact panel suppresses estimates during simulated disconnection.

@@ -5,7 +5,18 @@
 
 .day{margin-top:10px;border-block:1px solid #cad2d3;padding:10px 0}.forms{display:grid;grid-template-columns:repeat(8,1fr);gap:8px}.forms label{font-size:13px}.forms select{display:block;width:100%;margin-top:4px;font-size:14px;padding:7px 4px}input[type=checkbox]{width:auto;margin:4px}#cases button{padding:5px 10px;font-size:14px}#lux{font-size:14px;color:#235466;padding:7px 0}#bars{height:100px;display:flex;gap:3px;margin-top:14px}#bars button{flex:1;border:0;position:relative;padding:0}#bars i,#bars b{position:absolute;bottom:0;width:90%;left:5%;background:#a5b7c1}#bars b{background:#147469}#profile{padding:14px 16px;border-top:1px solid #cad6da}#emergency{margin-top:10px;padding:12px;background:#fbe8d7;color:#813014}#forecast{max-width:230px}#notice{color:#8a4915}#modeAuto{font-size:13px;padding:6px 9px;margin-bottom:8px}@media(max-width:1040px){.forms{grid-template-columns:repeat(4,1fr)}}@media(max-width:580px){.forms{grid-template-columns:repeat(2,1fr)}.forms label{display:flex;align-items:center;gap:4px}.forms select{flex:1;min-width:0;font-size:12px}.day{font-size:13px}#cases button{font-size:12px;padding:5px}.forms{gap:3px}.day h2{display:none}}
 </style>
-<main><header><b>Aetherion　/　공간 조명</b><small>TalTech　·　IFC4　 /　가상 제어</small></header><div style="font-size:14px;padding:8px 0"><a style="color:inherit" href="index.html">대규모 조명 운영실 ↗</a>　<a style="color:inherit" href="https://github.com/aetherion-dt/building-gym/tree/main/lighting">GitHub</a></div>
+<main><header><b>Aetherion　/　공간 조명</b><small>TalTech　·　IFC4　 /　가상 제어</small></header><div style="font-size:14px;padding:8px 0"><a style="color:inherit" href="index.html">대규모 조명 운영실 ↗</a>　<a style="color:inherit" href="https://github.com/aetherion-dt/building-gym/tree/main/lighting">GitHub</a></div><style>
+#tourIntro,#walk,#experiment{padding:14px 16px;border:1px solid #a8cec5;border-radius:12px;background:#edf7f3;color:#103c38;margin:10px 0;line-height:1.5}
+#tourIntro p,#task,#ab{margin:5px 0 10px;font-size:14px;white-space:pre-line}
+#tourIntro button,#walk button,#experiment button{font:inherit;font-size:14px;padding:9px 13px;border-radius:8px;border:1px solid #88aaa5;background:white;color:#164841;min-height:40px}
+#tourIntro #startWalk,#walk #advance,#experiment #keepA{background:#116558;color:white}
+#walk{position:fixed;bottom:max(8px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(510px,96vw);max-height:44vh;overflow:auto;z-index:9999;box-shadow:0 6px 30px #123b3940;margin:0}
+#walk[hidden],#tourIntro[hidden],#walk button[hidden],#experiment button[hidden]{display:none}
+#walk button:disabled{opacity:.45}
+.guided{outline:4px solid #df7918!important;outline-offset:3px;scroll-margin-bottom:28vh}
+#walk #quit{float:right}
+</style><div class="roomIntro"><div id="tourIntro"><strong>창가와 안쪽 조명은 왜 다를까요?</strong><p id="tourText">자연광 지도부터 빈 방의 밝기까지 5단계 · 약 1분<br>시작하면 예시 조건으로 전환됩니다. 바로 아래에서 자유롭게 조작해도 됩니다.</p><button id="startWalk">안내 따라 체험하기</button>　<a style="color:inherit" href="#impact">절감 효과 보기 ↓</a></div>
+<div data-daylight></div></div><style>.roomIntro{display:grid;grid-template-columns:1fr minmax(300px,420px);gap:16px;align-items:center;margin:12px 0}.roomIntro:has(#tourIntro[hidden]){display:none}@media(max-width:760px){.roomIntro{display:block}}</style><div id="walk"  hidden role="region" aria-label="조명 체험 안내"><b id="step"></b>　직접 해보기<p id="task" role="status"></p><button id="locate">위치 보기</button> <button id="advance">다음</button><button id="quit">종료</button></div>
 <div class="row"><div><h1>Ehituse Mäemaja</h1><p>탈린공대 업무·실험동　 /　지하 1층 – 지상 3층</p></div><nav id="views"><button data-view="stack">층 분해</button><button data-view="single">층 입체도</button><button data-view="plan">평면도</button></nav></div>
 <section class="day"><div class="row"><h2>하루의 빛</h2><nav id="cases"><button data-case="morning">동향 아침</button><button data-case="rain">오후 비구름</button><button data-case="late">야근 한 팀</button><button data-case="lost">센서 미상</button><button data-case="drill">대피 훈련</button></nav></div>
 <div class="forms">
@@ -35,7 +46,7 @@
 <section><h2>같은 건물의 환경 기록</h2><div id="readings"></div><small>2025. 4. 9. 원본 기록 시각 기준. 센서별 시간 중앙값의 최솟값과 최댓값입니다. 개별 방에 대응시키지 않았습니다.</small></section><ul id="log"></ul></aside></div>
 <div class="foot"><b>공개 BIM 기반 연구 시안</b>　건물 형상은 공개 IFC를 단순화했습니다. 조명 위치·전력·재실·점등은 가상이며 발광 표현은 조도 계산이 아닙니다. 실제 장비에는 연결되지 않습니다.
 <section id="impact" style="border-top:1px solid #a0baba;padding:18px 0;margin-top:20px"><h2>절감 효과와 점검 시점</h2><p>선택 공간 · 동일 재실 조건에서 자연광 보정 전과 비교 · 첫 등 기준 · 모의 계산</p>
-<div id="metrics" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:10px"></div>
+<div id="experiment"><strong>하루 전력량 비교</strong><p role="status" id="ab"></p><button id="keepA">현재 설정을 A로 저장</button> <button id="clearA">지우기</button></div><div id="metrics" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:10px"></div>
 <details><summary>계산 조건 변경 · 예시 값</summary><div style="display:flex;gap:12px;flex-wrap:wrap">
 <label>원/kWh <input type="number" id="priceK" value="150" min="0"></label>
 <label>kgCO₂e/kWh <input type="number" id="coK" value="0.4" step="any" min="0"></label>
@@ -107,6 +118,7 @@ function climate(){
  $('weatherText').textContent='태양시 '+h+'시 · 고도 '+Math.round(a*180/PI)+'° · '+(a>0?'방위 '+Math.round((az*180/PI+360)%360)%360+'° · ':'일몰 후 · ')+'운량 '+Math.round(c*100)+'%'
  let order=v.map((_,i)=>i).sort((i,j)=>(current.rays[i][0]?.[0]??999)-(current.rays[j][0]?.[0]??999))
  let near=order[0],far=order.at(-1)
+ window.showRoomLight?.([h,q[near],q[far],v[near]],drill?'훈련 중 · 출력 유지':!current.rays[near][0]?'창 위치 미확인 · 두 지점의 출력 예시':current.pts.length===1?'등기구가 하나라 양쪽에 같은 값을 표시합니다.':'공간 '+current.id+' · 가까운 쪽 '+v[near]+' lx / 먼 쪽 '+v[far]+' lx')
  const label=j=>(current.rays[j][0]?current.rays[j][0][0].toFixed(1)+'m':'창 미확인')+' · '+v[j]+' lx · '+q[j]+'%'
  $('lux').innerHTML='<b>'+({on:'재실',off:'공실',lost:'미상 · 절전 보류'})[present(current,h)]+'　'+(duty(h)?'업무 시간':'업무 외')+'　'+kelvin()+' K</b><br>가까운 쪽　'+label(near)+'<br>먼 쪽　　　'+label(far)+'<br><small>가상 자연광 · 등기구별 출력</small>'
  const daily=range24.map(i=>i===h?q:outputAt(current,i,$('harvest').checked,false))
@@ -277,4 +289,4 @@ cv.onpointermove=e=>{if(!drag)return;let x=e.offsetX-drag[0],y=e.offsetY-drag[1]
 cv.onpointerup=e=>{let box=cv.getBoundingClientRect(),px=e.clientX-box.left,py=e.clientY-box.top;if(drag&&Math.hypot(px-drag[0],py-drag[1])<6){let r=[...paths].reverse().find(([q])=>g.isPointInPath(q,px*cv.width/w,py*cv.height/h));if(r){let item=lookup.get(r[1]);if(view==='stack'){view='single';home()}choose(item)}}drag=null}
 cv.onpointercancel=()=>drag=null
 onresize=schedule;new ResizeObserver(schedule).observe(cv);choose(current)
-</script></html>
+</script><script src="guide.js"></script><script src="scene.js"></script></html>
