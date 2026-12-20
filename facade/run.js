@@ -1,19 +1,26 @@
+import {extra,world} from './world.js'
 import * as T from 'three'
 const models=JSON.parse(document.getElementById("models").textContent), $=s=>document.querySelector(s),D=Math.PI/180
 const sites=[['탐페레','핀란드',61.5,6],['몬차','이탈리아',45.58,9],['호주프','폴란드',50.3,5]]
+const keys=['tampere','monza','chorzow']
+for(const item of extra){
+ const n=keys.length;keys.push(item.key)
+ sites.push([item.city,item.country,item.parts[0].outline[0][1]])
+ $('#city').add(new Option(item.city,String(n)))
+}
 const cv=$('#building'),ctx=cv.getContext('webgl2',{antialias:true,alpha:true})
 let renderer,scene,camera,root,sun,mesh,edges,viewHeight,range,az,tilt=.36,zoom=1,idx=0,windows,base,level=-1,sunZ,cloud,altitude,head,tot,light,colors=[],dirty=false
 let fallback
 if(ctx){
  renderer=new T.WebGLRenderer({canvas:cv,context:ctx,alpha:true,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2))
- scene=new T.Scene();camera=new T.OrthographicCamera(-50,50,50,-50,.1,600)
+ scene=new T.Scene();camera=new T.OrthographicCamera(-50,50,50,-50,.1,1000)
  scene.add(new T.HemisphereLight(0xffffff,0xb6cbd3,1.77))
  sun=new T.DirectionalLight(0xffeed4,1.65);scene.add(sun)
  const fill=new T.DirectionalLight(0xd4efff,.86);fill.position.set(-1,1,-1);scene.add(fill)
 }else fallback=cv.getContext('2d')
 function load(n){
- idx=n;az=[.48,1.03,.7][n];tilt=.34;zoom=1;level=-1
- let m=models[idx];windows=m.boxes.filter(b=>b[0]===1)
+ $('#city').value=String(n);idx=n;az=[.48,1.03,.7,.56,.7,1.35][n]??.62;tilt=.34;zoom=1;level=-1
+ let m=models[idx]??(models[idx]=world(extra[n-3]));windows=m.boxes.filter(b=>b[0]===1)
  base=m.levels.map(a=>a[0])
  let maxZ=Math.max(...windows.map(b=>b[3]+b[6]*.5)),minZ=base[0]
  let corners=windows.flatMap(b=>[[b[1]-b[4]/2,b[2]-b[4]/2],[b[1]+b[4]/2,b[2]+b[4]/2]])
@@ -21,6 +28,10 @@ function load(n){
  viewHeight=(maxZ+minZ)*.5
  $('#floor').innerHTML='<option value="-1">전체 층</option>'+base.map((h,i)=>windows.some(w=>floor(w)===i)?'<option value="'+i+'">'+(idx===1?i===0?'지하 1층':i+'층':(i+1)+'층')+'</option>':'').join('')
  $('#info').textContent=sites[n][1]+'  ·  IFC 창호 '+windows.length+'개'
+ $('.badge').textContent=m.site?'실제 윤곽 · 가상 창':'실제 BIM · 모의 조명'
+ if(m.site)$('#info').textContent=m.site.country+' · '+m.site.label
+ $('#osm').hidden=!m.site
+ $('#source').textContent=m.site?m.site.parts.map(p=>p.name+' · '+p.height+' m').join(' / '):''
  if(ctx){
  if(root){scene.remove(root);root.traverse(o=>{o.geometry?.dispose();o.material?.dispose();if(o.isInstancedMesh)o.dispose()})}
  root=new T.Group();scene.add(root)
@@ -48,7 +59,7 @@ function update(){
  altitude=Math.asin(sunZ)/D;let sky=Math.max(0,sunZ);tot=0;light=0;let count=0
  let use=+$('#presence').value
  colors=windows.map((b,i)=>{
-  let nx=-Math.sin(b[7]),ny=Math.cos(b[7]);if(b[1]*nx+b[2]*ny<0){nx=-nx;ny=-ny}
+  let nx=-Math.sin(b[7]),ny=Math.cos(b[7]);if(idx>=3||b[1]*nx+b[2]*ny<0){nx=-nx;ny=-ny}
   let beam=Math.max(0,nx*east+ny*north)
   let ratio=Math.min(1,cloud*Math.min(1,sky*5)*(.26*sky+.85*beam))
   let output=use?Math.max(.1,1-ratio):.1
@@ -62,7 +73,7 @@ function update(){
  $('#power').textContent=Math.round(tot/count*100)+'%'
  $('#lux').textContent=Math.round(light/count*100)+'%'
  $('#sun').textContent=altitude<=0?'일몰 후':Math.round(altitude)+'°'
- $('#howmany').textContent=count+'개 창호 기준'
+ $('#howmany').textContent=count+(idx>=3?'개 모의 구역':'개 창호 기준')
  $('#scene').style.setProperty('--glow',sky===0?'#a7bdcd':cloud<.6?'#dbe3e7':'#cee6ee')
  paint()
 }
@@ -72,7 +83,7 @@ function paint(){if(dirty)return;dirty=true;requestAnimationFrame(()=>{dirty=fal
  if(ctx){
  if(cv.width!==Math.floor(w*renderer.getPixelRatio())||cv.height!==Math.floor(h*renderer.getPixelRatio()))renderer.setSize(w,h,false)
  Object.assign(camera,{left:-fr*r,right:fr*r,top:fr,bottom:-fr})
- camera.position.set(180*Math.sin(az)*Math.cos(tilt),180*Math.sin(tilt),180*Math.cos(az)*Math.cos(tilt));camera.lookAt(0,0,0);camera.updateProjectionMatrix();renderer.render(scene,camera)
+ camera.position.set(400*Math.sin(az)*Math.cos(tilt),400*Math.sin(tilt),400*Math.cos(az)*Math.cos(tilt));camera.lookAt(0,0,0);camera.updateProjectionMatrix();renderer.render(scene,camera)
  }else{
  const c=fallback,m=models[idx];cv.width=w*2;cv.height=h*2;c.scale(2,2)
  let size=h/(2*fr),draw=[],i=0
@@ -96,6 +107,6 @@ $('#rotate').onclick=()=>{az+=Math.PI/4;paint()}
 $('#zoom').onclick=()=>{zoom=zoom===1?1.45:1;$('#zoom').textContent=zoom===1?'확대':'원래 크기';paint()}
 $('#floor').onchange=e=>{level=+e.target.value;update()}
 for(let id of ['hour','weather','season','presence'])$('#'+id).oninput=update
-$('#city').onchange=e=>{load(+e.target.value);$('#zoom').textContent='확대'}
+$('#city').onchange=e=>{load(+e.target.value);history.replaceState(null,'','?site='+keys[idx]);if(parent!==window)parent.postMessage({site:keys[idx]},location.origin);$('#zoom').textContent='확대'}
 new ResizeObserver(paint).observe(cv)
-load(0)
+load(Math.max(0,keys.indexOf(new URLSearchParams(location.search).get('site'))))

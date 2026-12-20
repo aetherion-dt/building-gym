@@ -18,13 +18,17 @@ Building controls engineers and researchers can compare two thermostat policies 
 
 **Reading the chart.** The solid teal line rises while the room is empty. Only temperatures outside the shaded 20–24 °C band during the occupancy bars count toward discomfort. With seed 42, waiting until arrival to cool saves 35.71 kWh over the week but leaves 6 of 44 occupied hours outside the band.
 
-## [3D lighting in four buildings](https://labs.atrn.ai/demo/building-gym/lighting/studio.html)
+## [3D lighting at 10 sites](https://labs.atrn.ai/demo/building-gym/lighting/studio.html)
 
-Switch between the operating console, TalTech and three European façades. Change time and occupancy to compare simulated output. Only TalTech includes room geometry. See [model and image credits](lighting/NOTICE.md). [Try 20,000 simulated fixtures](https://labs.atrn.ai/demo/building-gym/campus/fleet.html) and undo a policy change.
+Switch between the operating console, TalTech and nine façade studies. Change time and occupancy to compare simulated output. Only TalTech includes room geometry. See [model and image credits](lighting/NOTICE.md). [Try 20,000 simulated fixtures](https://labs.atrn.ai/demo/building-gym/campus/fleet.html) and undo a policy change.
 
-This interactive example uses simulated operations. It sends no commands to building equipment. · 4개 건물 3D 조명
+Compare [Tokyo](https://labs.atrn.ai/demo/building-gym/lighting/studio.html?site=tokyo), [Kyoto](https://labs.atrn.ai/demo/building-gym/lighting/studio.html?site=kyoto), [New York](https://labs.atrn.ai/demo/building-gym/lighting/studio.html?site=ny), [Chicago](https://labs.atrn.ai/demo/building-gym/lighting/studio.html?site=chi), [Marina Bay](https://labs.atrn.ai/demo/building-gym/lighting/studio.html?site=sg) and [Raffles City](https://labs.atrn.ai/demo/building-gym/lighting/studio.html?site=sg2). These six models extrude mapped footprints using reported heights and level counts. Window bands are synthetic. [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) · [ODbL data](lighting/footprints.json).
 
-[![3D lighting in four buildings](docs/campus.jpg)](https://labs.atrn.ai/demo/building-gym/lighting/studio.html)
+![Three towers and roof deck at Marina Bay, with simulated perimeter lighting](docs/marina.jpg)
+
+This interactive example uses simulated operations. It sends no commands to building equipment. · 세계 10곳 3D 조명
+
+[![3D lighting at 10 sites](docs/campus.jpg)](https://labs.atrn.ai/demo/building-gym/lighting/studio.html)
 
 ## Quick start
 
