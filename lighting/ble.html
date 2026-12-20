@@ -1,0 +1,18 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; connect-src 'none'"><title>BLE 조명 수신망 · Aetherion</title>
+<link rel="stylesheet" href="ble.css">
+<main><section><header><b>탈린공대 · 조명 수신망</b><select id="room" aria-label="공간"></select></header>
+<div id="view"><canvas aria-label="가상 기기에서 천장 조명을 거쳐 게이트웨이로 전달되는 BLE 관측"></canvas>
+<div class="key"><i></i>수신　<i></i>대기　<i></i>지연</div>
+<div class="tools"><button id="spin">회전 ↻</button><button id="pause">정지 Ⅱ</button></div></div>
+<div class="caption">실제 BIM · 가상 조명 배치　/　조명을 눌러 신호 확인</div></section>
+<aside><h1>조명이 센서가 되는 과정</h1>
+<div id="steps"><button data-mode="normal">입실</button><button data-mode="left">기기 방치</button><button data-mode="stale">수신 장애</button><button data-mode="empty">퇴실</button></div>
+<p id="guide" role="status"></p>
+<div class="stats"><div>정상 수신기<b id="online"></b></div><div>인원 센서<b id="people"></b></div><div>조명 제안<b id="power"></b></div></div>
+<div class="row"><b id="decision"></b><button id="move">기기 이동 →</button></div>
+<div class="row"><select id="lamp" aria-label="조명 수신기"></select><span id="detail"></span></div>
+<button id="fault">이 수신기 끄기</button>
+<details><summary>게이트웨이 기록 불러오기</summary><p>현재 공간의 수신기별 집계 JSON을 이 탭에서만 재생합니다. 기기 식별자를 넣지 마세요. 시간은 초 단위이며 30초가 지난 관측은 보류합니다.</p>
+<button id="save">현재 예시 저장</button> <input id="input" aria-label="JSON 기록" type="file" accept=".json"><p id="message" role="status"></p></details>
+<small>모의 신호 · 장비 제어 없음 · <a href="NOTICE.md">출처 CC BY 4.0</a></small></aside></main>
+<script src="ble.js"></script><script src="ble-rooms.js"></script><script src="ble-view.js"></script></html>

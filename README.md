@@ -18,6 +18,28 @@ Building controls engineers and researchers can compare two thermostat policies 
 
 **Reading the chart.** The solid teal line rises while the room is empty. Only temperatures outside the shaded 20–24 °C band during the occupancy bars count toward discomfort. With seed 42, waiting until arrival to cool saves 35.71 kWh over the week but leaves 6 of 44 occupied hours outside the band.
 
+## [BLE lighting receivers](https://labs.atrn.ai/demo/building-gym/lighting/studio.html#ble)
+
+Move a virtual device between ceiling receivers. Select a light, inspect its signal strength, interrupt its reports and compare an empty room with a device left behind. The gateway panel can export a snapshot and replay an aggregate JSON file locally. The six room outlines are adapted from TalTech. Receiver positions, radio paths, signal strength and outputs are simulated. [Geometry credits](lighting/NOTICE.md).
+
+The [shared adapter](https://github.com/aetherion-dt/building-gym/blob/main/lighting/ble.js) runs offline. This demo does not scan phones, connect to live equipment or send commands. Receiver observations are independent of person counts. Run `node lighting/ble-test.js` to check reporting gaps, duplicate records and conflicting observations.
+
+![Simulated lighting receivers and gateway](docs/ble.jpg)
+
+### Snapshot format
+
+Use `FixtureBLE.snapshot(zone, ids, now, reports, people)` with a fixed receiver inventory and integer seconds on one clock. The viewer accepts exactly these four JSON fields. Use the selected room's ID and receiver labels. Export a complete example in the viewer.
+
+```json
+{"zone":"R45","now":60,"people":0,"reports":[{"zone":"R45","receiver":"L1","at":59,"devices":1,"dbm":-58}]}
+```
+
+This partial example leaves 83 receivers unreported. Supply a report for every receiver, including zero-device heartbeats with `dbm: null`. Missing, conflicting or older-than-30-second observations cannot establish vacancy. Set `people` to null when the independent count is unavailable. Do not include raw device identifiers. Use an installation-specific gateway to convert radio observations into these per-receiver aggregates.
+
+### Offline distribution
+
+This repository owns the adapter. Run `node lighting/sync-ble.cjs ../occupancy-engine ../room-intelligence --check` to check offline copies. Omit the final flag to synchronize the two files in each checkout. The test file is shared as well.
+
 ## [3D lighting at 10 sites](https://labs.atrn.ai/demo/building-gym/lighting/studio.html)
 
 Switch between the operating console, TalTech and nine façade studies. Change time and occupancy to compare simulated output. Only TalTech includes room geometry. See [model and image credits](lighting/NOTICE.md). [Try 20,000 simulated fixtures](https://labs.atrn.ai/demo/building-gym/campus/fleet.html) and undo a policy change.
