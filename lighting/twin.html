@@ -18,6 +18,24 @@
 </style><div class="roomIntro"><div id="tourIntro"><strong>창가와 안쪽 조명은 왜 다를까요?</strong><p id="tourText">자연광 지도부터 빈 방의 밝기까지 5단계 · 약 1분<br>시작하면 예시 조건으로 전환됩니다. 바로 아래에서 자유롭게 조작해도 됩니다.</p><button id="startWalk">안내 따라 체험하기</button>　<a style="color:inherit" href="#impact">절감 효과 보기 ↓</a></div>
 <div data-daylight></div></div><style>.roomIntro{display:grid;grid-template-columns:1fr minmax(300px,420px);gap:16px;align-items:center;margin:12px 0}.roomIntro:has(#tourIntro[hidden]){display:none}@media(max-width:760px){.roomIntro{display:block}}</style><div id="walk"  hidden role="region" aria-label="조명 체험 안내"><b id="step"></b>　직접 해보기<p id="task" role="status"></p><button id="locate">위치 보기</button> <button id="advance">다음</button><button id="quit">종료</button></div>
 <div class="row"><div><h1>Ehituse Mäemaja</h1><p>탈린공대 업무·실험동　 /　지하 1층 – 지상 3층</p></div><nav id="views"><button data-view="stack">층 분해</button><button data-view="single">층 입체도</button><button data-view="plan">평면도</button></nav></div>
+<style>
+#sunPanel{margin:14px 0;background:#eef4f3;padding:14px;border-radius:12px;color:#153b40}
+#sunGrid{display:grid;grid-template-columns:196px minmax(0,1fr);gap:16px;align-items:center}
+#sunPanel svg{width:100%;max-width:205px;margin:auto;display:block}
+#solarHours{display:flex;gap:2px;height:74px;margin:7px 0}
+#solarHours button{padding:0;display:flex;align-items:end;flex:1;min-width:0;min-height:0;background:#dce7e7;border:0;border-radius:3px}
+#solarHours i{display:block;background:#c77d15;width:100%;border-radius:3px}
+#solarHours button[aria-pressed=true]{outline:2px solid #0a605a;background:#b7dcd7}
+#solarHours button[aria-pressed=true] i{background:#106e67}
+#sunPanel a{color:#12615b}
+@media(max-width:600px){#sunGrid{grid-template-columns:1fr;gap:4px}#sunPanel svg{max-width:155px}}
+</style>
+<section id="sunPanel"><div class="row"><h2>창으로 들어오는 햇빛</h2><button id="fetchWeather">탈린 예보 불러오기</button></div><small>MET Norway · 요청 시 갱신 · 예보 적용 시 수동 조명 초기화</small><br>
+<b id="dataState" role="status">예시 날씨</b> <small id="timeStamp"></small>
+<div id="sunGrid">
+<svg viewBox="0 0 224 224" aria-hidden="true"><circle cx="112" cy="112" r="84" fill="#fff" stroke="#a3bebd"/><circle cx="112" cy="112" r="42" stroke="#c5dedd" fill="none"/><path d="M28 112H196M112 28V196" stroke="#d6e8e6"/><g font-size="15" text-anchor="middle" fill="#184848"><text x="112" y="20">북</text><text x="112" y="217">남</text><text x="209" y="117">동</text><text x="14" y="117">서</text></g><g id="solarDial"></g></svg>
+<div><strong id="skyInfo"></strong><div id="sunInfo"></div><small>청록선은 가장 가까운 창의 방향 · 주황점은 태양 경로</small><div id="solarHours"></div><b id="radiance"></b><br><small id="rangeText"></small><div id="sunWatts"></div></div></div>
+<details><summary>예보 출처와 계산 방법</summary>탈린 건물 인근 고정 좌표의 시간별 기온·운량을 요청 시 가져옵니다. 외부 요청 시 브라우저의 IP가 제공자에게 전달됩니다. 사용자 위치는 수집하지 않습니다. 예보를 적용하면 수동 조명이 초기화됩니다. 외부 모드에서는 계절 선택 대신 각 예보 날짜와 경도를 사용합니다. 가로축은 불러온 시각부터 24시간입니다. 기온은 참고용입니다. 수평면 일사량은 1000 × 태양 고도의 사인(밤에는 0) × (1 − 0.75 × 운량 비율의 3.4제곱)으로 추정합니다. 실내 조도 모형은 같은 고도와 운량에 창 방위·거리·블라인드 투과율을 별도로 적용합니다. 일사량과 출력은 모의값이며 현장 계측과 다를 수 있습니다. <a href="https://api.met.no/weatherapi/locationforecast/2.0/documentation">MET Norway Locationforecast</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · 시간별 데이터 선별 및 변환.</details></section>
 <section class="day"><div class="row"><h2>하루의 빛</h2><nav id="cases"><button data-case="morning">동향 아침</button><button data-case="rain">오후 비구름</button><button data-case="late">야근 한 팀</button><button data-case="lost">센서 미상</button><button data-case="drill">대피 훈련</button></nav></div>
 <div class="forms">
 <label>계절<select id="season"><option value="80">춘분</option><option value="172" selected>하지</option><option value="266">추분</option><option value="355">동지</option></select></label>
@@ -76,10 +94,11 @@ const lookup=new Map(all.map(r=>[r.id,r])),frac=r=>r.pts.length*.03,hr=()=>+$('h
 let drill=false,frozen={},runTimer=null,customSky=null,linkData=null
 const PI=Math.PI,deg=x=>x*PI/180,lat=deg(59.4)
 function sun(h){
- const dc=deg(23.44*Math.sin(2*PI*(+$('season').value-81)/365)),ha=deg((h-12)*15)
+ const external=window.weatherHour?.(h)
+ const dc=deg(23.44*Math.sin(2*PI*((external?.day??+$('season').value)-81)/365)),ha=deg(((external?.solar??h)-12)*15)
  const altitude=Math.asin(Math.sin(lat)*Math.sin(dc)+Math.cos(lat)*Math.cos(dc)*Math.cos(ha))
  const az=Math.atan2(-Math.cos(dc)*Math.sin(ha),Math.cos(lat)*Math.sin(dc)-Math.sin(lat)*Math.cos(dc)*Math.cos(ha))
- const clouds=({clear:5,rain:95,fog:80,patch:h<12?12:h<16?93:45,custom:customSky?.[h]})[$('sky').value]/100
+ const clouds=({met:external?.cloud,clear:5,rain:95,fog:80,patch:h<12?12:h<16?93:45,custom:customSky?.[h]})[$('sky').value]/100
  return {altitude,az,clouds}
 }
 function solar(r,h){
@@ -114,6 +133,7 @@ const level=r=>Math.round(avg(outputAt(r,hr(),$('harvest').checked)))
 function kelvin(){return $('temp').value==='auto'?(hr()<8||hr()>=18?3000:hr()<12?4500:4000):+$('temp').value}
 function color(n){return n?'hsl('+(kelvin()<3500?36:kelvin()>4200?192:48)+' '+(kelvin()>4200?52:75)+'% '+(92-n*.19)+'%)':'#b5c5d0'}
 function climate(){
+ window.drawWeather?.(hr())
  let h=hr(),{altitude:a,az,clouds:c}=sun(h),v=solar(current,h),q=outputAt(current,h,$('harvest').checked)
  $('weatherText').textContent='태양시 '+h+'시 · 고도 '+Math.round(a*180/PI)+'° · '+(a>0?'방위 '+Math.round((az*180/PI+360)%360)%360+'° · ':'일몰 후 · ')+'운량 '+Math.round(c*100)+'%'
  let order=v.map((_,i)=>i).sort((i,j)=>(current.rays[i][0]?.[0]??999)-(current.rays[j][0]?.[0]??999))
@@ -289,4 +309,4 @@ cv.onpointermove=e=>{if(!drag)return;let x=e.offsetX-drag[0],y=e.offsetY-drag[1]
 cv.onpointerup=e=>{let box=cv.getBoundingClientRect(),px=e.clientX-box.left,py=e.clientY-box.top;if(drag&&Math.hypot(px-drag[0],py-drag[1])<6){let r=[...paths].reverse().find(([q])=>g.isPointInPath(q,px*cv.width/w,py*cv.height/h));if(r){let item=lookup.get(r[1]);if(view==='stack'){view='single';home()}choose(item)}}drag=null}
 cv.onpointercancel=()=>drag=null
 onresize=schedule;new ResizeObserver(schedule).observe(cv);choose(current)
-</script><script src="guide.js"></script><script src="scene.js"></script></html>
+</script><script src="guide.js"></script><script src="scene.js"></script><script src="weather.js"></script></html>
