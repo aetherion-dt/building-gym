@@ -49,6 +49,24 @@ function dailyProfile(o){
  el('dayHour').oninput=point
  point()
 }
+function floorSummary(r){
+ let box=el('floorSummary')
+ if(!box){
+  box=document.createElement('div')
+  box.id='floorSummary'
+  box.style.cssText='background:#edf6f5;padding:12px;border-radius:10px;margin:10px 0'
+  el('count').before(box)
+ }
+ box.hidden=!r
+ if(!r)return
+ const level=r.id.slice(0,4)
+ const group=data.rows.filter(z=>z.b===r.b&&z.f===r.f)
+ const watts=k=>group.reduce((sum,z)=>sum+z[k],0)
+ box.innerHTML='<b>'+r.b+'동 '+r.f+'층 · '+group.length+'구역 · '+el('hour').value+'시</b>'+
+ '<div>예약 '+num(watts('before'))+' → 비교안 '+num(watts('after'))+' W</div>'+
+ '<small>선택 용도 전체 · 통신 장애 '+group.reduce((n,z)=>n+z.failed.length,0)+'등 · 재실 미상 '+group.filter(z=>z.people===null).length+'곳</small>'+
+ '<div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;min-height:46px">'+'<a href="https://labs.atrn.ai/demo/occupancy-engine/campus/scale.html?role=desk&amp;level='+level+'" target="_blank" rel="noopener">재실 범위 ↗</a>'+'<a href="https://labs.atrn.ai/demo/room-intelligence/campus/campus.html?role=desk&amp;level='+level+'" target="_blank" rel="noopener">회의실 예약 ↗</a>'+'</div><small>같은 층 열기 · 시각과 모의 데이터는 별도입니다.</small>'
+}
 function search(){
  const q=el('query').value.trim().toUpperCase(),mode=el('filter').value
  items=data.rows.filter(r=>r.id.includes(q)&&(mode!=='new'||!checked.has(r.id))&&(mode==='all'||(mode!=='missing'&&r.failed.length)||(mode!=='offline'&&r.people===null)))
@@ -64,6 +82,7 @@ function show(){
  el('page').textContent=items.length?(page+1)+' / '+Math.ceil(items.length/5):'—'
  function detail(i){
   const r=rows[i]
+  floorSummary(r)
   el('detail').hidden=!r
   if(!r)return
   el('detail').innerHTML='<h2>'+r.id+' · '+(r.meeting?'회의실':'업무 공간')+'</h2><p>재실 '+(r.people===null?'미상 · 소등 보류':r.people+'명')+' / 일광 '+r.sun+'%p</p><p>명령 대상 '+(r.count-r.failed.length)+'등 · 출력 '+r.level+'%</p><small>예약 → '+(applied?'모의 적용':'비교안')+'</small><strong>'+num(r.before)+' → '+num(r.after)+' W</strong><p>'+(r.failed.length?'통신 장애 · '+r.failed.map(j=>r.id+' #'+j).join(', ')+' · 60% 유지':'통신 정상')+'</p>'
@@ -98,6 +117,12 @@ if(field){
  document.querySelector('a').href='index.html?role=field'
  document.querySelector('a').textContent='단건 점검'
 }
+const requestedLevel=new URLSearchParams(location.search).get('level')||''
+const validLevel=/^[ABC]-[0-9]{2}$/.test(requestedLevel)&&+requestedLevel.slice(2)>0&&+requestedLevel.slice(2)<=({A:20,B:32,C:48})[requestedLevel[0]]
+if(validLevel&&!field){
+ el('query').value=requestedLevel+'-'
+ el('filter').value='all'
+}
 try{compare()}catch{el('panel').hidden=true;el('audit').textContent='합성 모델을 읽지 못했습니다. fleet.js 파일을 확인하세요.'}
 el('extra').addEventListener('toggle',()=>{
  if(!el('extra').open)return
@@ -105,3 +130,5 @@ el('extra').addEventListener('toggle',()=>{
  if(panel.bottom>innerHeight && panel.height<=innerHeight)
    el('panel').scrollIntoView({block:'nearest'})
 })
+
+if(validLevel&&!field)requestAnimationFrame(()=>el('audit').scrollIntoView())
