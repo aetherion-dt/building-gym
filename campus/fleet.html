@@ -68,15 +68,31 @@ summary{min-height:46px;padding:11px 0;cursor:pointer;font-size:14px;font-weight
  #bars strong{font-size:21px}
  #conditions{font-size:11px}
 }
+header{border:0;font-size:14px;padding-bottom:0}
+.sitePaths{display:flex;flex-wrap:wrap;margin:4px 0 14px;gap:16px}
+.sitePaths a,.sitePaths a.bim{padding:0;background:none;color:#466074;font:550 14px system-ui;min-height:44px}
+.sitePaths a span{display:none}
+h1{letter-spacing:-.04em;margin-top:4px}
+#panel{border:0;box-shadow:0 3px 16px #21374b08;padding:20px}
+#msg{background:none;padding:0;color:#465c6d;font-weight:550}
+#msg b{display:block;font-size:clamp(28px,4vw,40px);line-height:1.3;color:#007465;letter-spacing:-.04em;margin:3px 0 16px}
+#msg b.rise{color:#a04317}
+#bars strong{font-size:16px}
+#bars .track{height:7px}
+#scope{font-size:13px;line-height:1.6;margin-top:12px}
+#actions #undo{background:#f0f4f7;border:0;color:#3c5267;flex:.6}
+#actions #apply{flex:1.4}#actions #apply:disabled{background:#e6efed;color:#2c5b54}#actions #apply:disabled+#undo{background:#086454;color:white}
+#dayProfile summary{font-size:14px;color:#256155}
+@media(max-width:759px){.result{order:-1}#panel{padding:16px}#msg{font-size:14px}#actions button{padding-inline:5px}#extra summary{font-size:14px}}
 </style>
 <header><b>Aetherion　/　조명 운영</b><small>가상 단지 · A / B / C</small></header><div class="sitePaths" role="navigation" aria-label="조명 실험 이동"><a href="index.html?role=desk">조명 관리실 →<span>가상 단일 건물</span></a><a class="bim" href="../lighting/studio.html">TalTech BIM 3D →<span>실건물 형상 · 가상 조명</span></a></div>
-<h1>동별 일괄 정책 비교</h1><small>TalTech와 별개의 합성 단지 · 장비 연결 없음 · 이 탭에서만 모의 적용</small>
+<h1>조명 전력 비교</h1><small>가상 단지 · 실제 조명은 바뀌지 않습니다</small>
 <section id="panel">
 <div class="settings"><div class="tools">
 <label>적용 범위<select id="building"><option value="all">전체 동</option><option>A</option><option>B</option><option>C</option></select></label><label>비교 정책<select id="policy"><option value="smart">재실 + 일광</option><option value="presence">재실만</option></select></label></div>
 <details id="extra"><summary>세부 조건 <span id="conditions"></span></summary><div class="tools">
 <label>구역 용도<select id="kind"><option value="all">전체 구역</option><option value="office">업무 공간</option><option value="meeting">회의실</option></select></label><label>날씨<select id="weather"><option>맑음</option><option>흐림</option></select></label><label>시각<select id="hour"></select></label><label>재실 신호<select id="missing"><option>일부 누락</option><option>모두 정상</option></select></label></div></details></div>
-<div class="result"><p id="scope"></p><div id="bars"></div><div id="msg" role="status"></div></div>
+<div class="result"><div id="msg" role="status"></div><div id="bars"></div><p id="scope"></p></div>
 <div id="actions"><button class="primary" id="apply">모의 적용</button><button id="undo">비교 초기화</button></div>
 </section>
 <section id="audit"><h2>구역별 장애 추적</h2>

@@ -14,7 +14,11 @@ function compare(){
  el('scope').textContent=num(rows.length)+'구역 · '+num(total)+'등　/　통신 장애 '+faults+'등 · 재실 누락 '+unknown+'구역'
  const max=Math.max(base,next,1)
  el('bars').innerHTML=[['시간 예약',base],[applied?'모의 적용 중':'비교안',next]].map(([label,v])=>'<div class="line">'+label+'<strong>'+num(v)+' kW</strong></div><div class="track"><i style="width:'+v/max*100+'%"></i></div>').join('')
- el('msg').textContent=(applied?'모의 적용 완료':'미리보기')+' · 예약 대비 '+(next>base?'+':'')+num(next-base)+' kW'
+ const gap=base-next
+ const pct=base?' ('+num(Math.abs(gap)*100/base)+'%)':''
+ el('msg').innerHTML=o.hour+'시 · '+el('policy').selectedOptions[0].text+' · '+(applied?'모의 적용 중':'시간 예약 대비 예상 변화')+
+  '<b class="'+(gap<0?'rise':'')+'">'+(gap?num(Math.abs(gap))+' kW '+(gap>0?'절감':'증가')+pct:'전력 변화 없음')+'</b>'
+ el('apply').textContent=applied?'적용됨':'이 조건으로 모의 적용'
  if(!field)dailyProfile(o)
  el('apply').disabled=applied
  el('undo').textContent=applied?'적용 취소':'비교 초기화'
@@ -26,7 +30,7 @@ function dailyProfile(o){
  if(!box){
   box=document.createElement('details')
   box.id='dayProfile'
-  el('msg').after(box)
+  el('scope').after(box)
  }
  const hours=Array.from({length:24},(_,hour)=>{
   const {base,next}=campus({...o,hour})
