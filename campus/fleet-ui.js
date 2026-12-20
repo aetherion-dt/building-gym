@@ -15,10 +15,39 @@ function compare(){
  const max=Math.max(base,next,1)
  el('bars').innerHTML=[['시간 예약',base],[applied?'모의 적용 중':'비교안',next]].map(([label,v])=>'<div class="line">'+label+'<strong>'+num(v)+' kW</strong></div><div class="track"><i style="width:'+v/max*100+'%"></i></div>').join('')
  el('msg').textContent=(applied?'모의 적용 완료':'미리보기')+' · 예약 대비 '+(next>base?'+':'')+num(next-base)+' kW'
+ if(!field)dailyProfile(o)
  el('apply').disabled=applied
  el('undo').textContent=applied?'적용 취소':'비교 초기화'
  document.querySelectorAll('#panel select').forEach(s=>s.disabled=applied)
  search()
+}
+function dailyProfile(o){
+ let box=el('dayProfile')
+ if(!box){
+  box=document.createElement('details')
+  box.id='dayProfile'
+  el('msg').after(box)
+ }
+ const hours=Array.from({length:24},(_,hour)=>{
+  const {base,next}=campus({...o,hour})
+  return {base,next}
+ })
+ const sum=k=>hours.reduce((a,h)=>a+h[k],0)
+ const delta=sum('base')-sum('next')
+ const max=Math.max(1,...hours.flatMap(h=>[h.base,h.next]))
+ const line=(key,color,dash)=>'<polyline stroke="'+color+'" stroke-width="3" stroke-dasharray="'+dash+'" fill="none" points="'+hours.map((h,i)=>(8+i*13)+','+(104-94*h[key]/max)).join(' ')+'"/>'
+ box.innerHTML='<summary style="cursor:pointer;padding:12px 0;font-weight:bold">하루 예상 '+num(Math.abs(delta))+' kWh '+(delta>=0?'절감':'증가')+' ('+num(Math.abs(delta)*100/sum('base'))+'%)</summary>'+
+  '<small>시간별 전력이 1시간 유지된다고 가정한 모의 합계입니다. 날씨 조건은 하루 동안 고정됩니다.</small>'+
+  '<p>예약 '+num(sum('base'))+' → 비교안 '+num(sum('next'))+' kWh</p>'+
+  '<svg viewBox="0 0 315 114" style="width:100%;display:block" aria-hidden="true"><path d="M8 10H307M8 57H307M8 104H307" stroke="#d7e2e9"/>'+line('base','#915320','5 4')+line('next','#00766d','none')+'<path id="hourLine" stroke="#203954" stroke-width="2"/></svg>'+
+  '<input id="dayHour" aria-label="비교할 시각" type="range" min="0" max="23" value="'+o.hour+'" style="width:100%;height:34px"><output id="dayPoint"></output>'
+ function point(){
+  const i=+el('dayHour').value,x=8+i*13
+  el('hourLine').setAttribute('d','M'+x+' 3V110')
+  el('dayPoint').textContent=i+'시 · ┄ 예약 '+num(hours[i].base)+' / ━ 비교안 '+num(hours[i].next)+' kW'
+ }
+ el('dayHour').oninput=point
+ point()
 }
 function search(){
  const q=el('query').value.trim().toUpperCase(),mode=el('filter').value
@@ -57,7 +86,7 @@ function show(){
 el('more').onclick=()=>{page++;show()}
 el('prev').onclick=()=>{page--;show()}
 el('query').oninput=el('filter').onchange=search
-el('panel').onchange=()=>{compare()}
+el('panel').onchange=e=>{if(e.target.id!=='dayHour')compare()}
 el('apply').onclick=()=>{el('extra').open=false;applied=true;compare();el('undo').focus()}
 el('undo').onclick=()=>{
  if(!applied){document.querySelectorAll('#panel select').forEach(s=>s.selectedIndex=0);el('hour').value=14}
