@@ -2,6 +2,14 @@
 
 [**Try the demo ↗**](https://labs.atrn.ai/demo/building-gym/) · [English guide](https://labs.atrn.ai/building-gym/) · [한국어](https://labs.atrn.ai/ko/building-gym/) · [日本語](https://labs.atrn.ai/ja/building-gym/)
 
+### Wireless lighting
+
+[3D daylight twin](https://labs.atrn.ai/demo/building-gym/lighting/twin.html) · [48,000-light simulation](https://labs.atrn.ai/demo/building-gym/lighting/) · [Model and data credits](lighting/)
+
+[![Daylight simulation](lighting/twin.png)](https://labs.atrn.ai/demo/building-gym/lighting/twin.html)
+
+### Cooling policies
+
 **How does occupancy-based HVAC control affect electricity use and occupied hours outside the comfort range?**
 
 Building controls engineers and researchers can compare two thermostat policies in a local, single-zone building energy simulation. Both policies face the same synthetic weather and occupancy schedule. Switch off either sensor and the simulator still scores comfort against the underlying room temperature and occupancy.

@@ -1,0 +1,13 @@
+# Wireless lighting simulation
+
+[Daylight twin](https://labs.atrn.ai/demo/building-gym/lighting/twin.html) · [Fleet simulator](https://labs.atrn.ai/demo/building-gym/lighting/) · [Data and attribution](NOTICE.md)
+
+![TalTech geometry with simulated lighting](twin.png)
+
+Select 동향 아침 in the Korean interface. Compare fixtures near the window with those deeper in the room, then change the sky, orientation or occupancy. The twin compares the selected space with daylight compensation disabled under the same occupancy. Manual settings apply to the selected hour in the daily estimate. The 115 spaces use 399 synthetic lights. Archived building observations are context only.
+
+The separate fleet experiment compares a timer with occupancy control across up to 48,000 virtual fixtures. Change the hour, inspect a zone and export the hourly curve. Instantaneous power is sampled at the start of the interval. Hourly energy integrates timed overrides. One light per group stays on. The impact panel suppresses estimates during simulated disconnection.
+
+Savings equal baseline minus modeled use. Negative values indicate extra consumption. Edit the illustrative flat electricity price, grid emissions factor, lamp hours and L70 rating. Hours count time lit, without a dimming multiplier. L70 is a lumen maintenance target. These estimates cannot establish actual savings, equipment failure, compliance or carbon credit issuance.
+
+Open either HTML file locally with lighting.js alongside it. Run `node test.js` here for the fleet checks. No live weather, metering, emergency control or device connection is used.
