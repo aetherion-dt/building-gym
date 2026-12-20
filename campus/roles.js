@@ -35,9 +35,14 @@
  }
  if(role==='guest'){
    screen('방문 공간 조명',`<section><h2>라운지 · 창가</h2><p>가입 없이 이 공간의 밝기 조정을 요청해 보세요. 다른 이용자와 함께 쓰는 조명입니다.</p>
-   <label>희망 밝기<select id="wish"><option>조금 더 밝게</option><option>조금 더 어둡게</option></select></label>
+   <div id="preview"></div><label>희망 밝기<select id="wish"><option>조금 더 밝게</option><option>조금 더 어둡게</option></select></label>
    <output id="reply" role="status">15분간 요청 · 개인정보 입력 없음</output>
    <button class="primary" id="ask">밝기 조정 요청</button></section><small>이 페이지에서만 연습할 수 있습니다. 창을 닫으면 기록이 사라집니다.</small>`)
+   function preview(){
+     const v=$('wish').selectedIndex?35:75
+     $('preview').innerHTML='<svg viewBox="0 0 320 136" style="width:100%;display:block" role="img" aria-label="현재 55퍼센트와 요청 '+v+'퍼센트 비교">'+[55,v].map((p,i)=>`<g transform="translate(${i*162},0)"><rect width="158" height="136" rx="9" fill="#234358"/><path d="M58 15H100L148 104H10Z" fill="#ffe7a1" opacity="${p/100}"/><path d="M56 15H102" stroke="#fff3bb" stroke-width="6"/><path d="M23 86H135M37 86V104M121 86V104" stroke="#162f41" stroke-width="5"/><text x="79" y="124" fill="white" font-size="14" text-anchor="middle">${i?'요청':'현재'} ${p}%</text></g>`).join('')+'</svg>'
+   }
+   $('wish').onchange=preview;preview()
    $('ask').onclick=()=>{
      const sent=$('wish').disabled=!$('wish').disabled
      $('reply').textContent=sent?'모의 접수 · '+$('wish').value+' · 15분':'요청을 취소했습니다.'

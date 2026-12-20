@@ -58,12 +58,14 @@ footer{color:#475e71;font-size:14px;margin-top:16px}
  label{font-size:10px}
  svg{max-height:280px}
 }
+#trials{display:flex;gap:5px;margin:10px 0}#trials button{cursor:pointer;font:600 14px system-ui;flex:1;background:white;border-radius:9px;color:#18534f;border:1px solid #b8cfcd;min-height:44px}#trials button[aria-pressed=true]{background:#086958;color:white}#impact{padding:10px 13px;background:#eef6f5;color:#174e48;border-radius:10px;font-size:15px}
 </style>
-<a data-campus-entry href="lighting/studio.html" style="display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:8px 16px;box-sizing:border-box;background:#064f50;color:#fff;font:600 15px/1.4 system-ui;text-decoration:none;border-radius:10px;margin:8px 0"><span>실건물 4곳 · 3D 조명 스튜디오 / Lighting Studio</span><span aria-hidden="true">→</span></a><main><header><b>AETHERION / BUILDING GYM</b><span>SYNTHETIC · 168 HOURS</span></header>
+<a data-campus-entry href="lighting/studio.html" style="display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:8px 16px;box-sizing:border-box;background:#064f50;color:#fff;font:600 15px/1.4 system-ui;text-decoration:none;border-radius:10px;margin:8px 0"><span>세계 10곳 · 3D 조명 스튜디오 / Lighting Studio</span><span aria-hidden="true">→</span></a><main><header><b>AETHERION / BUILDING GYM</b><span>SYNTHETIC · 168 HOURS</span></header>
 <h1>HVAC energy and comfort</h1>
+<div id="trials" aria-label="Compare operating conditions"><button data-test="0">Summer</button><button data-test="1">Winter · 2 kW</button><button data-test="2">Sensor outage</button></div>
 <div class="metric head"><span>POLICY</span><span>ENERGY · kWh</span><span>DISCOMFORT · h</span></div>
 <section class="metric gold" id="base"></section><section class="metric mint" id="aware"></section>
-<p id="status" role="status"></p>
+<div id="impact" aria-live="polite"></div><p id="status" role="status"></p>
 <section class="plot"><div class="row"><h2>Simulated room temperature · °C</h2><small>COMFORT BAND · 20–24 °C</small></div>
 <svg id="chart" role="img" aria-label="Simulated hourly room temperatures from Monday to Sunday"></svg>
 <div class="legend"><span class="gold key">Always on</span><span class="mint key">Occupancy</span><span class="bar">Occupied hours</span></div></section>
@@ -73,7 +75,18 @@ footer{color:#475e71;font-size:14px;margin-top:16px}
 <footer>Always on targets 21–23 °C. Occupancy widens the range to 16–29 °C while empty. Discomfort counts occupied hours ending outside 20–24 °C. Try winter at 2 kW to see insufficient heating capacity.</footer></main>
 <script src="gym.js"></script><script>
 const $=id=>document.getElementById(id)
+const trials=[['summer',6,'online'],['winter',2,'online'],['summer',6,'offline']]
+$('trials').onclick=e=>{
+ if(!e.target.dataset.test)return
+ const [weather,power,signal]=trials[e.target.dataset.test]
+ $('weather').value=weather;$('limit').value=power;$('sensor').value=signal;$('temperature').value='online';draw()
+}
 function draw(){
+ $('impact').textContent=''
+ document.querySelectorAll('#trials button').forEach((button,i)=>{
+  const [w,p,s]=trials[i]
+  button.setAttribute('aria-pressed',w===$('weather').value&&p===+$('limit').value&&s===$('sensor').value&&$('temperature').value==='online')
+ })
  const valid=['seed','limit'].every(id=>$(id).checkValidity())
  if(!valid){
    $('status').textContent='Enter an integer seed from 0 to 4294967295 and a limit from 0 to 20 in half steps.'
@@ -88,6 +101,8 @@ function draw(){
 
  }
  card('base','Always on',a);card('aware','Occupancy',b)
+ const delta=b.discomfort-a.discomfort
+ $('impact').textContent=(a.kWh?Math.abs(100*(a.kWh-b.kWh)/a.kWh).toFixed(1)+'% '+(a.kWh>=b.kWh?'less':'more')+' energy':'Zero baseline')+' · '+(delta===0?'No change in discomfort':Math.abs(delta)+' '+(delta>0?'more':'fewer')+' discomfort hours')
  const signed=n=>n>0?'+'+n:String(n)
  $('status').textContent='Occupancy vs. always on · '+signed(+(b.kWh-a.kWh).toFixed(2))+' kWh  ·  '+signed(b.discomfort-a.discomfort)+' h discomfort over '+inputs.filter(i=>i.occupied).length+' occupied hours.'
  if(missingHours) $('status').textContent+=' · Presence missing '+missingHours+' h (pink). Occupancy requests 21–23 °C.'
