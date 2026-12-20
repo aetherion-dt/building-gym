@@ -2,18 +2,74 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Building Gym · Aetherion</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#101b20;color:#f2f6ef;font:16px system-ui}main{width:min(1060px,92%);margin:auto;padding:32px 0}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header,small,label{font:12px monospace;letter-spacing:1px;color:#abc0c5}header{border-bottom:1px solid #344449;padding-bottom:22px}b,.mint{color:#71ecc0}.gold{color:#ffbe75}h1{font-size:clamp(40px,7vw,76px);letter-spacing:-.06em;margin:32px 0 6px}p{color:#b7cacc;line-height:1.55;margin:8px 0 22px}input,select{display:block;width:100%;background:#213238;color:white;border:1px solid #405256;border-radius:9px;padding:11px;font-size:16px;margin-top:8px}label{flex:1;min-width:125px}section{background:#19292f;border:1px solid #30434a;padding:clamp(14px,3vw,28px);border-radius:18px;margin-top:18px}.cards{display:grid;grid-template-columns:1fr 1fr;gap:14px}strong{font-size:clamp(28px,4vw,46px);display:inline-block;margin:12px 0}h2{margin:0;font-size:18px}svg{width:100%;display:block}#status{margin:20px 0 0}footer{margin:22px 0;color:#abc0c5;font-size:14px;line-height:1.6}@media(max-width:600px){.cards{grid-template-columns:1fr;gap:0}section{margin-top:12px}strong{margin:5px 0}}
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6f7;color:#152c40;font:16px/1.45 system-ui;font-variant-numeric:tabular-nums}
+main{max-width:1120px;margin:24px auto;background:white;padding:28px 44px;border:1px solid #dbe2e6}
+header,.row,.legend{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header,label,.head,small{font:600 12px/1.5 system-ui;letter-spacing:.065em;color:#506374}
+header{border-bottom:2px solid #18344b;padding-bottom:15px}
+header b{color:#18344b;letter-spacing:.13em}
+header b:before{content:"";display:inline-block;width:20px;height:13px;border:solid #007566;border-width:0 6px;box-sizing:border-box;background:linear-gradient(90deg,transparent 25%,#007566 25% 75%,transparent 75%);transform:skew(-18deg);margin-right:10px;vertical-align:-1px}
+h1{font-size:clamp(28px,4vw,42px);letter-spacing:-.045em;margin:16px 0 12px;line-height:1.2}
+.metric{display:grid;grid-template-columns:38% 31% 31%;align-items:baseline;text-align:right;padding:7px 12px;border-bottom:1px solid #d6dfe4}
+.metric>:first-child{text-align:left}
+.head{background:#eff3f6}
+h2{font-size:19px;letter-spacing:-.02em;margin:0}
+.metric strong,.hours{font-size:32px;font-weight:600;line-height:1.28;letter-spacing:-.03em}
+.metric small{grid-column:1/-1;letter-spacing:0}
+.gold{color:#914610}.mint{color:#006c60}
+.key:before{content:"";display:inline-block;width:28px;border-top:3px dashed currentColor;vertical-align:middle;margin-right:10px}
+.mint .key:before,.mint.key:before{border-top-style:solid}
+#status{margin:10px 0 22px;font-size:15px;font-weight:550}
+.plot{border-top:1px solid #c3d0d7;padding:16px 0}
+.legend{justify-content:center;gap:10px 24px;font-size:14px;font-weight:600}
+.bar:before{content:"";display:inline-block;width:18px;height:6px;background:#475e71;margin-right:8px;vertical-align:middle}
+svg{width:100%;display:block;font-family:system-ui}
+.controls{display:grid;grid-template-columns:1fr 1.3fr 1.3fr 1fr 1fr;gap:12px;border-top:1px solid #c3d0d7;padding-top:16px}
+select,input{font:15px system-ui;color:inherit;background:white;border:1px solid #aebfc9;border-radius:4px;width:100%;padding:8px;margin-top:5px;height:42px}
+label{min-width:0;letter-spacing:.035em}
+footer{color:#475e71;font-size:14px;margin-top:16px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:800px){
+ main{margin:0;border:0;padding:18px 4%}
+ .controls{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .controls label:first-child{grid-column:1/-1}
+ select,input{font-size:16px;padding:4px}
+}
+@media(max-width:600px){
+ header,.head,small{font-size:10px;letter-spacing:0}
+ header{gap:4px}header b{letter-spacing:.02em}
+ h2{font-size:16px}.metric h2{font-size:14px}
+ .metric{grid-template-columns:38% 29% 33%;padding:8px 3px}
+ .metric strong,.hours{font-size:22px}
+ .metric small{font-size:11px}
+ .key:before{width:14px;margin-right:5px;border-width:2px}
+ .legend{font-size:12px;gap:8px}
+ #status,footer{font-size:13px}
+ .plot .row{gap:4px}
+}
+@page{size:A4;margin:13mm}
+@media print{
+ body{background:white;print-color-adjust:exact}
+ main{margin:0;padding:0;border:0}
+ .controls{grid-template-columns:1fr 1.4fr 1.4fr 1fr 1fr}
+ .controls label:first-child{grid-column:auto}
+ input,select{appearance:none;border:0;padding:0;font-size:13px;height:24px}
+ label{font-size:10px}
+ svg{max-height:280px}
+}
 </style>
-<main><header><b>◩ AETHERION / BUILDING GYM</b><span>SYNTHETIC · 07 DAYS</span></header>
-<h1>Comfort vs. energy</h1><p>Compare two HVAC policies in the same simulated room over 168 hours.</p>
-<div class="row"><label>WEATHER<select id="weather"><option value="summer">Summer</option><option value="winter">Winter</option></select></label>
+<main><header><b>AETHERION / BUILDING GYM</b><span>SYNTHETIC · 168 HOURS</span></header>
+<h1>HVAC energy and comfort</h1>
+<div class="metric head"><span>POLICY</span><span>ENERGY · kWh</span><span>DISCOMFORT · h</span></div>
+<section class="metric gold" id="base"></section><section class="metric mint" id="aware"></section>
+<p id="status" role="status"></p>
+<section class="plot"><div class="row"><h2>Simulated room temperature · °C</h2><small>COMFORT BAND · 20–24 °C</small></div>
+<svg id="chart" role="img" aria-label="Simulated hourly room temperatures from Monday to Sunday"></svg>
+<div class="legend"><span class="gold key">Always on</span><span class="mint key">Occupancy</span><span class="bar">Occupied hours</span></div></section>
+<div class="controls"><label>WEATHER<select id="weather"><option value="summer">Summer</option><option value="winter">Winter</option></select></label>
 <label>PRESENCE SIGNAL<select id="sensor"><option value="online">Online</option><option value="morning">Lost 05–11 daily</option><option value="offline">Offline</option></select></label><label>TEMP SIGNAL<select id="temperature"><option value="online">Online</option><option value="morning">Lost 05–11 daily</option><option value="offline">Offline</option></select></label><label>SEED<input id="seed" type="number" min="0" max="4294967295" required value="42"></label>
 <label>THERMAL LIMIT · kW<input id="limit" type="number" required min="0" max="20" step=".5" value="6"></label></div>
-<div class="cards"><section class="gold" id="base"></section><section class="mint" id="aware"></section></div>
-<p id="status" role="status"></p>
-<section><div class="row"><h2>Simulated actual temperature · °C</h2><small>SHADED BAND 20–24 °C</small></div>
-<svg id="chart" role="img" aria-label="Hourly temperatures from Monday to Sunday"></svg>
-<div class="row"><small class="gold">━ Always on</small><small class="mint">━ Occupancy</small><small>▰ Occupied hours</small></div></section>
 <footer>Always on targets 21–23 °C. Occupancy widens the range to 16–29 °C while empty. Discomfort counts occupied hours ending outside 20–24 °C. Try winter at 2 kW to see insufficient heating capacity.</footer></main>
 <script src="gym.js"></script><script>
 const $=id=>document.getElementById(id)
@@ -28,16 +84,17 @@ function draw(){
  const {baseline:a,occupancy:b,inputs,missingHours,tempMissingHours}=evaluate(...args,7,$('sensor').value,$('temperature').value)
  const online=evaluate(...args)
  function card(id,title,r){
-   $(id).innerHTML='<h2>'+title+'</h2><strong>'+r.kWh.toFixed(2)+'</strong> kWh<br><small>'+r.discomfort+' h discomfort / '+inputs.filter(i=>i.occupied).length+' h occupied</small>'
+   $(id).innerHTML='<h2 class="key">'+title+'</h2><strong>'+r.kWh.toFixed(2)+'</strong><span class="hours"><span aria-hidden="true">'+r.discomfort+'</span><span class="sr">'+r.discomfort+' h discomfort</span></span>'
+
  }
  card('base','Always on',a);card('aware','Occupancy',b)
  const signed=n=>n>0?'+'+n:String(n)
- $('status').textContent='Occupancy change   '+signed(+(b.kWh-a.kWh).toFixed(2))+' kWh  ·  '+signed(b.discomfort-a.discomfort)+' h discomfort'
+ $('status').textContent='Occupancy vs. always on · '+signed(+(b.kWh-a.kWh).toFixed(2))+' kWh  ·  '+signed(b.discomfort-a.discomfort)+' h discomfort over '+inputs.filter(i=>i.occupied).length+' occupied hours.'
  if(missingHours) $('status').textContent+=' · Presence missing '+missingHours+' h (pink). Occupancy requests 21–23 °C.'
  if(tempMissingHours) $('status').textContent+=' · Temperature unknown '+tempMissingHours+' h (blue). Both policies suspend HVAC until the next valid reading.'
  if(missingHours || tempMissingHours){
    for(const [id,r,ref] of [['base',a,online.baseline],['aware',b,online.occupancy]]){
-     $(id).innerHTML+='<br><small>vs both online: '+signed(+(r.kWh-ref.kWh).toFixed(2))+' kWh · '+signed(r.discomfort-ref.discomfort)+' h discomfort</small>'
+     $(id).innerHTML+='<small>vs both online: '+signed(+(r.kWh-ref.kWh).toFixed(2))+' kWh · '+signed(r.discomfort-ref.discomfort)+' h discomfort</small>'
    }
  }
  const svg=$('chart'),w=Math.max(280,svg.clientWidth),dx=(w-34)/168
@@ -45,20 +102,21 @@ function draw(){
  const temps=[...a.trace,...b.trace].map(i=>i.temp)
  const low=Math.floor(Math.min(16,...temps)/4)*4,high=Math.ceil(Math.max(28,...temps)/4)*4
  const x=i=>30+i*dx,y=t=>220-192*(t-low)/(high-low)
- let s='<rect x="30" width="'+(w-34)+'" y="'+y(24)+'" height="'+(y(20)-y(24))+'" fill="#30464a"/>'
- function label(u,v,t){s+='<text x="'+u+'" y="'+v+'" fill="#afc4ca" font-size="11">'+t+'</text>'}
+ let s='<rect x="30" width="'+(w-34)+'" y="'+y(24)+'" height="'+(y(20)-y(24))+'" fill="#e1efeb"/>'
+ function label(u,v,t){s+='<text x="'+u+'" y="'+v+'" fill="#415769" font-size="12">'+t+'</text>'}
  for(let t=low;t<=high;t+=4){
    label(2,y(t)+4,t)
-   s+='<path stroke="#526266" opacity=".5" d="M30 '+y(t)+' H'+w+'"/>'
+   s+='<path stroke="#94a7b4" opacity=".5" d="M30 '+y(t)+' H'+w+'"/>'
  }
  inputs.forEach((i,j)=>{
-   if(i.tempMissing)s+='<rect x="'+x(j)+'" y="3" width="'+(dx+.1)+'" height="5" fill="#76bfff"/>'
-   if(i.reading===null)s+='<rect x="'+x(j)+'" y="11" width="'+(dx+.1)+'" height="5" fill="#ff91ad"/>'
-   if(i.occupied)s+='<rect x="'+x(j)+'" y="230" width="'+(dx+.1)+'" height="5" fill="#adc3ca"/>'
+   if(j%24===0)s+='<path stroke="#d3dce1" d="M'+x(j)+' 28V220"/>'
+   if(i.tempMissing)s+='<rect x="'+x(j)+'" y="3" width="'+(dx+.1)+'" height="5" fill="#236db6"/>'
+   if(i.reading===null)s+='<rect x="'+x(j)+'" y="11" width="'+(dx+.1)+'" height="5" fill="#d44583"/>'
+   if(i.occupied)s+='<rect x="'+x(j)+'" y="230" width="'+(dx+.1)+'" height="5" fill="#475e71"/>'
    if(j%24===0)label(x(j+12)-10,253,['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][j/24])
  })
- for(const [r,color] of [[a,'#ffbe75'],[b,'#71ecc0']])
-   s+='<polyline fill="none" stroke="'+color+'" stroke-width="'+(r===a?3:1.8)+'" points="'+r.trace.map((i,j)=>x(j+.5)+','+y(i.temp)).join(' ')+'"/>'
+ for(const [r,color] of [[a,'#914610'],[b,'#006c60']])
+   s+='<polyline fill="none" stroke="'+color+'" stroke-width="'+(r===a?'3.5" stroke-dasharray="7 4':'2.2')+'" points="'+r.trace.map((i,j)=>x(j+.5)+','+y(i.temp)).join(' ')+'"/>'
  svg.innerHTML=s
 }
 window.onresize=window.oninput=draw

@@ -6,9 +6,9 @@
 
 Building controls engineers and researchers can compare two thermostat policies in a local, single-zone building energy simulation. Both policies face the same synthetic weather and occupancy schedule. Switch off either sensor and the simulator still scores comfort against the underlying room temperature and occupancy.
 
-![Synthetic summer dashboard showing 106.27 kWh and zero discomfort hours for Always on versus 70.57 kWh and six discomfort hours for Occupancy](docs/comfort-energy.png)
+![Summer policy table and hourly temperature chart showing 106.27 kWh and zero discomfort hours for Always on versus 70.57 kWh and six discomfort hours for Occupancy](docs/comfort-energy.png)
 
-**Reading the chart.** The green line rises while the room is empty. Only temperatures outside the shaded 20–24 °C band during the occupancy bars count toward discomfort. With seed 42, waiting until arrival to cool saves 35.71 kWh over the week but leaves 6 of 44 occupied hours outside the band.
+**Reading the chart.** The solid teal line rises while the room is empty. Only temperatures outside the shaded 20–24 °C band during the occupancy bars count toward discomfort. With seed 42, waiting until arrival to cool saves 35.71 kWh over the week but leaves 6 of 44 occupied hours outside the band.
 
 ## Quick start
 
@@ -43,7 +43,7 @@ node test.js
 
 The suite checks seeded repeatability, energy and discomfort totals, capacity limits, sensor outages and recovery. It exercises dashboard calculations with a simulated document. No browser driver or package installation is required. A successful run exits with status 0 and prints both recovery orders.
 
-For a manual browser check, open `index.html` at the defaults and compare the cards with the screenshot. Set only **Temp signal** to **Lost 05–11 daily**. Expect 101.93 kWh and 14 discomfort hours for Always on, and 67.11 kWh and 22 hours for Occupancy. Return the signal to **Online** to restore the original values.
+For a manual browser check, open `index.html` at the defaults and compare the policy rows with the screenshot. Set only **Temp signal** to **Lost 05–11 daily**. Expect 101.93 kWh and 14 discomfort hours for Always on, and 67.11 kWh and 22 hours for Occupancy. Return the signal to **Online** to restore the original values.
 
 The tables below use seed 42, summer, 6 kW and seven days. Round CLI totals to two decimal places. For a capacity failure case, run `node gym.js 42 winter 2`. Both policies miss the comfort band for all 44 occupied hours.
 
@@ -84,7 +84,7 @@ In this summer example the fallback starts cooling before arrival. Capacity can 
 
 The synthetic room evolves even without feedback. Each hour the simulator computes passive temperature after outdoor exchange and internal gains. The controller receives that value or null. A null observation overrides both target bands and commands zero heating and cooling. The next valid sample immediately restores control from the current passive temperature. No earlier reading is reused. Discomfort uses simulated end temperature and true occupancy even during outages.
 
-Blue marks show unknown temperature. Lines show simulated room state throughout. Each card compares its policy with the same policy under both signals online.
+Blue marks show unknown temperature. Lines show simulated room state throughout. Each row compares its policy with the same policy under both signals online.
 
 ```sh
 node gym.js 42 summer 6 7 online morning --trace
