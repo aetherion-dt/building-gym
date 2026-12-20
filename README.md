@@ -1,23 +1,53 @@
 # Building Gym
 
-Open `index.html` locally to compare two thermostat policies over a synthetic week. The cards report electrical energy and occupied discomfort. The chart shows hourly end temperatures and marks occupancy under the plot.
+**How does occupancy-based HVAC control affect electricity use and occupied hours outside the comfort range?**
 
-## Reproduce
+Building controls engineers and researchers can compare two thermostat policies in a local, single-zone building energy simulation. Both policies face the same synthetic weather and occupancy schedule. Switch off either sensor and the simulator still scores comfort against the underlying room temperature and occupancy.
 
-Run from the repository root with a JavaScript runtime supporting the node command. No package installation or network access is needed.
+![Synthetic summer dashboard showing 106.27 kWh and zero discomfort hours for Always on versus 70.57 kWh and six discomfort hours for Occupancy](docs/comfort-energy.png)
+
+**Reading the chart.** The green line rises while the room is empty. Only temperatures outside the shaded 20–24 °C band during the occupancy bars count toward discomfort. With seed 42, waiting until arrival to cool saves 35.71 kWh over the week but leaves 6 of 44 occupied hours outside the band.
+
+## Quick start
+
+**Dashboard.** Open `index.html` locally with `gym.js` alongside it. Change **Temp signal** to **Lost 05–11 daily** and watch the discomfort count change. The chart shows hourly end temperatures over seven days.
+
+**Command line.** Install Node.js if needed and verify that `node --version` works. Run the following from the repository root. The CLI and tests use only built-in modules and local files. The dashboard runs offline in a browser without Node.js.
 
 ```sh
 node gym.js
 node gym.js 42 winter 2
 node gym.js 42 summer 6 7 --trace
+```
+
+The CLI emits JSON. Append `--trace` for hourly inputs and policy traces. Invalid arguments exit with status 1.
+
+| Positional argument | Default | Accepted values |
+| --- | --- | --- |
+| 1. Seed | `42` | Unsigned 32-bit integer |
+| 2. Season | `summer` | `summer`, `winter` |
+| 3. Thermal capacity | `6` | 0–20 kW |
+| 4. Days | `7` | 1–365 whole days |
+| 5. Presence signal | `online` | `online`, `early`, `morning`, `offline` |
+| 6. Temperature signal | `online` | Same options as presence |
+
+Daily gaps start at 05:00. The first valid reading returns at 07:00 for `early` and 11:00 for `morning`. The dashboard offers the same signal options except `early`.
+
+## Tests and reproduction
+
+```sh
 node test.js
 ```
 
-Arguments in order are unsigned 32-bit seed, season (summer or winter), thermal capacity in kW (0–20), and days (1–365). Defaults are 42, summer, 6 and 7. The CLI emits JSON. Invalid inputs exit with status 1.
+The suite checks seeded repeatability, energy and discomfort totals, capacity limits, sensor outages and recovery. It exercises dashboard calculations with a simulated document. No browser driver or package installation is required. A successful run exits with status 0 and prints both recovery orders.
+
+For a manual browser check, open `index.html` at the defaults and compare the cards with the screenshot. Set only **Temp signal** to **Lost 05–11 daily**. Expect 101.93 kWh and 14 discomfort hours for Always on, and 67.11 kWh and 22 hours for Occupancy. Return the signal to **Online** to restore the original values.
+
+The tables below use seed 42, summer, 6 kW and seven days. Round CLI totals to two decimal places. For a capacity failure case, run `node gym.js 42 winter 2`. Both policies miss the comfort band for all 44 occupied hours.
 
 ## Model
 
-Both policies start at 22 °C on Monday at midnight and share one seeded hourly input sequence. Outdoor temperature follows a daily cosine around 31 or 1 °C with daily and hourly noise. Weekday arrivals occur at 08–10 and departures at 17–19. Weekends are empty.
+Both policies start at 22 °C on Monday at midnight and share one seeded hourly input sequence. Outdoor temperature follows a daily cosine around 31 °C in summer or 1 °C in winter with daily and hourly noise. Weekday arrivals occur at 08–10 and departures at 17–19. Weekends are empty.
 
 Each one-hour step uses a single thermal mass of 3 kWh/K and conductance of 0.2 kW/K. Occupants add 0.8 kW when present.
 
@@ -27,14 +57,75 @@ heat = clamp(3 × (nearest point in target band − passive), −capacity, capac
 next indoor = passive + heat / 3
 ```
 
-The baseline maintains 21–23 °C. The second policy allows 16–29 °C when empty and resumes the baseline band on arrival. Sum absolute hourly thermal delivery divided by a fixed efficiency coefficient of 3 for electrical kWh. Count occupied steps ending below 20 or above 24 °C.
+The baseline targets 21–23 °C. The second policy allows 16–29 °C when empty and resumes the baseline band on arrival. Sum absolute hourly thermal delivery divided by a fixed efficiency coefficient of 3 for electrical kWh. Count occupied steps ending below 20 or above 24 °C.
 
-## Failure cases
+## Presence signal loss
 
-At default settings the baseline uses 106.27 kWh with zero discomfort hours. The occupancy policy uses 70.57 kWh with six discomfort hours because recovery begins only on arrival. At seed 42 in winter with 2 kW both policies miss all 44 occupied hours. Check comfort alongside energy before ranking policies.
+Change Presence signal in the dashboard or run:
+
+```sh
+node gym.js 42 summer 6 7 morning --trace
+node gym.js 42 summer 6 7 offline
+```
+
+The same seed preserves weather, actual occupancy and internal gains. Only the reported presence changes. Pink marks indicate missing readings. Always on ignores the signal. Occupancy relaxes the target only on an explicit empty reading. A null reading immediately restores 21–23 °C until valid data returns. Actual presence still determines discomfort.
+
+| Signal | Missing hours | Always on (kWh / discomfort h) | Occupancy (kWh / discomfort h) |
+| --- | ---: | ---: | ---: |
+| online | 0 | 106.27 / 0 | 70.57 / 6 |
+| morning (05:00 to before 11:00 daily) | 42 | 106.27 / 0 | 81.19 / 0 |
+| offline | 168 | 106.27 / 0 | 106.27 / 0 |
+
+In this summer example the fallback starts cooling before arrival. Capacity can still prevent recovery. With the same seed at 6 kW in winter, morning loss leaves one discomfort hour. These examples vary presence alone. Temperature feedback and the thermal model remain available. This fallback provides no equipment safety guarantee.
+
+## Temperature loss and recovery
+
+The synthetic room evolves even without feedback. Each hour the simulator computes passive temperature after outdoor exchange and internal gains. The controller receives that value or null. A null observation overrides both target bands and commands zero heating and cooling. The next valid sample immediately restores control from the current passive temperature. No earlier reading is reused. Discomfort uses simulated end temperature and true occupancy even during outages.
+
+Blue marks show unknown temperature. Lines show simulated room state throughout. Each card compares its policy with the same policy under both signals online.
+
+```sh
+node gym.js 42 summer 6 7 online morning --trace
+node gym.js 42 summer 6 7 morning morning
+node gym.js 42 summer 6 7 offline morning
+node gym.js 42 summer 6 7 offline offline
+```
+
+| Presence | Temperature | Always on (kWh / discomfort h) | Occupancy (kWh / discomfort h) |
+| --- | --- | ---: | ---: |
+| online | morning | 101.93 / 14 | 67.11 / 22 |
+| morning | morning | 101.93 / 14 | 67.11 / 22 |
+| offline | morning | 101.93 / 14 | 101.93 / 14 |
+| offline | offline | 0 / 44 | 0 / 44 |
+
+Matching morning gaps have identical effects because temperature loss takes priority. At 11:00 on Monday both policies resume with 6 kW cooling, yet the room ends that hour above 24 °C. If presence remains unknown, both use the narrow band after recovery. Zero energy under total loss signals unavailable control. Suspending HVAC is an experimental failure mode and may be unsafe in real buildings.
+
+### Staggered sensor recovery
+
+Both sensors drop out daily at 05:00. The CLI and module support a shorter gap (`early`) to test both recovery orders. Run `node test.js` to check hourly transitions and the weekly totals below.
+
+```sh
+node gym.js 42 summer 6 7 early morning
+node gym.js 42 summer 6 7 morning early
+```
+
+| First signal back at 07:00 | Second at 11:00 | Always on (kWh / discomfort h) | Occupancy (kWh / discomfort h) |
+| --- | --- | ---: | ---: |
+| Presence | Temperature | 101.93 / 14 | 67.11 / 22 |
+| Temperature | Presence | 105.94 / 0 | 78.31 / 0 |
+
+When presence returns first, both policies wait for temperature feedback. When temperature returns first, the occupancy policy uses 21–23 °C while presence remains unknown. At 11:00 on Sunday, the empty reading restores the wider band and cooling stays off despite a temperature above 23 °C.
+
+These synthetic runs share weather and occupancy. Swapping recovery order also changes the duration of temperature loss, so the totals reflect both effects.
 
 ## Module integration
 
-Call `require('./gym')(seed, climate, capacity, days)` or consume CLI JSON with `--trace`. Align inputs and both policy traces by zero-based hour. Inputs carry outdoor °C and occupied status. Each trace carries end temperature in °C and signed thermal kW (positive heating). Retain seed, scenario and code revision with each experiment.
+Call `require('./gym')(seed, climate, capacity, days, sensor, temperature)` or consume CLI JSON with `--trace`. Align inputs and both policy traces by zero-based hour. Inputs carry outdoor °C, true occupied status, nullable boolean `reading` and flag `tempMissing`. Each trace carries nullable pre-control `observed`, end temperature `temp` in °C and signed thermal kW (positive heating). Retain seed, scenario and code revision with each experiment.
 
-Long runs repeat a single seasonal regime. The model assumes current weather and presence are known and omits humidity, ventilation dynamics, equipment cycling and sensor errors. Results describe synthetic scenarios only. No live building control or external module is connected.
+## Limits of the simulation
+
+Long runs repeat a single seasonal regime. The simulator knows the weather and true occupancy. Available sensors report exact values. The outage scenarios model missing readings only. Discomfort counts hour-end samples outside the band and cannot capture shorter excursions or their severity. The model omits sensor drift, measurement noise, humidity, ventilation dynamics and equipment cycling. Results describe synthetic scenarios only. No live building control or external module is connected.
+
+## License
+
+[MIT License](LICENSE) · Copyright 2026 Aetherion.

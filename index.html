@@ -7,11 +7,11 @@
 <main><header><b>◩ AETHERION / BUILDING GYM</b><span>SYNTHETIC · 07 DAYS</span></header>
 <h1>Comfort vs. energy</h1><p>Compare two HVAC policies in the same simulated room over 168 hours.</p>
 <div class="row"><label>WEATHER<select id="weather"><option value="summer">Summer</option><option value="winter">Winter</option></select></label>
-<label>SEED<input id="seed" type="number" min="0" max="4294967295" required value="42"></label>
+<label>PRESENCE SIGNAL<select id="sensor"><option value="online">Online</option><option value="morning">Lost 05–11 daily</option><option value="offline">Offline</option></select></label><label>TEMP SIGNAL<select id="temperature"><option value="online">Online</option><option value="morning">Lost 05–11 daily</option><option value="offline">Offline</option></select></label><label>SEED<input id="seed" type="number" min="0" max="4294967295" required value="42"></label>
 <label>THERMAL LIMIT · kW<input id="limit" type="number" required min="0" max="20" step=".5" value="6"></label></div>
 <div class="cards"><section class="gold" id="base"></section><section class="mint" id="aware"></section></div>
 <p id="status" role="status"></p>
-<section><div class="row"><h2>Indoor temperature · °C</h2><small>SHADED BAND 20–24 °C</small></div>
+<section><div class="row"><h2>Simulated actual temperature · °C</h2><small>SHADED BAND 20–24 °C</small></div>
 <svg id="chart" role="img" aria-label="Hourly temperatures from Monday to Sunday"></svg>
 <div class="row"><small class="gold">━ Always on</small><small class="mint">━ Occupancy</small><small>▰ Occupied hours</small></div></section>
 <footer>Always on targets 21–23 °C. Occupancy widens the range to 16–29 °C while empty. Discomfort counts occupied hours ending outside 20–24 °C. Try winter at 2 kW to see insufficient heating capacity.</footer></main>
@@ -24,13 +24,22 @@ function draw(){
    for(const id of ['base','aware','chart']) $(id).innerHTML=''
    return
  }
- const {baseline:a,occupancy:b,inputs}=evaluate(+$('seed').value,$('weather').value,+$('limit').value)
+ const args=[+$('seed').value,$('weather').value,+$('limit').value]
+ const {baseline:a,occupancy:b,inputs,missingHours,tempMissingHours}=evaluate(...args,7,$('sensor').value,$('temperature').value)
+ const online=evaluate(...args)
  function card(id,title,r){
    $(id).innerHTML='<h2>'+title+'</h2><strong>'+r.kWh.toFixed(2)+'</strong> kWh<br><small>'+r.discomfort+' h discomfort / '+inputs.filter(i=>i.occupied).length+' h occupied</small>'
  }
  card('base','Always on',a);card('aware','Occupancy',b)
  const signed=n=>n>0?'+'+n:String(n)
  $('status').textContent='Occupancy change   '+signed(+(b.kWh-a.kWh).toFixed(2))+' kWh  ·  '+signed(b.discomfort-a.discomfort)+' h discomfort'
+ if(missingHours) $('status').textContent+=' · Presence missing '+missingHours+' h (pink). Occupancy requests 21–23 °C.'
+ if(tempMissingHours) $('status').textContent+=' · Temperature unknown '+tempMissingHours+' h (blue). Both policies suspend HVAC until the next valid reading.'
+ if(missingHours || tempMissingHours){
+   for(const [id,r,ref] of [['base',a,online.baseline],['aware',b,online.occupancy]]){
+     $(id).innerHTML+='<br><small>vs both online: '+signed(+(r.kWh-ref.kWh).toFixed(2))+' kWh · '+signed(r.discomfort-ref.discomfort)+' h discomfort</small>'
+   }
+ }
  const svg=$('chart'),w=Math.max(280,svg.clientWidth),dx=(w-34)/168
  svg.setAttribute('viewBox','0 0 '+w+' 270')
  const temps=[...a.trace,...b.trace].map(i=>i.temp)
@@ -43,6 +52,8 @@ function draw(){
    s+='<path stroke="#526266" opacity=".5" d="M30 '+y(t)+' H'+w+'"/>'
  }
  inputs.forEach((i,j)=>{
+   if(i.tempMissing)s+='<rect x="'+x(j)+'" y="3" width="'+(dx+.1)+'" height="5" fill="#76bfff"/>'
+   if(i.reading===null)s+='<rect x="'+x(j)+'" y="11" width="'+(dx+.1)+'" height="5" fill="#ff91ad"/>'
    if(i.occupied)s+='<rect x="'+x(j)+'" y="230" width="'+(dx+.1)+'" height="5" fill="#adc3ca"/>'
    if(j%24===0)label(x(j+12)-10,253,['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][j/24])
  })
