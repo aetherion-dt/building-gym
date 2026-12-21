@@ -161,11 +161,14 @@
    return {irradiance,minutes,rate:slowestFit(minutes,allowed)}
   })
  }
- function fleetDay(mode,zones=1000,missingPresence=false,link="online"){
+ function fleetDay(mode,zones=1000,missingPresence=false,link="online",inspect=0){
   if(issue)throw Error(issue)
   if(!Number.isInteger(zones)||zones<1||zones>1000)throw RangeError('zones')
   const policies=['예약 100%','재실 80%','창가값 일괄','구역별 일광'].map(name=>({name,kwh:0,short:0}))
   if(!['online','hold','local'].includes(link))throw RangeError('link')
+  const details=inspect?Array.from({length:zones},(_,z)=>({
+   id:z+1,units:0,short:[],idle:[],unknown:[]
+  })):null
   const prior=new Uint8Array(zones*4)
   const lit=[0,0,0,0]
   let occupied=0,unknown=0,missing=0
@@ -194,7 +197,15 @@
      prior[index]=levels[i]
      if(levels[i]>0)lit[i]++
      row.kwh+=100+47*levels[i]
-     if(present&&!lost&&obs.usable&&levels[i]+credit<80)row.short++
+     const short=present&&!lost&&obs.usable&&levels[i]+credit<80
+     if(short)row.short++
+     if(details&&i===inspect){
+      const zone=details[z]
+      zone.units+=100+47*levels[i]
+      if(short)zone.short.push(h)
+      if(!present&&!lost&&levels[i]>0)zone.idle.push(h)
+      if(lost||(present&&!obs.usable))zone.unknown.push(h)
+     }
     })
    }
   }
@@ -204,7 +215,27 @@
    row.kwh=row.kwh*30/100000
   }
   policies.forEach((row,i)=>{row.litHours=lit[i]/zones})
-  return {occupied,unknown,missing,policies}
+  return {occupied,unknown,missing,policies,details}
+ }
+ function zoneReview(mode,zones,lost,policy){
+  if(![1,2,3].includes(policy))throw RangeError('policy')
+  const normal=fleetDay(mode,zones,lost,'online',policy)
+  const held=fleetDay(mode,zones,lost,'hold',policy)
+  const eligible=[],inspect=[]
+  const timer=normal.policies[0].kwh/zones
+  normal.details.forEach((row,i)=>{
+   const fault=held.details[i]
+   const item={...row,kwh:row.units*0.0003,saving:timer-row.units*0.0003,
+    heldShort:fault.short,idle:fault.idle}
+   if(row.short.length||row.unknown.length||fault.short.length||fault.idle.length)
+    inspect.push(item)
+   else if(item.saving>0)eligible.push(item)
+  })
+  eligible.sort((a,b)=>b.saving-a.saving||a.id-b.id)
+  inspect.sort((a,b)=>Math.max(b.short.length,b.heldShort.length)-Math.max(a.short.length,a.heldShort.length)||
+   b.unknown.length-a.unknown.length||b.idle.length-a.idle.length||a.id-b.id)
+  return {eligible,inspect}
+
  }
  function investment(reference,policy,{price,days,cost,rated,used}){
   if(![price,days,cost,rated,used].every(v=>Number.isFinite(v)&&v>=0)||
@@ -228,7 +259,7 @@
    return {before,after,percent:100*(after-before)/before}
   })
  }
- if(typeof module!=='undefined'){module.exports={monthlyComparison,investment,fleetDay,reviewFirst,transitions,sensitivity,minimumLimits,slowestFit,recoveryMinutes,screenLimit,explainChange,checkRecord,simulate,replay,recovery,peakHours};return}
+ if(typeof module!=='undefined'){module.exports={zoneReview,monthlyComparison,investment,fleetDay,reviewFirst,transitions,sensitivity,minimumLimits,slowestFit,recoveryMinutes,screenLimit,explainChange,checkRecord,simulate,replay,recovery,peakHours};return}
  const get=id=>document.getElementById(id)
  if(!get('solar'))return
  function showBuilding(){
@@ -502,6 +533,36 @@
   if(jump)jump.setAttribute('aria-pressed',String(jump.dataset.hour===String(h)))
   for(const b of list.children)b.setAttribute('aria-pressed',String(+b.dataset.hour===h))
  }
+ function drawReview(review){
+  const list=get('zoneList')
+  const label=z=>'Z'+String(z.id).padStart(4,'0')
+  const detail=get('zoneDetail')
+  function display(){
+   const inspect=get('viewZones').value==='inspect'
+   const rows=inspect?review.inspect:review.eligible
+   get('zoneCount').textContent='절감 후보 '+review.eligible.length+'곳 · 점검 우선 '+review.inspect.length+'곳'
+   list.replaceChildren()
+   detail.textContent=rows.length?'':inspect?'현재 조건에 점검 대상이 없습니다.':'조건을 통과한 후보가 없습니다. 점검 목록에서 원인을 확인하세요.'
+   const hours=values=>values.length?values.join(', ')+'시':'없음'
+   function select(z){
+    for(const b of list.children)b.setAttribute('aria-pressed',String(+b.value===z.id))
+    detail.innerHTML='<b>'+label(z)+' · 정상 통신 '+z.kwh.toFixed(2)+' kWh/일</b><br>'+
+     '정상 통신 밝기 부족: '+hours(z.short)+'<br>입력 확인 필요: '+hours(z.unknown)+
+     '<br>직전 유지 시 밝기 부족: '+hours(z.heldShort)+'<br>직전 유지 시 빈 구역 점등: '+hours(z.idle)
+   }
+   for(const z of rows.slice(0,5)){
+    const b=document.createElement('button')
+    b.value=z.id
+    const reason=z.short.length||z.heldShort.length?'밝기 부족':z.unknown.length?'입력 확인':'빈 구역 점등'
+    b.textContent=label(z)+' · '+(inspect?reason:z.saving.toFixed(2)+' kWh/일')
+    b.onclick=()=>select(z)
+    list.append(b)
+   }
+   if(rows.length)select(rows[0])
+  }
+  get('viewZones').onchange=display
+  display()
+ }
  let fleetKey
  function showFleet(){
   const mode=get('skyFault').value
@@ -512,9 +573,14 @@
   fleetKey=key
   const {occupied,unknown,missing,policies}=fleetDay(mode,zones,lost)
   const failure=['hold','local'].map(link=>fleetDay(mode,zones,lost,link).policies)
+  let lastPolicy
   function report(){
    const i=get('plan').selectedIndex+1
    const policy=policies[i]
+   if(i!==lastPolicy){
+    drawReview(zoneReview(mode,zones,lost,i))
+    lastPolicy=i
+   }
    const out=get('estimates')
    get('faultTable').innerHTML=[policy,...failure.map(rows=>rows[i])].map((row,j)=>
     '<tr><th scope="row">'+['정상 통신','직전 유지','로컬 80%'][j]+'</th><td>'+fmt(row.kwh)+'</td><td>'+fmt(row.short)+'</td><td>'+fmt(row.litHours)+'</td></tr>').join('')

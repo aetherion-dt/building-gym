@@ -65,6 +65,10 @@ input{min-height:40px;accent-color:#00756b}
 #monthGrid button[aria-pressed=true]{background:#e9effc;color:#172e57;border:2px solid #384e82}
 #monthText{font-weight:600}
 @media(max-width:740px){#monthGrid{grid-template-columns:repeat(6,1fr)}}
+#zoneList{display:grid;gap:5px}
+#zoneDetail{background:#eef5f7;padding:12px;overflow-wrap:anywhere;align-self:start}
+.zoneReview{display:grid;grid-template-columns:1fr 1.5fr;gap:10px}
+@media(max-width:640px){.zoneReview{display:block}#zoneDetail{margin-top:8px}#zoneList{grid-template-columns:1fr 1fr}#zoneList button{font-size:13px;padding:5px}}
 </style>
 <header><b>Aetherion / Solar Replay</b><a href="../index.html">조명 운영실</a></header>
 <h1>일사량과 조명 복구</h1>
@@ -84,6 +88,11 @@ input{min-height:40px;accent-color:#00756b}
 <div id="analysis">
 <div class="line"><h2>무선 장애 대응과 투자 검토</h2>
 <label>정책 <select id="plan"><option>재실 80%</option><option>창가값 일괄</option><option selected>구역별 일광</option></select></label></div>
+<div class="line"><b>가상 구역 우선순위 · 상위 5곳</b>
+<label>목록 <select id="viewZones"><option value="eligible">예약 대비 절감량</option><option value="inspect">이상 징후 점검</option></select></label></div>
+<p id="zoneCount" role="status"></p>
+<div class="zoneReview"><div id="zoneList"></div><div id="zoneDetail" role="status"></div></div>
+<small>UTC 정시 · 정상 통신 절감량 기준. 밝기 부족, 입력 불확실성, 통신 단절 중 빈 구역 점등은 점검 목록으로 분리합니다. 가상 48등 구역이며 실제 건물 계량값이나 장치 진단이 아닙니다.</small>
 <p id="faultScope"></p>
 <table aria-label="통신 상태별 하루 모의 결과"><thead><tr><th>대응</th><th>kWh</th><th>부족¹</th><th>점등 h/등</th></tr></thead><tbody id="faultTable"></tbody></table>
 <small>매 10구역 중 한 곳의 제어등이 10시 출력을 유지하거나 자체 설정 80%로 켜집니다. 통신 중단은 가상 시나리오입니다. 점등 시간은 고정등을 제외한 일평균입니다.</small>

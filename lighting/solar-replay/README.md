@@ -16,6 +16,14 @@ At 48,000 fixtures with complete inputs, the timer uses 14,820 kWh. Applying the
 - The score adds controlled output and modeled local credit. Below 80 counts as a shortfall. The same local coefficient drives both local control and scoring, so zero shortfalls in that policy follow from the assumptions. This is neither measured illuminance nor evidence of compliance.
 - Missing occupancy or unusable irradiance excludes the occupied zone-hour from scoring once. Energy still includes fallback power. Occupancy truth is known only because the experiment generates it. Electricity, occupancy and communication failures are synthetic.
 
+## Review zone opportunities and anomalies
+
+Select a policy under **무선 장애 대응과 투자 검토**. The first list ranks up to five virtual zones by daily kWh saved against the timer under normal communications. **이상 징후 점검** shows the top five zones needing review instead. Select a zone to inspect its UTC hours.
+
+A zone leaves the savings ranking if it has a modeled occupied shortfall under normal or held output, missing presence, unusable irradiance during occupancy, or controlled lights left on in a known empty zone under held output. Inspection order uses the larger of the two shortfall counts, then uncertain hours, then empty lighting hours. Ties use ascending zone ID. The fixed fixture does not count as empty lighting.
+
+With complete inputs, 48,000 fixtures and local daylight correction, 900 zones qualify and 100 need review. Z0013 saves a modeled 8.63 kWh per day. Z0034 has four shortfall samples from 11:00 through 14:00 under held output. These are scenario flags, not detected equipment faults. The separate office meter data never enters either list.
+
 ## Wireless outage, service hours and simple payback
 
 Select a fleet policy under **무선 장애 대응과 투자 검토**. The table compares normal communications with two simulated responses to a four-hour link loss. In every tenth zone (zero-based index ending in 3), 47 controlled fixtures hold their 10:00 output or use an assumed local 80% setting from 11:00 through 14:59 UTC. They resume the policy at 15:00. The fixed fixture stays on. This assumes local fallback capability and does not model radio propagation or command delivery.

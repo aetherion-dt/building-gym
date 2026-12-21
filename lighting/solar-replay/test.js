@@ -253,3 +253,24 @@ for(const bad of [months[1],['2016-01',743,1],['2016-01',744,null],['2016-01',74
   assert.throws(()=>parseSky.monthlyComparison([bad,...months.slice(1)]))
 }
 console.log('Monthly electricity coverage and leap year checks passed')
+
+const review=parseSky.zoneReview('normal',1000,false,3)
+assert.equal(review.eligible.length,900)
+assert.equal(review.inspect.length,100)
+assert.equal(review.eligible[0].id,13)
+near(review.eligible[0].saving,8.6292)
+assert.deepEqual(review.inspect[0].heldShort,[11,12,13,14])
+assert.equal(parseSky.zoneReview('gap',1000,false,3).eligible.length,0)
+for(const p of [1,2,3]){
+ for(const lost of [false,true]){
+  const {eligible,inspect}=parseSky.zoneReview('normal',100,lost,p)
+  const rows=[...eligible,...inspect]
+  assert.equal(new Set(rows.map(z=>z.id)).size,100)
+  const risk=z=>z.short.length+z.heldShort.length+z.unknown.length+z.idle.length
+  assert(eligible.every((z,i)=>!risk(z)&&(!i||eligible[i-1].saving>=z.saving)))
+  assert(inspect.every(z=>risk(z)>0))
+  near(rows.reduce((s,z)=>s+z.kwh,0),parseSky.fleetDay('normal',100,lost).policies[p].kwh)
+  assert.equal(rows.reduce((s,z)=>s+z.heldShort.length,0),parseSky.fleetDay('normal',100,lost,'hold').policies[p].short)
+ }
+}
+console.log('Zone opportunity and inspection checks passed')
