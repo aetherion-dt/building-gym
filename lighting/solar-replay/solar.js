@@ -214,9 +214,59 @@
   return {annual,payback:annual>0?cost/annual:null,remaining,
     years:remaining===0?0:policy.litHours>0?remaining/(days*policy.litHours):null}
  }
- if(typeof module!=='undefined'){module.exports={investment,fleetDay,reviewFirst,transitions,sensitivity,minimumLimits,slowestFit,recoveryMinutes,screenLimit,explainChange,checkRecord,simulate,replay,recovery,peakHours};return}
+ function monthlyComparison(rows,daily=false){
+  if(!Array.isArray(rows)||rows.length!==24)throw Error('month count')
+  const values=Array.from(rows,(row,i)=>{
+   const year=2016+Math.floor(i/12),month=i%12+1
+   const days=new Date(Date.UTC(year,month,0)).getUTCDate()
+   if(!Array.isArray(row)||row[0]!==year+'-'+String(month).padStart(2,'0')||
+      row[1]!==days*24||!Number.isFinite(row[2])||row[2]<=0)throw Error('invalid month')
+   return row[2]/(daily?days:1)
+  })
+  return values.slice(0,12).map((before,i)=>{
+   const after=values[i+12]
+   return {before,after,percent:100*(after-before)/before}
+  })
+ }
+ if(typeof module!=='undefined'){module.exports={monthlyComparison,investment,fleetDay,reviewFirst,transitions,sensitivity,minimumLimits,slowestFit,recoveryMinutes,screenLimit,explainChange,checkRecord,simulate,replay,recovery,peakHours};return}
  const get=id=>document.getElementById(id)
  if(!get('solar'))return
+ function showBuilding(){
+  let selected=4
+  const grid=get('monthGrid')
+  function draw(){
+   const daily=get('basis').selectedIndex===1
+   const unit=daily?' kWh/일':' kWh'
+   const rows=monthlyComparison(buildingMonths,daily)
+   const peak=Math.max(...rows.flatMap(r=>[r.before,r.after]))
+   const fmt=v=>v.toLocaleString('ko-KR',{maximumFractionDigits:2})
+   const label=(r,i)=>(i+1)+'월 · 2016년 '+fmt(r.before)+unit+' → 2017년 '+fmt(r.after)+unit+
+    ' ('+(r.percent>0?'+':'')+r.percent.toFixed(1)+'%)'
+   function pick(i){
+    selected=i
+    get('monthText').textContent=label(rows[i],i)
+    get('hoursChecked').textContent='시간 표본 '+buildingMonths[i][1]+' / '+buildingMonths[i+12][1]+'개 · 두 달 모두 누락 없음. '
+    Array.from(grid.children).forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
+   }
+   grid.replaceChildren()
+   rows.forEach((row,i)=>{
+    const button=document.createElement('button')
+    button.setAttribute('aria-label',label(row,i))
+    button.textContent=(i+1)+'월'
+    for(const value of [row.before,row.after]){
+     const bar=document.createElement('i')
+     bar.style.width=100*value/peak+'%'
+     button.append(bar)
+    }
+    button.onclick=()=>pick(i)
+    grid.append(button)
+   })
+   pick(selected)
+  }
+  try{draw();get('basis').onchange=draw}
+  catch{get('basis').disabled=true;get('monthText').textContent='월별 자료 누락 또는 형식 오류 · 건물 비교 중지'}
+ }
+ showBuilding()
  const quality=get('recordStatus')
  if(issue){
   get('replayPanel').hidden=true

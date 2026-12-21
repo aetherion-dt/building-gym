@@ -101,3 +101,13 @@ The separate recovery comparison holds this observation constant for ten minutes
 ## Source and terms
 
 Source: MeteoSwiss, SwissMetNet station KLO, [collection metadata and CC BY terms](https://data.geo.admin.ch/api/stac/v1/collections/ch.meteoschweiz.ogd-smn). The 24 observations in `solar.js` are attributed data, separate from the repository's MIT software license. We selected the whole-hour UTC rows for 2026-12-20 from the [rolling station file](https://data.geo.admin.ch/ch.meteoschweiz.ogd-smn/klo/ogd-smn_klo_t_recent.csv) and retained only [gre000z0](https://data.geo.admin.ch/ch.meteoschweiz.ogd-smn/ogd-smn_meta_parameters.csv), ten-minute mean global radiation in W/m². The rolling file changes over time. The bundled extract is fixed. Faults and lighting responses are synthetic.
+
+## Whole-building electricity by month
+
+Select a month in the separate office panel. The blue and orange bars share a scale across all 24 months. Switch between monthly kWh and kWh per calendar day. February 2017 used slightly less electricity than February 2016 in total but more per day because 2016 was a leap year.
+
+These are historical whole-building electricity meter readings from another site, including non-lighting loads. They do not establish lighting consumption or savings. The panel never feeds the simulated fleet, irradiance, cost or payback calculations. Coverage checks cannot verify meter calibration or explain changes in use.
+
+**Data credit and license.** Miller, C., Kathirgamanathan, A., Picchetti, B. et al., [The Building Data Genome Project 2](https://doi.org/10.1038/s41597-020-00712-x), Scientific Data 7, 368 (2020). The adapted figures in [monthly-data.js](monthly-data.js) are distributed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) following the [source license](https://github.com/buds-lab/building-data-genome-project-2/blob/master/LICENSE). This data file is separate from the MIT code and the Swiss radiation extract.
+
+To reproduce the aggregation, use [raw electricity.csv](https://github.com/buds-lab/building-data-genome-project-2/blob/master/data/meters/raw/electricity.csv), SHA-256 `039d909d8981e2d69eaeb366144e6ab7e84fa5e7e216aee42bddd95384a66418`. Read the anonymized column `Robin_office_Dina`. We checked each timestamp against the consecutive local hourly grid from 2016-01-01 00:00 through 2017-12-31 23:00. All 17,544 values were present, finite and positive. We summed hourly kWh by local calendar month with decimal arithmetic, rounded once to 0.01 kWh and retained month, sample count and total. No interpolation was applied. The panel rejects missing, duplicate or out-of-order months, incomplete counts and invalid totals.

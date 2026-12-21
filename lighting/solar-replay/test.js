@@ -240,3 +240,16 @@ assert.equal(estimate({cost:0}).payback,0)
 for(const bad of [{days:366},{days:0},{cost:-1},{price:NaN},{rated:0}])
   assert.throws(()=>estimate(bad),RangeError)
 console.log('Radio fallback, burn hours and simple payback checks passed')
+
+const months=require('./monthly-data')
+const monthly=parseSky.monthlyComparison(months)
+assert.equal(months.reduce((n,r)=>n+r[1],0),17544)
+assert.equal(monthly[4].before,32406.9)
+assert.equal(monthly[4].after,40420.67)
+assert(monthly[1].percent<0)
+assert(parseSky.monthlyComparison(months,true)[1].percent>0)
+assert.throws(()=>parseSky.monthlyComparison(months.slice(1)))
+for(const bad of [months[1],['2016-01',743,1],['2016-01',744,null],['2016-01',744,-1]]){
+  assert.throws(()=>parseSky.monthlyComparison([bad,...months.slice(1)]))
+}
+console.log('Monthly electricity coverage and leap year checks passed')

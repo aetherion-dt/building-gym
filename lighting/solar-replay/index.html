@@ -56,6 +56,15 @@ input{min-height:40px;accent-color:#00756b}
 #fleet #analysis input{display:block;width:100%;font:inherit;padding:8px;border:1px solid #80999d;border-radius:6px}
 #analysis label{min-width:0;font-size:14px}
 #estimates{padding:12px;background:#e4f3f0;font-weight:600;overflow-wrap:anywhere}
+#building{grid-column:1/-1;border-top:4px solid #384e82}
+#building h2{font-size:19px;margin:0}
+#monthGrid{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;margin:12px 0}
+#monthGrid button{padding:6px 2px;font-size:14px}
+#monthGrid i{display:block;height:7px;background:#637db2;margin:4px 0}
+#monthGrid i+i{background:#d6832a}
+#monthGrid button[aria-pressed=true]{background:#e9effc;color:#172e57;border:2px solid #384e82}
+#monthText{font-weight:600}
+@media(max-width:740px){#monthGrid{grid-template-columns:repeat(6,1fr)}}
 </style>
 <header><b>Aetherion / Solar Replay</b><a href="../index.html">조명 운영실</a></header>
 <h1>일사량과 조명 복구</h1>
@@ -87,12 +96,22 @@ input{min-height:40px;accent-color:#00756b}
 <label>기준 점등 수명 (h)<input type="number" id="rated" min="1" max="1000000" required value="50000"></label>
 <label>누적 점등 (h)<input type="number" id="used" min="0" max="1000000" required value="12000"></label>
 </div>
-<small>실측 입력은 저장 일사량뿐입니다. 예약 대비 정상 통신일의 차이를 운영일만큼 반복하고 나머지 날은 제외합니다. 일사량·재실 결측 설정은 유지합니다. 회수기간은 추가 투자비를 연간 절감액으로 나눈 값으로 금융·유지비는 제외합니다. 점등은 밝기와 무관하게 계산하며 실제 고장 시점이나 보증 수명이 아닙니다.</small></details>
+<small>조명 모의의 실측 입력은 저장 일사량뿐입니다. 예약 대비 정상 통신일의 차이를 운영일만큼 반복하고 나머지 날은 제외합니다. 일사량·재실 결측 설정은 유지합니다. 회수기간은 추가 투자비를 연간 절감액으로 나눈 값으로 금융·유지비는 제외합니다. 점등은 밝기와 무관하게 계산하며 실제 고장 시점이나 보증 수명이 아닙니다.</small></details>
 </div>
 <details><summary>모의 가정과 누락 처리</summary>
 <p>UTC 08–18시 예약 대비 비교합니다. 각 정시 표본이 한 시간을 대표한다고 가정합니다. 48등 중 한 등은 항상 켜고 나머지는 출력에 비례해 전력을 계산합니다. 등당 정격은 30 W입니다.</p>
 <p>재실은 합성값입니다. 재실 입력 누락 시 자동 정책은 80%를 유지하며 일사량 누락·지연 시 일광 보정을 중지합니다. 두 입력 중 하나라도 없으면 해당 재실 표본은 한 번만 판정 불가로 셉니다. 전력량에는 포함합니다.</p>
 <p>밝기 점수는 출력에 구역별 일광 기여를 더한 가정값입니다. 실제 조도나 쾌적성을 측정하지 않습니다. 판정 가능 범위가 다르면 부족 건수만으로 정책을 비교할 수 없습니다.</p></details></section>
+<section id="building">
+<div class="line"><h2>별도 사무동 · 건물 전체 전력량</h2>
+<label>비교 단위 <select id="basis"><option>월 합계 kWh</option><option>일평균 kWh/일</option></select></label></div>
+<p>실제 계량 기록 · 조명 외 부하 포함 · 위 가상 단지와 다른 건물입니다. 조명 절감액과 회수기간 계산에는 쓰지 않습니다.</p>
+<small>파랑 2016년 / 주황 2017년 · 같은 눈금 · 월 선택</small>
+<div id="monthGrid" role="group" aria-label="전년 동월 비교"></div>
+<div id="monthText" role="status">월별 자료를 확인할 수 없습니다.</div>
+<small id="hoursChecked"></small>
+<small>출처 Miller et al. · <a href="https://doi.org/10.1038/s41597-020-00712-x">Building Data Genome 2</a> · Robin_office_Dina · 월별 재집계 <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></small>
+</section>
 <section id="solar"><b>창가 한 구역 · 시간별 재생</b>
 <small>장애 모의 시 10–14시 UTC 입력을 제외합니다. 재단절 시나리오는 15시 수신 후 16시에도 누락됩니다. 30분 초과 자료는 제외합니다.</small>
 
@@ -176,5 +195,5 @@ input{min-height:40px;accent-color:#00756b}
 </div>
 </section></main>
 <small>Source: <a href="https://data.geo.admin.ch/api/stac/v1/collections/ch.meteoschweiz.ogd-smn" rel="noreferrer">MeteoSwiss · CC BY</a> · KLO, 2026-12-20 UTC. 10분 평균 일사량을 매 정시 발췌했습니다. 재실 조건은 고정하며 전력과 장애는 모의값입니다.</small>
-<script src="solar.js"></script>
+<script src="monthly-data.js"></script><script src="solar.js"></script>
 </html>
