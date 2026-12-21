@@ -65,3 +65,17 @@ for(const mode of ['normal','gap','late']){
   assert.equal(accepted.length,mode==='normal'?24:19)
 }
 console.log('Source validation and controller coverage checks passed')
+
+for(const mode of ['normal','late','gap']){
+  assert.equal(parseSky.explainChange(0,mode),null)
+  for(let h=1;h<24;h++){
+    const change=parseSky.explainChange(h,mode)
+    near(change.daylight+change.fault,change.total)
+    if(mode==='normal')assert.equal(change.fault,0)
+  }
+  if(mode!=='normal'){
+    assert.deepEqual(parseSky.explainChange(15,mode),{daylight:42.3,fault:-84.6,total:-42.3})
+    assert.deepEqual(parseSky.explainChange(14,mode),{daylight:-28.2,fault:28.2,total:0})
+  }
+}
+console.log('Hourly change checks passed')

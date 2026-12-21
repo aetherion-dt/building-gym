@@ -52,6 +52,12 @@ input{min-height:40px;accent-color:#00756b}
 <div id="obs"></div><div class="line"><b id="lightResult"></b><span id="wattsResult"></span></div>
 <div style="background:#edf1f4"><div id="lightBar" style="height:12px;background:#087569"></div></div>
 <div id="skyDelta" style="padding:10px;background:#e6f2ef;margin:8px 0"></div>
+<details>
+<summary style="cursor:pointer;padding:12px 0">직전 시각과 달라진 이유</summary>
+<b id="change"></b>
+<p id="sources"></p>
+<small>정상 수신 시의 전력 변화에 장애로 인한 추가 전력의 변화를 더하면 직전 시각 대비 모의 전력 변화가 됩니다. 두 효과가 서로 상쇄될 수도 있습니다.</small>
+</details>
 <div id="peakBox" hidden style="padding:10px 0">
 <b id="peakText"></b>
 <small style="display:block">정상 대비 순간 전력 차이 · 정시 표본 기준</small>

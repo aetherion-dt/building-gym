@@ -10,6 +10,12 @@ The first count checks the bundled source. Replay requires 24 integer values in 
 
 The second count shows inputs accepted by the simulated controller over the whole day. Both fault scenarios exclude five samples (19 of 24 accepted). The original record remains available for the baseline comparison. A measured zero is valid.
 
+## Explain an hourly change
+
+Open **직전 시각과 달라진 이유** to compare the selected hour with the previous UTC sample. The change in simulated power equals the change under timely readings plus the change in the outage penalty. Midnight has no prior sample.
+
+At 15:00 after a gap, weaker sunlight would raise power by 42.3 W under timely readings. Recovery removes the previous 84.6 W penalty. Together they produce a 42.3 W drop. This comparison uses immediate recovery and fixed occupancy. It describes the model, not measured building demand.
+
 ## Reproduce the comparison
 
 Run `node lighting/solar-replay/test.js` from the repository root. No packages are needed.

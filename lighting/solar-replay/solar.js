@@ -34,6 +34,17 @@
   const actual=usable?baseline:zone(0)
   return {baseline,actual,received,usable,delta:Number((actual.watts-baseline.watts).toFixed(1))}
  }
+ function explainChange(h,mode){
+  if(h===0)return null
+  const prev=replay(h-1,mode,simulate)
+  const now=replay(h,mode,simulate)
+  const watts=n=>Number(n.toFixed(1))
+  return {
+   daylight:watts(now.baseline.watts-prev.baseline.watts),
+   fault:watts(now.delta-prev.delta),
+   total:watts(now.actual.watts-prev.actual.watts)
+  }
+ }
  function peakHours(mode,simulate){
   if(!['late','gap'].includes(mode))return null
   const hours=[]
@@ -60,7 +71,7 @@
   const gradualWh=watts.reduce((a,b)=>a+b,0)/60
   return {firstDrop:start.level-levels[0],targetMinute:levels.indexOf(target.level),levels,start:start.level,target:target.level,instantWh,gradualWh,extraWh:gradualWh-instantWh}
  }
- if(typeof module!=='undefined'){module.exports={checkRecord,simulate,replay,recovery,peakHours};return}
+ if(typeof module!=='undefined'){module.exports={explainChange,checkRecord,simulate,replay,recovery,peakHours};return}
  const get=id=>document.getElementById(id)
  if(!get('solar'))return
  const quality=get('recordStatus')
@@ -142,6 +153,13 @@
   const mode=get('skyFault').value
   showPeaks(mode,h)
   const r=replay(h,mode,simulate)
+  const change=explainChange(h,mode)
+  const signed=n=>(n>0?'+':'')+n.toFixed(1)+' W'
+  get('change').textContent=change?
+   (h-1)+'시 → '+h+'시 UTC · 전력 변화 '+signed(change.total):
+   '00시 · 비교할 전날 표본이 없습니다.'
+  get('sources').textContent=change?
+   '정상 일사량 반영 시 '+signed(change.daylight)+' / 장애 영향의 변화 '+signed(change.fault):''
   const accepted=radiation.filter((_,i)=>observation(i,mode).usable).length
   const excluded=radiation.length-accepted
   const coverage='제어 입력 '+accepted+'/'+radiation.length+' 사용'+
