@@ -161,7 +161,42 @@
    return {irradiance,minutes,rate:slowestFit(minutes,allowed)}
   })
  }
- if(typeof module!=='undefined'){module.exports={reviewFirst,transitions,sensitivity,minimumLimits,slowestFit,recoveryMinutes,screenLimit,explainChange,checkRecord,simulate,replay,recovery,peakHours};return}
+ function fleetDay(mode,zones=1000,missingPresence=false){
+  if(issue)throw Error(issue)
+  if(!Number.isInteger(zones)||zones<1||zones>1000)throw RangeError('zones')
+  const policies=['예약 100%','재실 80%','창가값 일괄','구역별 일광'].map(name=>({name,kwh:0,short:0}))
+  let occupied=0,unknown=0,missing=0
+  for(let h=0;h<24;h++){
+   const obs=observation(h,mode)
+   const open=h>=8&&h<18
+   const windowCredit=obs.usable?Math.round(75*obs.received/800):0
+   for(let z=0;z<zones;z++){
+    const present=open&&(z*37+h*17)%100<(h===12?35:70)
+    const lost=open&&missingPresence&&z%10===0
+    const credit=Math.round(windowCredit*[1,0.6,0.25,0][z%4])
+    const fallback=lost?80:0
+    const levels=[open?100:0,...[0,windowCredit,credit].map(c=>
+      !present||lost?fallback:Math.max(10,80-c))]
+    if(lost)missing++
+    if(present){
+     occupied++
+     if(lost||!obs.usable)unknown++
+    }
+    policies.forEach((row,i)=>{
+     // One fixed fixture per zone. Each hourly sample represents one hour.
+     row.kwh+=100+47*levels[i]
+     if(present&&!lost&&obs.usable&&levels[i]+credit<80)row.short++
+    })
+   }
+  }
+  const baseline=policies[0].kwh
+  for(const row of policies){
+   row.saving=100*(baseline-row.kwh)/baseline
+   row.kwh=row.kwh*30/100000
+  }
+  return {occupied,unknown,missing,policies}
+ }
+ if(typeof module!=='undefined'){module.exports={fleetDay,reviewFirst,transitions,sensitivity,minimumLimits,slowestFit,recoveryMinutes,screenLimit,explainChange,checkRecord,simulate,replay,recovery,peakHours};return}
  const get=id=>document.getElementById(id)
  if(!get('solar'))return
  const quality=get('recordStatus')
@@ -399,7 +434,23 @@
   if(jump)jump.setAttribute('aria-pressed',String(jump.dataset.hour===String(h)))
   for(const b of list.children)b.setAttribute('aria-pressed',String(+b.dataset.hour===h))
  }
+ let fleetKey
+ function showFleet(){
+  const mode=get('skyFault').value
+  const zones=Number(get('zones').value)
+  const lost=get('lostPresence').checked
+  const key=[mode,zones,lost].join('/')
+  if(key===fleetKey)return
+  fleetKey=key
+  const {occupied,unknown,missing,policies}=fleetDay(mode,zones,lost)
+  const n=v=>v.toLocaleString('ko-KR')
+  get('fleetCount').textContent='재실 '+n(occupied)+'구역·시간 중 판정 가능 '+n(occupied-unknown)+' · 판정 불가 '+n(unknown)+' / 재실 입력 누락 '+n(missing)+'구역·시간'
+  get('fleetRows').innerHTML=policies.map(row=>'<tr><th scope="row">'+row.name+'</th><td>'+n(+row.kwh.toFixed(1))+'</td><td>'+row.saving.toFixed(1)+'%</td><td>'+n(row.short)+'</td></tr>').join('')
+  get('tradeoff').textContent='창가값을 모든 구역에 쓰면 구역별 보정보다 '+(policies[3].kwh-policies[2].kwh).toFixed(1)+' kWh 적게 쓰고, 판정 가능한 밝기 부족은 '+n(policies[2].short-policies[3].short)+'구역·시간 늘어납니다.'
+ }
+ get('zones').onchange=get('lostPresence').onchange=showFleet
  function sample(){
+  showFleet()
   compareRecovery()
   const h=+get('skyHour').value
   const mode=get('skyFault').value

@@ -40,18 +40,44 @@ input{min-height:40px;accent-color:#00756b}
 #events button,#eventLabels:not([hidden]){display:grid;grid-template-columns:1.3fr 1fr 1fr;width:100%;text-align:center;padding:6px 2px;align-items:center;font-size:14px;gap:2px}
 #events button{margin-bottom:5px;font-variant-numeric:tabular-nums}
 #events{font-size:14px}
+#fleet{grid-column:1/-1}
+#fleet h2{font-size:20px;margin:0}
+#fleet table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums}
+#fleet th,#fleet td{padding:10px 4px;border-bottom:1px solid #d5e1e3}
+#fleet th:first-child{text-align:left}
+#fleet thead{background:#e7f4f1}
+#fleetCount{font-size:14px}
+#tradeoff{background:#fff3d8;padding:10px}
+#fleet summary{padding:12px 0;cursor:pointer}
+#fleet input{vertical-align:middle;width:20px}
+@media(max-width:540px){#fleet h2{font-size:17px}#fleet label{margin:2px 0}#fleetCount,#tradeoff{font-size:13px;margin:6px 0}#fleet th,#fleet td{line-height:1.25}#fleet table{font-size:13px}#fleet th,#fleet td{padding:9px 1px}#fleet .line{gap:2px}}
 </style>
 <header><b>Aetherion / Solar Replay</b><a href="../index.html">조명 운영실</a></header>
 <h1>일사량과 조명 복구</h1>
-<small>실측 일사량 저장본 · 가상 창가 구역 48등 · 장비 연결 없음</small>
+<small>실측 일사량 저장본 · 가상 단지와 창가 구역 48등 · 장비 연결 없음</small>
 <div id="recordStatus" role="status"></div>
-<main id="replayPanel"><section id="solar">
+<main id="replayPanel">
+<section id="fleet">
+<div class="line"><h2>가상 단지 · 하루 조광 정책 비교</h2>
+<label>규모 <select id="zones"><option value="100">4,800등</option><option value="500">24,000등</option><option value="1000" selected>48,000등</option></select></label></div>
+<div class="line"><label>저장본 장애 모의 <select id="skyFault"><option value="normal">정상</option><option value="late">60분 지연</option><option value="gap">일사량 누락</option><option value="intermittent">재수신 후 재단절</option></select></label>
+<label><input type="checkbox" id="lostPresence"> 재실 신호 10% 누락</label></div>
+<small>일사량 장애는 아래 재생과 공유합니다. 재실 누락은 단지에만 적용합니다.</small>
+<p id="fleetCount" role="status"></p>
+<table aria-label="정책별 하루 추정 전력량과 재실 중 모의 밝기 부족"><thead><tr><th>정책</th><th>kWh</th><th>절감률</th><th>부족¹</th></tr></thead><tbody id="fleetRows"></tbody></table>
+<small>¹ 재실 중 모의 밝기 점수가 80 미만인 구역·시간. 판정 불가는 제외합니다.</small>
+<p id="tradeoff" role="status"></p>
+<details><summary>모의 가정과 누락 처리</summary>
+<p>UTC 08–18시 예약 대비 비교합니다. 각 정시 표본이 한 시간을 대표한다고 가정합니다. 48등 중 한 등은 항상 켜고 나머지는 출력에 비례해 전력을 계산합니다. 등당 정격은 30 W입니다.</p>
+<p>재실은 합성값입니다. 재실 입력 누락 시 자동 정책은 80%를 유지하며 일사량 누락·지연 시 일광 보정을 중지합니다. 두 입력 중 하나라도 없으면 해당 재실 표본은 한 번만 판정 불가로 셉니다. 전력량에는 포함합니다.</p>
+<p>밝기 점수는 출력에 구역별 일광 기여를 더한 가정값입니다. 실제 조도나 쾌적성을 측정하지 않습니다. 판정 가능 범위가 다르면 부족 건수만으로 정책을 비교할 수 없습니다.</p></details></section>
+<section id="solar"><b>창가 한 구역 · 시간별 재생</b>
+<small>장애 모의 시 10–14시 UTC 입력을 제외합니다. 재단절 시나리오는 15시 수신 후 16시에도 누락됩니다. 30분 초과 자료는 제외합니다.</small>
+
 <div class="tabs"><button id="playSky">저장본 재생</button><button id="stopSky" disabled>정지</button></div>
 <small>정시 표본만으로 중간 시간의 수신 상태나 연속 복구 여부는 확인할 수 없습니다.</small>
 <div id="coverage" role="status"></div>
 <p id="skyNote" role="status"></p>
-<label>저장본 장애 모의 <select id="skyFault"><option value="normal">정상</option><option value="late">60분 지연</option><option value="gap">일사량 누락</option><option value="intermittent">재수신 후 재단절</option></select></label>
-<small>장애 모의 시 10–14시 UTC 입력을 제외합니다. 재단절 시나리오는 15시 수신 후 16시에도 누락됩니다. 30분 초과 자료는 제외합니다.</small>
 <label>저장본 시각 (UTC) <input id="skyHour" type="range" min="0" max="23" value="14" style="width:100%"></label>
 <div id="obs"></div><div class="line"><b id="lightResult"></b><span id="wattsResult"></span></div>
 <div style="background:#edf1f4"><div id="lightBar" style="height:12px;background:#087569"></div></div>

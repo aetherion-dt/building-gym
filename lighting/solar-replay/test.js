@@ -195,3 +195,29 @@ assert.deepEqual(parseSky.reviewFirst('intermittent'),
   {hour:16,repeat:true,before:1115.7,after:1158})
 assert.equal(parseSky.replay(16,'intermittent',simulate).delta,0)
 console.log('Transition priority checks passed')
+
+const full=parseSky.fleetDay('normal')
+assert.equal(full.occupied,6650)
+assert.equal(full.unknown,0)
+assert.deepEqual(full.policies.map(p=>p.kwh),[14820,8221.2,7954.71,8095.71])
+assert.deepEqual(full.policies.map(p=>p.short),[0,0,3760,0])
+const combined=parseSky.fleetDay('gap',1000,true)
+assert.equal(combined.missing,1000)
+assert.equal(combined.unknown,3500)
+assert.equal(combined.policies[2].short,1270)
+assert.deepEqual(combined,parseSky.fleetDay('late',1000,true))
+assert.equal(parseSky.fleetDay('intermittent',1000,true).unknown,4130)
+for(const zones of [100,500,1000]){
+  for(const mode of ['normal','late','gap','intermittent']){
+    for(const lost of [false,true]){
+      const r=parseSky.fleetDay(mode,zones,lost)
+      near(r.policies[0].kwh,30*zones*(24+47*10)/1000)
+      for(const p of r.policies){
+        assert(p.short+r.unknown<=r.occupied)
+        near(p.saving,100*(1-p.kwh/r.policies[0].kwh))
+      }
+    }
+  }
+}
+assert.throws(()=>parseSky.fleetDay('normal',1001),RangeError)
+console.log('Fleet energy, missing inputs and occupied shortfall checks passed')

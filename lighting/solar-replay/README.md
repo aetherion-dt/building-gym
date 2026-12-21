@@ -4,6 +4,18 @@ Open [index.html](index.html) in a browser from a local checkout. The Korean dem
 
 Choose **일사량 누락** (missing) or **60분 지연** (late). Play the record or drag the UTC slider. With reduced motion enabled, use the slider. The peak buttons jump to 12:00 or 14:00 UTC. Both samples show 84.6 W of extra modeled power compared with timely data. These are sample maxima, not billing demand.
 
+## Compare fleet dimming policies
+
+The Korean fleet panel models 100, 500 or 1,000 zones of 48 lights. The irradiance fault selector also controls the single-zone replay below. The occupancy loss checkbox affects only the fleet. Policy estimates cover the entire day regardless of the replay cursor.
+
+At 48,000 fixtures with complete inputs, the timer uses 14,820 kWh. Applying the window correction everywhere uses 7,954.71 kWh versus 8,095.71 kWh with zone-specific correction. The extra 141 kWh reduction comes with 3,760 more occupied zone-hours below the modeled target. With the gap scenario and occupancy loss enabled, 3,500 of 6,650 occupied zone-hours are unassessable. Compare coverage before interpreting fewer shortfalls.
+
+- Each UTC hourly sample represents one hour. The timer enables 47 controlled 30 W fixtures per zone at 100% from 08:00 to 18:00 exclusive. One additional 30 W fixture stays on all day.
+- Synthetic occupancy covers 70% of zones in scheduled hours except 35% at noon. Automatic modes use 80% when occupied and zero when empty. Missing occupancy affects every tenth zone during scheduled hours and forces 80% without dimming.
+- Window credit is the nearest integer to 75 times irradiance divided by 800. Four equally sized groups receive 100%, 60%, 25% or 0% of this credit, rounded to whole points. Dimming subtracts either the window or local credit with a 10% output floor. Rejected irradiance disables the correction.
+- The score adds controlled output and modeled local credit. Below 80 counts as a shortfall. The same local coefficient drives both local control and scoring, so zero shortfalls in that policy follow from the assumptions. This is neither measured illuminance nor evidence of compliance.
+- Missing occupancy or unusable irradiance excludes the occupied zone-hour from scoring once. Energy still includes fallback power. Occupancy truth is known only because the experiment generates it. Electricity, occupancy and communication failures are synthetic.
+
 ## Reading the sample counts
 
 The first count checks the bundled source. Replay requires 24 integer values in the demo range 0–1600 W/m². A missing or invalid value stops the comparison. This checks structure and range only. It cannot verify instrument accuracy or timestamp order.
