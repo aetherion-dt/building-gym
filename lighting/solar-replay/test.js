@@ -173,3 +173,14 @@ assert.equal(parseSky.recoveryMinutes(interrupted,1120),null)
 assert.equal(parseSky.sensitivity(interrupted,1120,1,10),null)
 assert.throws(()=>parseSky.replay(15,'invalid',simulate),RangeError)
 console.log('Interrupted recovery checks passed')
+
+assert.deepEqual(parseSky.transitions('normal'),[])
+for(const mode of ['late','gap','intermittent']){
+  const events=parseSky.transitions(mode)
+  assert.deepEqual(events.map(e=>e.hour),mode==='intermittent'?[10,15,16,17]:[10,15])
+  assert.equal(events[0].state,mode==='late'?'late':'missing')
+  assert.deepEqual(events[1],{hour:15,state:'resumed',normal:[74,77],selected:[80,77]})
+}
+assert.deepEqual(parseSky.transitions('intermittent')[3],
+  {hour:17,state:'resumed',normal:[80,80],selected:[80,80]})
+console.log('Signal transition checks passed')

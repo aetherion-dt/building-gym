@@ -39,6 +39,23 @@
   const actual=usable?baseline:zone(0)
   return {baseline,actual,received,usable,delta:Number((actual.watts-baseline.watts).toFixed(1))}
  }
+ function transitions(mode){
+  const events=[]
+  let prior=replay(0,mode,simulate)
+  for(let h=1;h<radiation.length;h++){
+   const current=replay(h,mode,simulate)
+   if(current.usable!==prior.usable){
+    events.push({
+     hour:h,
+     state:current.usable?'resumed':current.received===null?'missing':'late',
+     normal:[prior.baseline.level,current.baseline.level],
+     selected:[prior.actual.level,current.actual.level]
+    })
+   }
+   prior=current
+  }
+  return events
+ }
  function explainChange(h,mode){
   if(h===0)return null
   const prev=replay(h-1,mode,simulate)
@@ -130,7 +147,7 @@
    return {irradiance,minutes,rate:slowestFit(minutes,allowed)}
   })
  }
- if(typeof module!=='undefined'){module.exports={sensitivity,minimumLimits,slowestFit,recoveryMinutes,screenLimit,explainChange,checkRecord,simulate,replay,recovery,peakHours};return}
+ if(typeof module!=='undefined'){module.exports={transitions,sensitivity,minimumLimits,slowestFit,recoveryMinutes,screenLimit,explainChange,checkRecord,simulate,replay,recovery,peakHours};return}
  const get=id=>document.getElementById(id)
  if(!get('solar'))return
  const quality=get('recordStatus')
@@ -321,10 +338,41 @@
    updateDuration()
   }
  }
+ let eventMode
+ function showTransitions(mode,h){
+  const list=get('events')
+  if(eventMode!==mode){
+   eventMode=mode
+   const rows=transitions(mode)
+   get('eventTitle').textContent='수신 상태 전환 · '+rows.length+'회'
+   list.replaceChildren()
+   if(!rows.length)list.textContent='정상 수신 유지 · 장애 모의를 선택하면 전환 시각을 비교합니다.'
+   else{
+    const labels={resumed:'재수신',missing:'누락',late:'지연'}
+    for(const row of rows){
+     const button=document.createElement('button')
+     button.dataset.hour=row.hour
+     const time=row.hour+'시 '+labels[row.state]
+     const values=[time,row.normal.join(' → '),row.selected.join(' → ')]
+     button.setAttribute('aria-label',time+' UTC, 정상 출력 '+values[1]+'%, 선택 출력 '+values[2]+'%')
+     for(const value of values){
+      const cell=document.createElement('span')
+      cell.textContent=value
+      button.append(cell)
+     }
+     button.onclick=()=>{get('skyHour').value=row.hour;manual()}
+     list.append(button)
+    }
+   }
+   get('eventLabels').hidden=!rows.length
+  }
+  for(const b of list.children)b.setAttribute('aria-pressed',String(+b.dataset.hour===h))
+ }
  function sample(){
   compareRecovery()
   const h=+get('skyHour').value
   const mode=get('skyFault').value
+  showTransitions(mode,h)
   showPeaks(mode,h)
   showLimit(mode,h)
   const r=replay(h,mode,simulate)

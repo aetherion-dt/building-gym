@@ -16,6 +16,12 @@ Select **재수신 후 재단절** to replay a gap from 10:00 through 14:00 UTC,
 
 The retrospective 15:00 ramp comparison requires usable samples at both 15:00 and 16:00. It stays hidden in this scenario even after reception resumes at 17:00. Hourly samples cannot establish continuous reception between observations.
 
+## Inspect signal transitions
+
+**수신 상태 전환** lists changes in input availability between consecutive hourly samples. Each row compares modeled output before and after the transition under timely readings and the selected scenario. Select a row to pause at that UTC hour.
+
+The interrupted scenario has four transitions at 10:00, 15:00, 16:00 and 17:00. At 17:00 reception resumes but output stays at 80% because the daylight correction rounds to zero. This is why the list tracks signal availability independently of changes in brightness. The exact transition time between samples is unknown.
+
 ## Explain an hourly change
 
 Open **직전 시각과 달라진 이유** to compare the selected hour with the previous UTC sample. The change in simulated power equals the change under timely readings plus the change in the outage penalty. Midnight has no prior sample.

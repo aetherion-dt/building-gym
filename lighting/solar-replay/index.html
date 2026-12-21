@@ -37,6 +37,9 @@ input{min-height:40px;accent-color:#00756b}
 #replayPanel[hidden]{display:none}
 #recordStatus,#coverage{font-size:14px;margin-top:10px;color:#14564e}
 #recordStatus[role=alert]{color:#92370a}
+#events button,#eventLabels:not([hidden]){display:grid;grid-template-columns:1.3fr 1fr 1fr;width:100%;text-align:center;padding:6px 2px;align-items:center;font-size:14px;gap:2px}
+#events button{margin-bottom:5px;font-variant-numeric:tabular-nums}
+#events{font-size:14px}
 </style>
 <header><b>Aetherion / Solar Replay</b><a href="../index.html">조명 운영실</a></header>
 <h1>일사량과 조명 복구</h1>
@@ -53,6 +56,10 @@ input{min-height:40px;accent-color:#00756b}
 <div id="obs"></div><div class="line"><b id="lightResult"></b><span id="wattsResult"></span></div>
 <div style="background:#edf1f4"><div id="lightBar" style="height:12px;background:#087569"></div></div>
 <div id="skyDelta" style="padding:10px;background:#e6f2ef;margin:8px 0"></div>
+<b id="eventTitle"></b>
+<small id="eventLabels" hidden><span>시각 UTC</span><span>정상 %</span><span>선택 %</span></small>
+<div id="events" role="group" aria-labelledby="eventTitle"></div>
+<small>직전 정시 → 해당 정시의 모의 출력입니다. 행을 누르면 그 시각에 멈춥니다.</small>
 <details>
 <summary style="cursor:pointer;padding:12px 0">직전 시각과 달라진 이유</summary>
 <b id="change"></b>
