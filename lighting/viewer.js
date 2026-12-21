@@ -3887,9 +3887,30 @@ Kt('#rotate').onclick=()=>camera(rn+Math.PI/4,Tn,Fs)
 Kt('#resetCam').onclick=()=>camera(rn+Math.atan2(Math.sin(initialAngle-rn),Math.cos(initialAngle-rn)),.34,1)
 Kt('#zoom').onclick=()=>camera(rn,Tn,Fs>1.01?1:1.55)
 Se.ondblclick=Kt('#resetCam').onclick
+// The camera looks north at zero yaw. Mark the sun's horizontal bearing separately from elevation.
+const northButton=document.createElement('button')
+northButton.id='northView'
+northButton.type='button'
+const solarLabels={
+ ko:['북쪽을 위로 정렬','일출 전 · 직사광 없음','일몰 후 · 직사광 없음','태양이 머리 위에 있습니다','현지 태양시'],
+ en:['Turn north up','Before sunrise · No direct sunlight','After sunset · No direct sunlight','Sun directly overhead','Local solar time'],
+ ja:['北を上に戻す','日の出前 · 直射日光なし','日没後 · 直射日光なし','太陽は真上にあります','現地太陽時']
+}
+const labels=solarLabels[document.documentElement.lang]||solarLabels.ko
+northButton.title=labels[0]
+northButton.setAttribute('aria-label',labels[0])
+northButton.style.cssText='position:absolute;right:9px;top:9px;width:48px;height:48px;padding:0;display:grid;place-items:center;z-index:3;border:1px solid #c4d4db;border-radius:50%;background:#fffffff2;box-shadow:0 2px 6px #173b4814;cursor:pointer'
+northButton.innerHTML='<svg width="44" height="44" viewBox="-22 -22 44 44" aria-hidden="true"><circle r="18" fill="none" stroke="#dce6eb"/><g id="bearing"><path d="M0 -6L5 5L0 3L-5 5Z" fill="#c7412b"/><path d="M0 10L5 5L0 3L-5 5Z" fill="#506878"/><path d="M-3 -9v-7l6 7v-7" fill="none" stroke="#183441" stroke-width="1.6"/></g><g id="solarBearing"><circle cy="-18" r="3.4" fill="#ffbb19" stroke="#a56000"/></g></svg>'
+Kt('#scene').append(northButton)
+northButton.onclick=()=>camera(rn-Math.atan2(Math.sin(rn),Math.cos(rn)),Tn,Fs)
 function drawSun(){
  if(!skyVector)return
  const [east,north,up,cloud]=skyVector
+ const bearing=Math.atan2(east,north)
+ const overhead=Math.hypot(east,north)<1e-6
+ Kt('#bearing').setAttribute('transform','rotate('+rn/ka+')')
+ Kt('#solarBearing').setAttribute('transform','rotate('+(rn+bearing)/ka+')')
+ Kt('#solarBearing').style.display=up>0&&!overhead?'':'none'
  const box=Se.getBoundingClientRect(),area=Kt('#scene').getBoundingClientRect()
  const w=box.width,h=box.height,cx=w/2+offsetX,cy=h/2+offsetY
  const x=east*Math.cos(rn)+north*Math.sin(rn),y=-up*Math.cos(Tn)+(east*Math.sin(rn)-north*Math.cos(rn))*Math.sin(Tn)
@@ -3899,13 +3920,14 @@ function drawSun(){
  Object.assign(sky.style,{left:(box.left-area.left)+'px',top:(box.top-area.top)+'px',width:w+'px',height:h+'px',opacity:up>0?Math.min(1,up*9)*(.3+.7*cloud):0})
  Kt('#sunMark').setAttribute('transform','translate('+sx+' '+sy+')')
  Kt('#beam').setAttribute('d','M'+sx+' '+sy+' L'+cx+' '+cy)
- Kt('#azimuth').textContent=up<=0?'해가 진 시간 · 직사광 없음':'태양 방위각 '+Math.round((Math.atan2(east,north)*180/Math.PI+360)%360)%360+'° · '+(cloud<1?'흐림':'맑음')
+ Kt('#azimuth').textContent=up<=0?labels[+range.value<12?1:2]:overhead?labels[3]:'태양 방위각 '+Math.round((Math.atan2(east,north)*180/Math.PI+360)%360)%360+'° · '+(cloud<1?'흐림':'맑음')
 }
 function displayClock(){
  const h=+range.value,m=Math.round(h*60)
  const time=String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')
  Kt('#at').textContent=time
- range.setAttribute('aria-valuetext','현지 태양시 '+time)
+ range.setAttribute('aria-valuetext',labels[4]+' '+time)
+ if(pl<=0)Kt('#sun').textContent=Math.round(pl)+'°'
  const lat=yl[an][2]*ka,dec=+Kt('#season').value*ka
  const elevation=hour=>32-27*Math.max(0,Math.sin(lat)*Math.sin(dec)+Math.cos(lat)*Math.cos(dec)*Math.cos((hour-12)*15*ka))
  const chartKey=lat+':'+dec
@@ -3922,6 +3944,7 @@ function pauseDay(){
  cancelAnimationFrame(clockFrame);playing=false;playDay.textContent='하루 재생 ▶'
 }
 function setHour(v){range.value=v;Ml()}
+range.max=String(1439/60)
 playDay.onclick=()=>{
  if(playing){pauseDay();return}
  const start=performance.now(),base=+range.value>=21?5:+range.value
