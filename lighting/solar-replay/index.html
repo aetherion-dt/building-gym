@@ -87,6 +87,14 @@ input{min-height:40px;accent-color:#00756b}
 <button data-step="2">중간 단계<b>2%p</b></button>
 <button data-step="3">즉시 복구<b>3%p</b></button>
 </div>
+<div id="duration" hidden>
+<label>구역 한도 (W) · 정시 비교와 공유
+<input id="recoveryW" type="number" min="0" step="any" required value="1110" inputmode="decimal" style="font:inherit;width:100%;padding:8px">
+</label>
+<b>복구 10분 중 한도 초과 시간</b>
+<div id="durationResult" role="status"></div>
+<small>15시 일사량 고정 · 분 단위 모의값 · 한도와 같으면 제외</small>
+</div>
 <div id="rampResult" role="status" aria-atomic="true"></div>
 <details><summary>선택 기준과 모의 한계</summary>
 분당 감소폭이 작으면 첫 출력 변화가 작아지고 높은 출력이 더 오래 유지됩니다. 추가 Wh는 즉시 복구보다 10분 동안 더 쓴 전력량입니다. 위 재생은 즉시 복구 기준이며 선택값은 이 비교에만 쓰입니다.

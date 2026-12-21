@@ -22,6 +22,12 @@ Choose a fault scenario and expand **전력 한도 초과 · 신규와 악화 �
 
 At the illustrative 1,110 W threshold, both faults add five crossings (10:00–14:00). At 1,100 W only 12:00 and 14:00 are new crossings. At 10:00, 11:00 and 13:00 the zone was already 1.6 W over the limit. The fault raises that excess to 58 W (+56.4 W). The second group lists only such worsened samples. Select one to inspect the underlying readings. Values on these buttons show watts above the threshold, distinct from total zone demand. These sample counts cannot establish duration or a site demand limit.
 
+## Compare time above the limit during recovery
+
+Choose a fault and enter 1,120 W in either zone limit field. Both fields share the same threshold. Select 1, 2 or 3 percentage points per minute. The modeled zone exceeds the limit for 2, 1 or 0 minutes respectively. At 1,110 W even immediate recovery stays above the limit for all ten minutes.
+
+Each minute uses the power after its opening adjustment. Equality is within the limit. This duration comes from the fixed 15:00 recovery simulation only. The hourly record cannot establish actual time above a limit.
+
 ## Reproduce the comparison
 
 Run `node lighting/solar-replay/test.js` from the repository root. No packages are needed.

@@ -102,3 +102,15 @@ for(const mode of ['gap','late']){
 assert.deepEqual(parseSky.screenLimit('normal',1110),{existing:19,worsened:[],crossings:[]})
 for(const bad of [-1,NaN,Infinity,null])assert.throws(()=>parseSky.screenLimit('gap',bad),RangeError)
 console.log('Power threshold checks passed')
+
+for(const mode of ['gap','late']){
+  const minutes=w=>parseSky.recoveryMinutes(mode,w)
+  assert.deepEqual(minutes(1110),[10,10,10])
+  assert.deepEqual(minutes(1115.7),[2,1,0])
+  assert.deepEqual(minutes(1120),[2,1,0])
+  assert.deepEqual(minutes(1129.8),[1,0,0])
+  assert.deepEqual(minutes(1143.9),[0,0,0])
+  assert.throws(()=>minutes(-1),RangeError)
+}
+assert.equal(parseSky.recoveryMinutes('normal',1120),null)
+console.log('Recovery duration checks passed')

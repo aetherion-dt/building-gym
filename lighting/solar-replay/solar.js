@@ -86,9 +86,17 @@
   const watts=levels.map(l=>target.watts+(start.watts-target.watts)*(l-target.level)/(span||1))
   const instantWh=target.watts*10/60
   const gradualWh=watts.reduce((a,b)=>a+b,0)/60
-  return {firstDrop:start.level-levels[0],targetMinute:levels.indexOf(target.level),levels,start:start.level,target:target.level,instantWh,gradualWh,extraWh:gradualWh-instantWh}
+  return {watts,firstDrop:start.level-levels[0],targetMinute:levels.indexOf(target.level),levels,start:start.level,target:target.level,instantWh,gradualWh,extraWh:gradualWh-instantWh}
  }
- if(typeof module!=='undefined'){module.exports={screenLimit,explainChange,checkRecord,simulate,replay,recovery,peakHours};return}
+ function recoveryMinutes(mode,limit){
+  if(!Number.isFinite(limit)||limit<0)throw RangeError('limit')
+  if(mode==='normal')return null
+  return [1,2,3].map(rate=>{
+   const {watts}=recovery(mode,simulate,rate)
+   return watts.filter(w=>Number(w.toFixed(6))>limit).length
+  })
+ }
+ if(typeof module!=='undefined'){module.exports={recoveryMinutes,screenLimit,explainChange,checkRecord,simulate,replay,recovery,peakHours};return}
  const get=id=>document.getElementById(id)
  if(!get('solar'))return
  const quality=get('recordStatus')
@@ -122,6 +130,8 @@
   const r=recovery(mode,simulate,step)
   get('tryGap').hidden=!!r
   get('ramp').hidden=!r
+  get('duration').hidden=!r
+  updateDuration()
   if(!r){
    get('rampResult').textContent='정상 수신 중에는 복구가 필요하지 않습니다.'
    return
@@ -205,7 +215,25 @@
    for(const button of group.children)button.setAttribute('aria-pressed',String(+button.dataset.hour===h))
   }
  }
- get('limitW').oninput=()=>showLimit(get('skyFault').value,+get('skyHour').value)
+ function updateDuration(){
+  const input=get('recoveryW')
+  const mode=get('skyFault').value
+  const output=get('durationResult')
+  if(mode==='normal'){output.textContent='';return}
+  input.setAttribute('aria-invalid',String(!input.validity.valid))
+  if(!input.validity.valid){output.textContent='0 이상의 한도를 입력하세요.';return}
+  const minutes=recoveryMinutes(mode,input.valueAsNumber)
+  const extra=minutes[step-1]-minutes[2]
+  output.textContent='선택 '+minutes[step-1]+'분 · 즉시 '+minutes[2]+'분 · 추가 '+extra+'분'
+  if(minutes[2]===10)output.textContent+=' — 즉시 복구해도 10분 내내 초과합니다.'
+ }
+ for(const id of ['limitW','recoveryW']){
+  get(id).oninput=()=>{
+   get(id==='limitW'?'recoveryW':'limitW').value=get(id).value
+   showLimit(get('skyFault').value,+get('skyHour').value)
+   updateDuration()
+  }
+ }
  function sample(){
   compareRecovery()
   const h=+get('skyHour').value
