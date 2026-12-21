@@ -114,3 +114,19 @@ for(const mode of ['gap','late']){
 }
 assert.equal(parseSky.recoveryMinutes('normal',1120),null)
 console.log('Recovery duration checks passed')
+
+for(const mode of ['gap','late']){
+  for(const w of [1110,1115.7,1120,1129.8,1143.9]){
+    const minutes=parseSky.recoveryMinutes(mode,w)
+    for(let budget=0;budget<=10;budget++){
+      const rate=parseSky.slowestFit(minutes,budget)
+      if(rate===null)assert(minutes.every(n=>n>budget))
+      else{
+        assert(minutes[rate-1]<=budget)
+        assert(minutes.slice(0,rate-1).every(n=>n>budget))
+      }
+    }
+  }
+}
+for(const bad of [-1,0.5,11,NaN])assert.throws(()=>parseSky.slowestFit([2,1,0],bad),RangeError)
+console.log('Recovery budget checks passed')

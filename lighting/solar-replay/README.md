@@ -28,6 +28,12 @@ Choose a fault and enter 1,120 W in either zone limit field. Both fields share t
 
 Each minute uses the power after its opening adjustment. Equality is within the limit. This duration comes from the fixed 15:00 recovery simulation only. The hourly record cannot establish actual time above a limit.
 
+### Choose a ramp within a time budget
+
+Set **허용 초과 시간** to the maximum number of minutes above the zone limit during the ten-minute recovery. The simulator lists the slowest of its three ramps that stays within that budget. A duration equal to the budget qualifies. Use **이 방식으로 모의 비교** to select the candidate. The selection only affects this simulation.
+
+At 1,120 W, budgets of zero, one and two minutes yield decreases of 3, 2 and 1 percentage points per minute respectively. At 1,110 W no ramp meets a budget below ten minutes. The criterion minimizes the first output change among eligible options. It does not predict visual comfort.
+
 ## Reproduce the comparison
 
 Run `node lighting/solar-replay/test.js` from the repository root. No packages are needed.

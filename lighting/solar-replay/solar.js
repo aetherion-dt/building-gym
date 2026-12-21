@@ -96,7 +96,12 @@
    return watts.filter(w=>Number(w.toFixed(6))>limit).length
   })
  }
- if(typeof module!=='undefined'){module.exports={recoveryMinutes,screenLimit,explainChange,checkRecord,simulate,replay,recovery,peakHours};return}
+ function slowestFit(minutes,allowed){
+  if(!Number.isInteger(allowed)||allowed<0||allowed>10)throw RangeError('allowed')
+  const index=minutes.findIndex(n=>n<=allowed)
+  return index<0?null:index+1
+ }
+ if(typeof module!=='undefined'){module.exports={slowestFit,recoveryMinutes,screenLimit,explainChange,checkRecord,simulate,replay,recovery,peakHours};return}
  const get=id=>document.getElementById(id)
  if(!get('solar'))return
  const quality=get('recordStatus')
@@ -215,14 +220,34 @@
    for(const button of group.children)button.setAttribute('aria-pressed',String(+button.dataset.hour===h))
   }
  }
+ const allowed=get('allowed')
+ const choose=get('choose')
+ allowed.onchange=updateDuration
+ choose.onclick=()=>{
+  const button=get('ramp').children[Number(choose.dataset.rate)-1]
+  button.click()
+  button.focus()
+ }
  function updateDuration(){
   const input=get('recoveryW')
   const mode=get('skyFault').value
   const output=get('durationResult')
+  const fit=get('fit')
+  fit.textContent=''
+  choose.hidden=true
+  delete choose.dataset.rate
   if(mode==='normal'){output.textContent='';return}
   input.setAttribute('aria-invalid',String(!input.validity.valid))
   if(!input.validity.valid){output.textContent='0 이상의 한도를 입력하세요.';return}
   const minutes=recoveryMinutes(mode,input.valueAsNumber)
+  const rate=slowestFit(minutes,Number(allowed.value))
+  if(rate===null){
+   fit.textContent='세 방식 모두 허용 시간을 넘습니다. 최소 초과 시간은 '+Math.min(...minutes)+'분입니다.'
+  }else{
+   fit.textContent='조건을 충족하는 가장 완만한 방식 · 분당 '+rate+'%p 감소 · '+minutes[rate-1]+'분 초과'+(rate===step?' (현재 선택)':'')
+   choose.dataset.rate=rate
+   choose.hidden=rate===step
+  }
   const extra=minutes[step-1]-minutes[2]
   output.textContent='선택 '+minutes[step-1]+'분 · 즉시 '+minutes[2]+'분 · 추가 '+extra+'분'
   if(minutes[2]===10)output.textContent+=' — 즉시 복구해도 10분 내내 초과합니다.'
