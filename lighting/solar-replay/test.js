@@ -184,3 +184,14 @@ for(const mode of ['late','gap','intermittent']){
 assert.deepEqual(parseSky.transitions('intermittent')[3],
   {hour:17,state:'resumed',normal:[80,80],selected:[80,80]})
 console.log('Signal transition checks passed')
+
+assert.equal(parseSky.reviewFirst('normal'),null)
+for(const mode of ['late','gap']){
+  const pick=parseSky.reviewFirst(mode)
+  assert.deepEqual(pick,{hour:15,repeat:false,before:1158,after:1115.7})
+  assert(!parseSky.peakHours(mode,simulate).hours.includes(pick.hour))
+}
+assert.deepEqual(parseSky.reviewFirst('intermittent'),
+  {hour:16,repeat:true,before:1115.7,after:1158})
+assert.equal(parseSky.replay(16,'intermittent',simulate).delta,0)
+console.log('Transition priority checks passed')

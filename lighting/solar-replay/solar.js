@@ -56,6 +56,20 @@
   }
   return events
  }
+ function reviewFirst(mode){
+  const rows=transitions(mode)
+  if(!rows.length)return null
+  const repeat=rows.find((row,i)=>i>0 && row.state!=='resumed' &&
+    rows[i-1].state==='resumed' && row.hour===rows[i-1].hour+1)
+  const magnitude=row=>Math.abs(explainChange(row.hour,mode).total)
+  const event=repeat||rows.reduce((best,row)=>magnitude(row)>magnitude(best)?row:best)
+  const {hour}=event
+  return {
+   hour,repeat:!!repeat,
+   before:replay(hour-1,mode,simulate).actual.watts,
+   after:replay(hour,mode,simulate).actual.watts
+  }
+ }
  function explainChange(h,mode){
   if(h===0)return null
   const prev=replay(h-1,mode,simulate)
@@ -147,7 +161,7 @@
    return {irradiance,minutes,rate:slowestFit(minutes,allowed)}
   })
  }
- if(typeof module!=='undefined'){module.exports={transitions,sensitivity,minimumLimits,slowestFit,recoveryMinutes,screenLimit,explainChange,checkRecord,simulate,replay,recovery,peakHours};return}
+ if(typeof module!=='undefined'){module.exports={reviewFirst,transitions,sensitivity,minimumLimits,slowestFit,recoveryMinutes,screenLimit,explainChange,checkRecord,simulate,replay,recovery,peakHours};return}
  const get=id=>document.getElementById(id)
  if(!get('solar'))return
  const quality=get('recordStatus')
@@ -344,6 +358,21 @@
   if(eventMode!==mode){
    eventMode=mode
    const rows=transitions(mode)
+   const pick=reviewFirst(mode)
+   const box=get('priority')
+   box.hidden=!pick
+   box.replaceChildren()
+   if(pick){
+    const reason=document.createElement('b')
+    reason.textContent=pick.repeat?'우선 확인 · 재수신 직후 다시 누락':'우선 확인 · 수신 전환 중 최대 전력 변화폭'
+    const compare=document.createElement('div')
+    compare.textContent=(pick.hour-1)+'시 → '+pick.hour+'시 UTC · '+pick.before.toFixed(1)+' → '+pick.after.toFixed(1)+' W'
+    const jump=document.createElement('button')
+    jump.dataset.hour=pick.hour
+    jump.textContent=pick.hour+'시 전환 확인'
+    jump.onclick=()=>{get('skyHour').value=pick.hour;manual()}
+    box.append(reason,compare,jump)
+   }
    get('eventTitle').textContent='수신 상태 전환 · '+rows.length+'회'
    list.replaceChildren()
    if(!rows.length)list.textContent='정상 수신 유지 · 장애 모의를 선택하면 전환 시각을 비교합니다.'
@@ -366,6 +395,8 @@
    }
    get('eventLabels').hidden=!rows.length
   }
+  const jump=get('priority').querySelector('button')
+  if(jump)jump.setAttribute('aria-pressed',String(jump.dataset.hour===String(h)))
   for(const b of list.children)b.setAttribute('aria-pressed',String(+b.dataset.hour===h))
  }
  function sample(){

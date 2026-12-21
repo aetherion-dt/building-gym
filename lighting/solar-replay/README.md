@@ -16,6 +16,12 @@ Select **재수신 후 재단절** to replay a gap from 10:00 through 14:00 UTC,
 
 The retrospective 15:00 ramp comparison requires usable samples at both 15:00 and 16:00. It stays hidden in this scenario even after reception resumes at 17:00. Hourly samples cannot establish continuous reception between observations.
 
+## Pick a transition to review first
+
+The **우선 확인** shortcut pauses replay at the first loss immediately following a single resumed sample. In the interrupted scenario this points to 16:00 UTC, when simulated power rises from 1,115.7 to 1,158.0 W. This helps spot a fragile recovery even when the same-hour penalty is zero.
+
+Otherwise the shortcut selects the largest absolute change in modeled power between adjacent samples at a signal transition, breaking ties by earliest hour. This differs from ranking the penalty against timely data at one hour. The shortcut is hidden when there are no transitions. This is a review order for the simulation, not a severity rating.
+
 ## Inspect signal transitions
 
 **수신 상태 전환** lists changes in input availability between consecutive hourly samples. Each row compares modeled output before and after the transition under timely readings and the selected scenario. Select a row to pause at that UTC hour.
