@@ -1,5 +1,7 @@
 # Wireless lighting simulation
 
+[Offline solar replay](solar-replay/) · Compare missing irradiance samples and three lighting recovery rates.
+
 [Daylight twin](https://labs.atrn.ai/demo/building-gym/lighting/twin.html) · [Fleet simulator](https://labs.atrn.ai/demo/building-gym/lighting/) · [Data and attribution](NOTICE.md)
 
 ![TalTech geometry with simulated lighting](twin.png)

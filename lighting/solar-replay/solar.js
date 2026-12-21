@@ -1,0 +1,143 @@
+;(() => {
+ // Source: MeteoSwiss, CC BY. KLO t_recent, 2026-12-20 UTC, hourly samples.
+ const radiation=[2, 2, 1, 2, 1, 2, 1, 2, 12, 19, 47, 47, 59, 42, 67, 32, 2, 1, 1, 2, 1, 2, 1, 1]
+ // One fixed 30 W light and 47 dimmable lights in an occupied window zone.
+ function simulate({irradiance}){
+  const daylight=Math.round(75*Math.min(1,irradiance/800))
+  const level=Math.max(10,80-daylight)
+  return {zones:[{level,watts:30+47*30*level/100}]}
+ }
+ const validAge=age=>age>=0&&age<=30*60000
+ function replay(h,mode,simulate){
+  const fault=h>=10&&h<15&&mode!=='normal'
+  const age=fault&&mode==='late'?60:0
+  const received=fault&&mode==='gap'?null:radiation[h-age/60]
+  const usable=received!==null&&validAge(age*60000)
+  const zone=g=>simulate({floors:1,irradiance:g}).zones[0]
+  const baseline=zone(radiation[h])
+  const actual=usable?baseline:zone(0)
+  return {baseline,actual,received,usable,delta:Number((actual.watts-baseline.watts).toFixed(1))}
+ }
+ function peakHours(mode,simulate){
+  if(!['late','gap'].includes(mode))return null
+  const hours=[]
+  let max=0
+  for(let h=0;h<24;h++){
+   const {usable,delta}=replay(h,mode,simulate)
+   if(usable||delta<=0||delta<max)continue
+   if(delta>max)hours.length=0
+   max=delta
+   hours.push(h)
+  }
+  return {max,hours}
+ }
+ function recovery(mode,simulate,step=1){
+  if(!['late','gap'].includes(mode))return null
+  if(![1,2,3].includes(step))throw RangeError('step')
+  const start=replay(14,mode,simulate).actual
+  const target=replay(15,mode,simulate).actual
+  const levels=Array.from({length:10},(_,i)=>Math.max(target.level,start.level-(i+1)*step))
+  // Fixed occupancy and excluded fixture count make watts linear in level.
+  const span=start.level-target.level
+  const watts=levels.map(l=>target.watts+(start.watts-target.watts)*(l-target.level)/(span||1))
+  const instantWh=target.watts*10/60
+  const gradualWh=watts.reduce((a,b)=>a+b,0)/60
+  return {firstDrop:start.level-levels[0],targetMinute:levels.indexOf(target.level),levels,start:start.level,target:target.level,instantWh,gradualWh,extraWh:gradualWh-instantWh}
+ }
+ if(typeof module!=='undefined'){module.exports={simulate,replay,recovery,peakHours};return}
+ const get=id=>document.getElementById(id)
+ if(!get('solar'))return
+ let timer
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+ function stop(){
+  clearInterval(timer);get('stopSky').disabled=true
+ }
+ function show(time,g,comparison){
+  const q=comparison.actual
+  get('peakBox').hidden=get('skyFault').value==='normal'
+  get('obs').textContent=time+' UTC · 관측 '+g+' W/m²'
+  get('lightResult').textContent='출력 80% → '+q.level+'%'
+  get('wattsResult').textContent='구역 1,158 W → '+q.watts.toFixed(1)+' W'
+  get('lightBar').style.width=q.level+'%'
+  get('skyHour').setAttribute('aria-valuetext',get('skyHour').value+'시 UTC')
+ }
+ let step=1,previous=''
+ function compareRecovery(){
+  const mode=get('skyFault').value
+  const key=mode+step
+  if(previous===key)return
+  previous=key
+  const r=recovery(mode,simulate,step)
+  get('tryGap').hidden=!!r
+  get('ramp').hidden=!r
+  if(!r){
+   get('rampResult').textContent='정상 수신 중에는 복구가 필요하지 않습니다.'
+   return
+  }
+  for(const b of get('ramp').children)b.setAttribute('aria-pressed',Number(b.dataset.step)===step)
+  const guidance=['첫 변화폭을 가장 작게 유지합니다.','두 번에 나눠 목표 출력에 도달합니다.','즉시 목표에 도달해 추가 소비가 없습니다.'][step-1]
+  const path=[r.start,...r.levels.slice(0,r.targetMinute+1)].join(' → ')
+  const metric=(label,value)=>'<div class="metricLine"><span>'+label+'</span><b>'+value+'</b></div>'
+  get('rampResult').innerHTML='<p>'+guidance+'</p>'+
+    metric('분당 한도 '+step+'%p',path+'%')+
+    metric('첫 감소폭',r.firstDrop+'%p')+
+    metric('목표 도달',r.targetMinute+'분 후')+
+    metric('10분 전력량',r.gradualWh.toFixed(3)+' Wh')+
+    metric('즉시 대비 추가','+'+r.extraWh.toFixed(3)+' Wh')+
+    '<small>즉시 복구 기준 · '+(r.start-r.target)+'%p 감소 · '+r.instantWh.toFixed(3)+' Wh</small>'
+ }
+ for(const b of get('ramp').children)b.onclick=()=>{step=Number(b.dataset.step);compareRecovery()}
+ get('tryGap').onclick=()=>{
+  get('skyFault').value='gap';get('skyHour').value=15;manual()
+  get('ramp').children[step-1].focus({preventScroll:true})
+  get('recovery').scrollIntoView({block:'nearest'})
+ }
+ let peakMode
+ function showPeaks(mode,h){
+  const links=get('peakLinks')
+  if(mode!==peakMode){
+   peakMode=mode
+   links.replaceChildren()
+   const peaks=peakHours(mode,simulate)
+   if(!peaks)return
+   get('peakText').textContent=peaks.hours.length?
+    '장애 중 최대 증가 +'+peaks.max.toFixed(1)+' W · '+peaks.hours.length+'개 시점':'전력 증가 없음'
+   for(const hour of peaks.hours){
+    const b=document.createElement('button')
+    b.textContent=hour+':00 UTC'
+    b.dataset.hour=hour
+    b.onclick=()=>{get('skyHour').value=hour;manual()}
+    links.append(b)
+   }
+  }
+  for(const b of links.children)b.setAttribute('aria-pressed',+b.dataset.hour===h)
+ }
+ function sample(){
+  compareRecovery()
+  const h=+get('skyHour').value
+  const mode=get('skyFault').value
+  showPeaks(mode,h)
+  const r=replay(h,mode,simulate)
+  show('2026-12-20 '+String(h).padStart(2,'0')+':00',radiation[h],r)
+  const state=r.usable?(mode!=='normal'&&h>=15?'복구 · 보정 재개':'정상 수신'):
+    (r.received===null?'누락':'지연 · '+(h-1)+'시 '+r.received+' W/m² 제외')+' · 일광 보정 중지'
+  get('skyDelta').textContent=state+' ｜ 정상 '+r.baseline.level+'% · '+r.baseline.watts.toFixed(1)+' W → 모의 '+r.actual.level+'% · '+r.actual.watts.toFixed(1)+' W ｜ 정상 대비 '+(r.delta>0?'+':'')+r.delta.toFixed(1)+' W'
+ }
+ function manual(){stop();get('skyNote').textContent='저장본 · 시간 슬라이더로 비교';sample()}
+ get('skyFault').onchange=manual
+ get('skyHour').oninput=manual
+ get('stopSky').onclick=manual
+ get('playSky').onclick=()=>{
+  stop()
+  if(reduced.matches){manual();get('skyNote').textContent='동작 줄이기 사용 중 · 슬라이더로 시각을 선택하세요.';return}
+  get('skyHour').value=7;sample()
+  get('skyNote').textContent='저장본 재생 중 · 1초당 1시간'
+  get('stopSky').disabled=false
+  timer=setInterval(()=>{
+   if(reduced.matches){manual();get('skyNote').textContent='동작 줄이기 사용 중 · 슬라이더로 시각을 선택하세요.';return}
+   get('skyHour').stepUp();sample()
+   if(+get('skyHour').value===23)manual()
+  },1000)
+ }
+ manual()
+})()

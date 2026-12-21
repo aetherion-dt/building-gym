@@ -1,0 +1,49 @@
+'use strict'
+const assert=require('node:assert/strict')
+const parseSky=require('./solar')
+const {simulate}=parseSky
+const near=(a,b)=>assert(Math.abs(a-b)<1e-8)
+assert.equal(simulate({irradiance:0}).zones[0].watts,1158)
+assert.equal(simulate({irradiance:800}).zones[0].level,10)
+for(const mode of ['late','gap']){
+  for(let h=0;h<24;h++){
+    const r=parseSky.replay(h,mode,simulate)
+    const interrupted=h>=10&&h<15
+    assert.equal(r.usable,!interrupted)
+    assert.equal(r.delta,interrupted?[56.4,56.4,84.6,56.4,84.6][h-10]:0)
+    if(interrupted) assert.equal(r.actual.level,80)
+    if(h===14) assert.equal(r.received,mode==='late'?42:null)
+    if(h===15) assert.equal(r.actual.level,77)
+    assert.equal(parseSky.replay(h,'normal',simulate).delta,0)
+  }
+}
+console.log('Replay outage and recovery checks passed')
+
+assert.equal(parseSky.recovery('normal',simulate),null)
+for(const mode of ['late','gap']){
+  for(const step of [1,2,3]){
+    const r=parseSky.recovery(mode,simulate,step)
+    assert.equal(r.levels.length,10)
+    assert.deepEqual(r.levels.slice(0,3),[[79,78,77],[78,77,77],[77,77,77]][step-1])
+    assert(r.levels.slice(3).every(x=>x===77))
+    near(r.instantWh,185.95)
+    near(r.extraWh,[0.705,0.235,0][step-1])
+    near(r.gradualWh,r.levels.reduce((sum,l)=>sum+(1+47*l/100)*30/60,0))
+  }
+}
+console.log('Recovery ramp checks passed')
+
+for(const mode of ['late','gap']){
+  const policies=[1,2,3].map(step=>parseSky.recovery(mode,simulate,step))
+  assert.deepEqual(policies.map(p=>p.targetMinute),[2,1,0])
+  assert.deepEqual(policies.map(p=>p.firstDrop),[1,2,3])
+  assert(policies[0].extraWh>policies[1].extraWh && policies[1].extraWh>policies[2].extraWh)
+}
+console.log('Operator comparison checks passed')
+
+assert.equal(parseSky.peakHours('normal',simulate),null)
+for(const mode of ['late','gap']){
+  assert.deepEqual(parseSky.peakHours(mode,simulate),{max:84.6,hours:[12,14]})
+  assert.deepEqual(parseSky.peakHours(mode,()=>({zones:[{watts:100}]})),{max:0,hours:[]})
+}
+console.log('Peak power checks passed')

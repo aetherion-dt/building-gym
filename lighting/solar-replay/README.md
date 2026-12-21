@@ -1,0 +1,19 @@
+# Solar replay
+
+Open [index.html](index.html) in a browser from a local checkout. The Korean demo runs offline. It sends no commands to lighting equipment.
+
+Choose **일사량 누락** (missing) or **60분 지연** (late). Play the record or drag the UTC slider. With reduced motion enabled, use the slider. The peak buttons jump to 12:00 or 14:00 UTC. Both samples show 84.6 W of extra modeled power compared with timely data. These are sample maxima, not billing demand.
+
+## Reproduce the comparison
+
+Run `node lighting/solar-replay/test.js` from the repository root. No packages are needed.
+
+Occupancy stays fixed. One fixture draws 30 W. Each of the other 47 draws 30 W times its fractional output. Output starts at 80% and drops by the rounded value of 75 times irradiance divided by 800 W/m², subject to a 75-point correction cap and 10% output floor.
+
+From 10:00 through 14:00 UTC the fault scenario either removes the sample or supplies the previous hour's sample. Data older than 30 minutes are rejected. Both cases suspend daylight correction. At 15:00 UTC the 32 W/m² sample restores a 77% target.
+
+The separate recovery comparison holds this observation constant for ten minutes. Each step occurs at the start of a minute. Immediate recovery uses 185.950 Wh. Limiting the decrease to one percentage point per minute adds 0.705 Wh. Two points add 0.235 Wh. These are simulated energy differences for one zone. They do not predict comfort or building-wide savings.
+
+## Source and terms
+
+Source: MeteoSwiss, SwissMetNet station KLO, [collection metadata and CC BY terms](https://data.geo.admin.ch/api/stac/v1/collections/ch.meteoschweiz.ogd-smn). The 24 observations in `solar.js` are attributed data, separate from the repository's MIT software license. We selected the whole-hour UTC rows for 2026-12-20 from the [rolling station file](https://data.geo.admin.ch/ch.meteoschweiz.ogd-smn/klo/ogd-smn_klo_t_recent.csv) and retained only [gre000z0](https://data.geo.admin.ch/ch.meteoschweiz.ogd-smn/ogd-smn_meta_parameters.csv), ten-minute mean global radiation in W/m². The rolling file changes over time. The bundled extract is fixed. Faults and lighting responses are synthetic.

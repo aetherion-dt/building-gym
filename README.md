@@ -1,5 +1,7 @@
 # Building Gym
 
+[Offline solar replay](lighting/solar-replay/) · Compare missing irradiance samples and three lighting recovery rates.
+
 [**Try the demo ↗**](https://labs.atrn.ai/demo/building-gym/) · [English guide](https://labs.atrn.ai/building-gym/) · [한국어](https://labs.atrn.ai/ko/building-gym/) · [日本語](https://labs.atrn.ai/ja/building-gym/)
 
 ### Wireless lighting

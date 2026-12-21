@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>일사량과 조명 복구 · Aetherion</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:1040px;padding:22px;background:#f2f6f6;color:#183746;font:16px/1.55 system-ui;font-variant-numeric:tabular-nums;word-break:keep-all}
+header,.line,.tabs{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+header{padding-bottom:12px;border-bottom:2px solid #135754}
+a,small{color:#415965}
+h1{font-size:clamp(24px,4vw,38px);margin:14px 0 6px;letter-spacing:-.04em}
+main{display:grid;grid-template-columns:1.15fr 1fr;gap:16px;margin:16px 0}
+section{padding:18px;border-radius:14px;background:white;border:1px solid #d3e2e2;min-width:0}
+.tabs button{flex:auto}
+button,select{font:inherit;border:1px solid #80999d;color:inherit;background:white;border-radius:8px;padding:8px;min-height:46px;cursor:pointer}
+button[aria-pressed=true],#playSky,#tryGap{background:#075c55;color:white}
+button:disabled{opacity:.55}
+:focus-visible{outline:3px solid #1860bf;outline-offset:2px}
+label{display:block;margin-top:10px}
+input{min-height:40px;accent-color:#00756b}
+#obs{font-size:18px;font-weight:700;margin-bottom:10px}
+#lightBar{margin-top:8px}
+#skyNote{font-size:14px}
+#tryGap{margin:14px 0}
+@media(max-width:800px){main{display:block}body{padding:12px}section{padding:12px;margin-bottom:12px}}
+@media(prefers-reduced-motion:no-preference){#lightBar{transition:width .4s}}
+#ramp{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}
+#ramp button{min-height:60px;padding:6px 2px;font-size:14px}
+#ramp button b{display:block;font-size:17px}
+#rampResult p{margin:8px 0}
+#rampResult .metricLine{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;padding:7px 0;border-bottom:1px solid #cad9de}
+#recovery summary{min-height:44px;padding:11px 0;cursor:pointer}
+#recovery small{display:block;color:#405b66}
+#recovery [hidden]{display:none}
+#recovery :focus-visible{outline:3px solid #1858bf;outline-offset:2px}
+</style>
+<header><b>Aetherion / Solar Replay</b><a href="../index.html">조명 운영실</a></header>
+<h1>일사량과 조명 복구</h1>
+<small>실측 일사량 저장본 · 가상 창가 구역 48등 · 장비 연결 없음</small>
+<main><section id="solar">
+<div class="tabs"><button id="playSky">저장본 재생</button><button id="stopSky" disabled>정지</button></div>
+<p id="skyNote" role="status"></p>
+<label>저장본 장애 모의 <select id="skyFault"><option value="normal">정상</option><option value="late">60분 지연</option><option value="gap">일사량 누락</option></select></label>
+<small>10–14시 UTC 장애 · 15시 복구 · 30분 초과 자료는 사용하지 않습니다.</small>
+<label>저장본 시각 (UTC) <input id="skyHour" type="range" min="0" max="23" value="14" style="width:100%"></label>
+<div id="obs"></div><div class="line"><b id="lightResult"></b><span id="wattsResult"></span></div>
+<div style="background:#edf1f4"><div id="lightBar" style="height:12px;background:#087569"></div></div>
+<div id="skyDelta" style="padding:10px;background:#e6f2ef;margin:8px 0"></div>
+<div id="peakBox" hidden style="padding:10px 0">
+<b id="peakText"></b>
+<small style="display:block">정상 대비 순간 전력 차이 · 정시 표본 기준</small>
+<div class="tabs" id="peakLinks" role="group" aria-label="전력 증가가 가장 큰 시각으로 이동"></div>
+</div>
+</section><section><div id="recovery" style="border-left:4px solid #00756b;padding:8px 12px;margin:10px 0;background:#f4f8fa">
+<b>복구 방식 선택 · 모의 비교</b>
+<small>가상 A1 한 구역 · 15:00–15:10 UTC 고정</small>
+<button id="tryGap">일사량 누락 후 복구 비교하기</button>
+<div id="ramp" role="group" aria-label="분당 최대 출력 감소폭" hidden>
+<button data-step="1">작은 변화<b>1%p</b></button>
+<button data-step="2">중간 단계<b>2%p</b></button>
+<button data-step="3">즉시 복구<b>3%p</b></button>
+</div>
+<div id="rampResult" role="status" aria-atomic="true"></div>
+<details><summary>선택 기준과 모의 한계</summary>
+분당 감소폭이 작으면 첫 출력 변화가 작아지고 높은 출력이 더 오래 유지됩니다. 추가 Wh는 즉시 복구보다 10분 동안 더 쓴 전력량입니다. 위 재생은 즉시 복구 기준이며 선택값은 이 비교에만 쓰입니다.
+<p>15시 저장 일사량과 재실을 고정하고 매 분 시작에 출력을 바꿉니다. 출력 비율은 조도나 체감 밝기를 직접 나타내지 않습니다. 실제 기기 응답, 눈부심, 쾌적성은 평가하지 않았습니다. 하루 또는 건물 전체 절감량으로 환산할 수 없습니다.</p></details>
+</div>
+</section></main>
+<small>Source: <a href="https://data.geo.admin.ch/api/stac/v1/collections/ch.meteoschweiz.ogd-smn" rel="noreferrer">MeteoSwiss · CC BY</a> · KLO, 2026-12-20 UTC. 10분 평균 일사량을 매 정시 발췌했습니다. 재실 조건은 고정하며 전력과 장애는 모의값입니다.</small>
+<script src="solar.js"></script>
+</html>
