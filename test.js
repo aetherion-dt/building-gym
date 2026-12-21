@@ -27,15 +27,33 @@ for(const run of [summer,evaluate(42,'winter',2),evaluate(8,'winter',6,365)]){
 }
 // Exercise UI logic at two chart widths with a minimal DOM.
 const elements={seed:{value:42,checkValidity:()=>true},limit:{value:6,checkValidity:()=>true},weather:{value:'summer'},chart:{clientWidth:280,setAttribute(k,v){this[k]=v}}}
-const context={window:{},document:{getElementById:id=>elements[id]??={}}}
+elements.sensor={value:'online'}
+elements.temperature={value:'online'}
+const buttons=['0','1','2'].map(test=>({
+  dataset:{test},setAttribute(key,value){this[key]=String(value)}
+}))
+const context={window:{},document:{
+  getElementById:id=>elements[id]??={},
+  querySelectorAll(selector){
+    assert.equal(selector,'#trials button')
+    return buttons
+  }
+}}
 vm.runInNewContext(fs.readFileSync('gym.js','utf8')+'\n'+fs.readFileSync('index.html','utf8').split('<script>')[1].split('</script>')[0],context)
 assert.match(elements.aware.innerHTML,/70.57/)
-elements.weather.value='winter'
-elements.limit.value=2
+const pressed=()=>buttons.map(button=>button['aria-pressed'])
+assert.deepEqual(pressed(),['true','false','false'])
 elements.chart.clientWidth=900
-context.draw()
+elements.trials.onclick({target:buttons[1]})
+assert.deepEqual(pressed(),['false','true','false'])
 assert.match(elements.base.innerHTML,/44 h discomfort/)
 assert.doesNotMatch(elements.chart.innerHTML,/NaN|Infinity/)
+elements.trials.onclick({target:buttons[2]})
+assert.deepEqual(pressed(),['false','false','true'])
+assert.match(elements.status.textContent,/Presence missing 168 h/)
+elements.trials.onclick({target:buttons[0]})
+assert.deepEqual(pressed(),['true','false','false'])
+assert.match(elements.aware.innerHTML,/70.57/)
 console.log('Simulation and display checks passed')
 
 assert.throws(()=>evaluate(42,'summer',6,7,'unknown'))
