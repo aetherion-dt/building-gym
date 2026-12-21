@@ -16,6 +16,12 @@ Open **직전 시각과 달라진 이유** to compare the selected hour with the
 
 At 15:00 after a gap, weaker sunlight would raise power by 42.3 W under timely readings. Recovery removes the previous 84.6 W penalty. Together they produce a 42.3 W drop. This comparison uses immediate recovery and fixed occupancy. It describes the model, not measured building demand.
 
+## Find new power limit crossings
+
+Choose a fault scenario and expand **장애 때문에 전력 한도를 넘은 시각**. Enter a threshold in watts for the simulated zone. The panel separates samples already above the threshold under timely readings from those pushed above it by the fault. Equality stays within the limit. Select a new crossing to pause playback and inspect its UTC sample.
+
+At the illustrative 1,110 W threshold, both faults add five crossings (10:00–14:00). At 1,100 W only 12:00 and 14:00 are new crossings. The other three were already above 1,100 W. These sample counts cannot establish duration or a site demand limit.
+
 ## Reproduce the comparison
 
 Run `node lighting/solar-replay/test.js` from the repository root. No packages are needed.

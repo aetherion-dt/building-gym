@@ -45,6 +45,17 @@
    total:watts(now.actual.watts-prev.actual.watts)
   }
  }
+ function screenLimit(mode,limit){
+  if(!Number.isFinite(limit)||limit<0)throw RangeError('limit')
+  const crossings=[]
+  let existing=0
+  radiation.forEach((_,h)=>{
+   const {baseline,actual}=replay(h,mode,simulate)
+   if(baseline.watts>limit)existing++
+   else if(actual.watts>limit)crossings.push(h)
+  })
+  return {existing,crossings}
+ }
  function peakHours(mode,simulate){
   if(!['late','gap'].includes(mode))return null
   const hours=[]
@@ -71,7 +82,7 @@
   const gradualWh=watts.reduce((a,b)=>a+b,0)/60
   return {firstDrop:start.level-levels[0],targetMinute:levels.indexOf(target.level),levels,start:start.level,target:target.level,instantWh,gradualWh,extraWh:gradualWh-instantWh}
  }
- if(typeof module!=='undefined'){module.exports={explainChange,checkRecord,simulate,replay,recovery,peakHours};return}
+ if(typeof module!=='undefined'){module.exports={screenLimit,explainChange,checkRecord,simulate,replay,recovery,peakHours};return}
  const get=id=>document.getElementById(id)
  if(!get('solar'))return
  const quality=get('recordStatus')
@@ -147,11 +158,42 @@
   }
   for(const b of links.children)b.setAttribute('aria-pressed',+b.dataset.hour===h)
  }
+ let lastScreen
+ function showLimit(mode,h){
+  const input=get('limitW')
+  const links=get('limitLinks')
+  const key=mode+':'+input.value
+  if(lastScreen!==key){
+   lastScreen=key
+   links.replaceChildren()
+   input.setAttribute('aria-invalid',String(!input.validity.valid))
+   if(!input.validity.valid){
+    get('limitStatus').textContent='0 이상의 전력값을 입력하세요.'
+    return
+   }
+   const {existing,crossings}=screenLimit(mode,input.valueAsNumber)
+   get('limitStatus').textContent='24개 표본 중 정상 초과 '+existing+'개 · 장애로 추가 초과 '+crossings.length+'개'
+   for(const hour of crossings){
+    const button=document.createElement('button')
+    button.textContent=hour+':00'
+    button.dataset.hour=hour
+    button.onclick=()=>{
+     get('skyHour').value=hour
+     manual()
+     get('skyDelta').scrollIntoView({block:'nearest'})
+    }
+    links.append(button)
+   }
+  }
+  for(const button of links.children)button.setAttribute('aria-pressed',String(+button.dataset.hour===h))
+ }
+ get('limitW').oninput=()=>showLimit(get('skyFault').value,+get('skyHour').value)
  function sample(){
   compareRecovery()
   const h=+get('skyHour').value
   const mode=get('skyFault').value
   showPeaks(mode,h)
+  showLimit(mode,h)
   const r=replay(h,mode,simulate)
   const change=explainChange(h,mode)
   const signed=n=>(n>0?'+':'')+n.toFixed(1)+' W'

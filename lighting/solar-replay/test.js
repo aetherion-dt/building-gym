@@ -79,3 +79,15 @@ for(const mode of ['normal','late','gap']){
   }
 }
 console.log('Hourly change checks passed')
+
+for(const mode of ['gap','late']){
+  const screen=w=>parseSky.screenLimit(mode,w)
+  assert.deepEqual(screen(1110),{existing:19,crossings:[10,11,12,13,14]})
+  assert.deepEqual(screen(1100),{existing:22,crossings:[12,14]})
+  assert.deepEqual(screen(1101.6).crossings,[10,11,12,13,14])
+  assert.deepEqual(screen(1158),{existing:0,crossings:[]})
+  assert.deepEqual(screen(0),{existing:24,crossings:[]})
+}
+assert.deepEqual(parseSky.screenLimit('normal',1110),{existing:19,crossings:[]})
+for(const bad of [-1,NaN,Infinity,null])assert.throws(()=>parseSky.screenLimit('gap',bad),RangeError)
+console.log('Power threshold checks passed')

@@ -58,6 +58,15 @@ input{min-height:40px;accent-color:#00756b}
 <p id="sources"></p>
 <small>정상 수신 시의 전력 변화에 장애로 인한 추가 전력의 변화를 더하면 직전 시각 대비 모의 전력 변화가 됩니다. 두 효과가 서로 상쇄될 수도 있습니다.</small>
 </details>
+<details>
+<summary style="cursor:pointer;padding:12px 0">장애 때문에 전력 한도를 넘은 시각</summary>
+<label>가상 구역 한도 (W)
+<input id="limitW" type="number" min="0" step="any" required value="1110" inputmode="decimal" aria-describedby="limitStatus" style="font:inherit;width:100%;padding:8px">
+</label>
+<p id="limitStatus" role="status"></p>
+<div id="limitLinks" class="tabs" role="group" aria-label="장애로 추가 초과한 시각 UTC"></div>
+<small>정상 수신 시 한도 이하였던 시각만 표시합니다. UTC 정시 표본이며 초과 지속 시간은 알 수 없습니다.</small>
+</details>
 <div id="peakBox" hidden style="padding:10px 0">
 <b id="peakText"></b>
 <small style="display:block">정상 대비 순간 전력 차이 · 정시 표본 기준</small>
