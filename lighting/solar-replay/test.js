@@ -47,3 +47,21 @@ for(const mode of ['late','gap']){
   assert.deepEqual(parseSky.peakHours(mode,()=>({zones:[{watts:100}]})),{max:0,hours:[]})
 }
 console.log('Peak power checks passed')
+
+const record=Array(24).fill(0)
+assert.equal(parseSky.checkRecord(record),'')
+assert.equal(parseSky.checkRecord(record.map(()=>1600)),'')
+for(const wrong of [null,record.slice(1),record.concat(0),Array(24)]){
+  assert.ok(parseSky.checkRecord(wrong))
+}
+for(const value of [null,NaN,Infinity,-1,1601,'0',1.5]){
+  const bad=record.slice()
+  bad[14]=value
+  assert.match(parseSky.checkRecord(bad),/14시/)
+}
+for(const hour of [-1,24,0.5])assert.throws(()=>parseSky.replay(hour,'normal',simulate),RangeError)
+for(const mode of ['normal','gap','late']){
+  const accepted=record.filter((_,h)=>parseSky.replay(h,mode,simulate).usable)
+  assert.equal(accepted.length,mode==='normal'?24:19)
+}
+console.log('Source validation and controller coverage checks passed')

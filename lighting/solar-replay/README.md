@@ -4,6 +4,12 @@ Open [index.html](index.html) in a browser from a local checkout. The Korean dem
 
 Choose **일사량 누락** (missing) or **60분 지연** (late). Play the record or drag the UTC slider. With reduced motion enabled, use the slider. The peak buttons jump to 12:00 or 14:00 UTC. Both samples show 84.6 W of extra modeled power compared with timely data. These are sample maxima, not billing demand.
 
+## Reading the sample counts
+
+The first count checks the bundled source. Replay requires 24 integer values in the demo range 0–1600 W/m². A missing or invalid value stops the comparison. This checks structure and range only. It cannot verify instrument accuracy or timestamp order.
+
+The second count shows inputs accepted by the simulated controller over the whole day. Both fault scenarios exclude five samples (19 of 24 accepted). The original record remains available for the baseline comparison. A measured zero is valid.
+
 ## Reproduce the comparison
 
 Run `node lighting/solar-replay/test.js` from the repository root. No packages are needed.

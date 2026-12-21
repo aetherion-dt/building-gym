@@ -34,12 +34,17 @@ input{min-height:40px;accent-color:#00756b}
 #recovery small{display:block;color:#405b66}
 #recovery [hidden]{display:none}
 #recovery :focus-visible{outline:3px solid #1858bf;outline-offset:2px}
+#replayPanel[hidden]{display:none}
+#recordStatus,#coverage{font-size:14px;margin-top:10px;color:#14564e}
+#recordStatus[role=alert]{color:#92370a}
 </style>
 <header><b>Aetherion / Solar Replay</b><a href="../index.html">조명 운영실</a></header>
 <h1>일사량과 조명 복구</h1>
 <small>실측 일사량 저장본 · 가상 창가 구역 48등 · 장비 연결 없음</small>
-<main><section id="solar">
+<div id="recordStatus" role="status"></div>
+<main id="replayPanel"><section id="solar">
 <div class="tabs"><button id="playSky">저장본 재생</button><button id="stopSky" disabled>정지</button></div>
+<div id="coverage" role="status"></div>
 <p id="skyNote" role="status"></p>
 <label>저장본 장애 모의 <select id="skyFault"><option value="normal">정상</option><option value="late">60분 지연</option><option value="gap">일사량 누락</option></select></label>
 <small>10–14시 UTC 장애 · 15시 복구 · 30분 초과 자료는 사용하지 않습니다.</small>

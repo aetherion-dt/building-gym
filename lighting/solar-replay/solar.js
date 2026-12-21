@@ -1,6 +1,16 @@
 ;(() => {
  // Source: MeteoSwiss, CC BY. KLO t_recent, 2026-12-20 UTC, hourly samples.
  const radiation=[2, 2, 1, 2, 1, 2, 1, 2, 12, 19, 47, 47, 59, 42, 67, 32, 2, 1, 1, 2, 1, 2, 1, 1]
+ // A malformed source record is different from an injected communication fault.
+ function checkRecord(values){
+  if(!Array.isArray(values)||values.length!==24)return '정시 표본 24개가 필요합니다.'
+  for(let h=0;h<24;h++){
+   const g=values[h]
+   if(!Number.isInteger(g)||g<0||g>1600)return h+'시 UTC 일사량을 확인하세요.'
+  }
+  return ''
+ }
+ const issue=checkRecord(radiation)
  // One fixed 30 W light and 47 dimmable lights in an occupied window zone.
  function simulate({irradiance}){
   const daylight=Math.round(75*Math.min(1,irradiance/800))
@@ -8,11 +18,17 @@
   return {zones:[{level,watts:30+47*30*level/100}]}
  }
  const validAge=age=>age>=0&&age<=30*60000
- function replay(h,mode,simulate){
+ function observation(h,mode){
+  if(!Number.isInteger(h)||h<0||h>23)throw RangeError('hour')
   const fault=h>=10&&h<15&&mode!=='normal'
   const age=fault&&mode==='late'?60:0
   const received=fault&&mode==='gap'?null:radiation[h-age/60]
   const usable=received!==null&&validAge(age*60000)
+  return {received,usable}
+ }
+ function replay(h,mode,simulate){
+  if(issue)throw Error(issue)
+  const {received,usable}=observation(h,mode)
   const zone=g=>simulate({floors:1,irradiance:g}).zones[0]
   const baseline=zone(radiation[h])
   const actual=usable?baseline:zone(0)
@@ -44,9 +60,17 @@
   const gradualWh=watts.reduce((a,b)=>a+b,0)/60
   return {firstDrop:start.level-levels[0],targetMinute:levels.indexOf(target.level),levels,start:start.level,target:target.level,instantWh,gradualWh,extraWh:gradualWh-instantWh}
  }
- if(typeof module!=='undefined'){module.exports={simulate,replay,recovery,peakHours};return}
+ if(typeof module!=='undefined'){module.exports={checkRecord,simulate,replay,recovery,peakHours};return}
  const get=id=>document.getElementById(id)
  if(!get('solar'))return
+ const quality=get('recordStatus')
+ if(issue){
+  get('replayPanel').hidden=true
+  quality.setAttribute('role','alert')
+  quality.textContent='저장본 오류 · '+issue+' 원본을 확인할 때까지 비교를 중단합니다.'
+  return
+ }
+ quality.textContent='저장본 검사 · 정시 표본 24/24 · 개수와 값 범위 확인'
  let timer
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
  function stop(){
@@ -118,6 +142,11 @@
   const mode=get('skyFault').value
   showPeaks(mode,h)
   const r=replay(h,mode,simulate)
+  const accepted=radiation.filter((_,i)=>observation(i,mode).usable).length
+  const excluded=radiation.length-accepted
+  const coverage='제어 입력 '+accepted+'/'+radiation.length+' 사용'+
+    (excluded?' · '+(mode==='late'?'지연 '+excluded+'개 제외':'누락 '+excluded+'개 모의'):'')
+  if(get('coverage').textContent!==coverage)get('coverage').textContent=coverage
   show('2026-12-20 '+String(h).padStart(2,'0')+':00',radiation[h],r)
   const state=r.usable?(mode!=='normal'&&h>=15?'복구 · 보정 재개':'정상 수신'):
     (r.received===null?'누락':'지연 · '+(h-1)+'시 '+r.received+' W/m² 제외')+' · 일광 보정 중지'
