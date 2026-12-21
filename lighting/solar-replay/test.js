@@ -130,3 +130,19 @@ for(const mode of ['gap','late']){
 }
 for(const bad of [-1,0.5,11,NaN])assert.throws(()=>parseSky.slowestFit([2,1,0],bad),RangeError)
 console.log('Recovery budget checks passed')
+
+for(const mode of ['gap','late']){
+  const limits=n=>parseSky.minimumLimits(mode,n)
+  assert.deepEqual(limits(0),[1143.9,1129.8,1115.7])
+  assert.deepEqual(limits(1),[1129.8,1115.7,1115.7])
+  assert.deepEqual(limits(10),[0,0,0])
+  for(let n=0;n<=10;n++){
+    limits(n).forEach((w,i)=>{
+      assert(parseSky.recoveryMinutes(mode,w)[i]<=n)
+      if(w>0)assert(parseSky.recoveryMinutes(mode,w-0.001)[i]>n)
+    })
+  }
+  assert.throws(()=>limits(-1),RangeError)
+}
+assert.equal(parseSky.minimumLimits('normal',1),null)
+console.log('Minimum recovery threshold checks passed')

@@ -34,6 +34,12 @@ Set **허용 초과 시간** to the maximum number of minutes above the zone lim
 
 At 1,120 W, budgets of zero, one and two minutes yield decreases of 3, 2 and 1 percentage points per minute respectively. At 1,110 W no ramp meets a budget below ten minutes. The criterion minimizes the first output change among eligible options. It does not predict visual comfort.
 
+### Diagnose an infeasible time budget
+
+When none of the three ramps qualifies, the panel shows the minimum modeled threshold for each ramp and its gap above the current input. With a 1,110 W limit and one minute allowed, the thresholds are 1,129.8 W for the slowest ramp and 1,115.7 W for the other two. The gaps are 19.8 W and 5.7 W respectively.
+
+The simulator sorts the ten one-minute power values from highest to lowest, skips the allowed number of exceedances and uses the next value. Equality counts as within the limit. This diagnostic leaves the entered limit unchanged and gives no guidance on changing physical equipment ratings.
+
 ## Reproduce the comparison
 
 Run `node lighting/solar-replay/test.js` from the repository root. No packages are needed.

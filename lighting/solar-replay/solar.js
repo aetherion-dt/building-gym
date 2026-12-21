@@ -96,12 +96,25 @@
    return watts.filter(w=>Number(w.toFixed(6))>limit).length
   })
  }
- function slowestFit(minutes,allowed){
+ function checkBudget(allowed){
   if(!Number.isInteger(allowed)||allowed<0||allowed>10)throw RangeError('allowed')
+ }
+ function minimumLimits(mode,allowed){
+  checkBudget(allowed)
+  if(mode==='normal')return null
+  return [1,2,3].map(rate=>{
+   // Equality is allowed. Skip the highest samples covered by the time budget.
+   const {watts}=recovery(mode,simulate,rate)
+   const threshold=watts.slice().sort((a,b)=>b-a)[allowed]??0
+   return Number(threshold.toFixed(6))
+  })
+ }
+ function slowestFit(minutes,allowed){
+  checkBudget(allowed)
   const index=minutes.findIndex(n=>n<=allowed)
   return index<0?null:index+1
  }
- if(typeof module!=='undefined'){module.exports={slowestFit,recoveryMinutes,screenLimit,explainChange,checkRecord,simulate,replay,recovery,peakHours};return}
+ if(typeof module!=='undefined'){module.exports={minimumLimits,slowestFit,recoveryMinutes,screenLimit,explainChange,checkRecord,simulate,replay,recovery,peakHours};return}
  const get=id=>document.getElementById(id)
  if(!get('solar'))return
  const quality=get('recordStatus')
@@ -233,6 +246,8 @@
   const mode=get('skyFault').value
   const output=get('durationResult')
   const fit=get('fit')
+  get('shortfall').hidden=true
+  get('boundaries').replaceChildren()
   fit.textContent=''
   choose.hidden=true
   delete choose.dataset.rate
@@ -242,6 +257,18 @@
   const minutes=recoveryMinutes(mode,input.valueAsNumber)
   const rate=slowestFit(minutes,Number(allowed.value))
   if(rate===null){
+   get('shortfall').hidden=false
+   minimumLimits(mode,Number(allowed.value)).forEach((minimum,i)=>{
+    const gap=minimum-input.valueAsNumber
+    const row=document.createElement('div')
+    row.className='line'
+    const label=document.createElement('span')
+    label.textContent=['1%p/분','2%p/분','즉시'][i]
+    const value=document.createElement('b')
+    value.textContent=minimum.toFixed(1)+' W · 차이 '+(gap<0.01?'<0.01':gap.toFixed(2))+' W'
+    row.append(label,value)
+    get('boundaries').append(row)
+   })
    fit.textContent='세 방식 모두 허용 시간을 넘습니다. 최소 초과 시간은 '+Math.min(...minutes)+'분입니다.'
   }else{
    fit.textContent='조건을 충족하는 가장 완만한 방식 · 분당 '+rate+'%p 감소 · '+minutes[rate-1]+'분 초과'+(rate===step?' (현재 선택)':'')
