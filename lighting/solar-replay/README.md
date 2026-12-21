@@ -16,6 +16,18 @@ At 48,000 fixtures with complete inputs, the timer uses 14,820 kWh. Applying the
 - The score adds controlled output and modeled local credit. Below 80 counts as a shortfall. The same local coefficient drives both local control and scoring, so zero shortfalls in that policy follow from the assumptions. This is neither measured illuminance nor evidence of compliance.
 - Missing occupancy or unusable irradiance excludes the occupied zone-hour from scoring once. Energy still includes fallback power. Occupancy truth is known only because the experiment generates it. Electricity, occupancy and communication failures are synthetic.
 
+## Wireless outage, service hours and simple payback
+
+Select a fleet policy under **무선 장애 대응과 투자 검토**. The table compares normal communications with two simulated responses to a four-hour link loss. In every tenth zone (zero-based index ending in 3), 47 controlled fixtures hold their 10:00 output or use an assumed local 80% setting from 11:00 through 14:59 UTC. They resume the policy at 15:00. The fixed fixture stays on. This assumes local fallback capability and does not model radio propagation or command delivery.
+
+At 48,000 fixtures with complete inputs and local daylight correction, 4,700 lights lose the link. Holding output uses 8,142.522 kWh and yields 100 occupied zone-hours below the modeled target. The 80% fallback uses 8,281.266 kWh with zero modeled shortfalls. These are synthetic comparisons, not field results.
+
+The service and cost panel uses **normal communications** with the selected occupancy and irradiance inputs. It excludes the injected radio outage from projected savings. All financial and lifetime inputs are editable examples. Only the archived irradiance is observed.
+
+- Each positive output counts as one lit hour regardless of dimming. Remaining hours equal the assumed service target minus prior burn hours, floored at zero. Divide by mean daily lit hours per controlled fixture times operating days per year. This fleet average cannot predict individual failures.
+- Multiply daily timer energy minus policy energy by annual operating days and a flat electricity price. Divide total incremental investment by positive annual savings for simple payback. Zero savings gives no estimate. The investment input is a fleet total and stays fixed when size changes.
+- The example repeats one day and excludes other days, seasonality, financing, maintenance, replacements and demand charges. At 150 KRW/kWh, 250 days, 500 million KRW invested and 12,000 of 50,000 hours used, the default simulation gives 1.98 years of simple payback and 38,000 remaining lit hours.
+
 ## Reading the sample counts
 
 The first count checks the bundled source. Replay requires 24 integer values in the demo range 0–1600 W/m². A missing or invalid value stops the comparison. This checks structure and range only. It cannot verify instrument accuracy or timestamp order.

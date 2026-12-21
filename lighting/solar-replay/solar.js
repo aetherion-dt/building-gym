@@ -161,10 +161,13 @@
    return {irradiance,minutes,rate:slowestFit(minutes,allowed)}
   })
  }
- function fleetDay(mode,zones=1000,missingPresence=false){
+ function fleetDay(mode,zones=1000,missingPresence=false,link="online"){
   if(issue)throw Error(issue)
   if(!Number.isInteger(zones)||zones<1||zones>1000)throw RangeError('zones')
   const policies=['예약 100%','재실 80%','창가값 일괄','구역별 일광'].map(name=>({name,kwh:0,short:0}))
+  if(!['online','hold','local'].includes(link))throw RangeError('link')
+  const prior=new Uint8Array(zones*4)
+  const lit=[0,0,0,0]
   let occupied=0,unknown=0,missing=0
   for(let h=0;h<24;h++){
    const obs=observation(h,mode)
@@ -184,6 +187,12 @@
     }
     policies.forEach((row,i)=>{
      // One fixed fixture per zone. Each hourly sample represents one hour.
+     const index=z*4+i
+     if(link!=='online'&&z%10===3&&h>=11&&h<15){
+      levels[i]=link==='hold'?prior[index]:80
+     }
+     prior[index]=levels[i]
+     if(levels[i]>0)lit[i]++
      row.kwh+=100+47*levels[i]
      if(present&&!lost&&obs.usable&&levels[i]+credit<80)row.short++
     })
@@ -194,9 +203,18 @@
    row.saving=100*(baseline-row.kwh)/baseline
    row.kwh=row.kwh*30/100000
   }
+  policies.forEach((row,i)=>{row.litHours=lit[i]/zones})
   return {occupied,unknown,missing,policies}
  }
- if(typeof module!=='undefined'){module.exports={fleetDay,reviewFirst,transitions,sensitivity,minimumLimits,slowestFit,recoveryMinutes,screenLimit,explainChange,checkRecord,simulate,replay,recovery,peakHours};return}
+ function investment(reference,policy,{price,days,cost,rated,used}){
+  if(![price,days,cost,rated,used].every(v=>Number.isFinite(v)&&v>=0)||
+     !Number.isInteger(days)||days<1||days>365||rated===0)throw RangeError('assumptions')
+  const annual=(reference.kwh-policy.kwh)*days*price
+  const remaining=Math.max(0,rated-used)
+  return {annual,payback:annual>0?cost/annual:null,remaining,
+    years:remaining===0?0:policy.litHours>0?remaining/(days*policy.litHours):null}
+ }
+ if(typeof module!=='undefined'){module.exports={investment,fleetDay,reviewFirst,transitions,sensitivity,minimumLimits,slowestFit,recoveryMinutes,screenLimit,explainChange,checkRecord,simulate,replay,recovery,peakHours};return}
  const get=id=>document.getElementById(id)
  if(!get('solar'))return
  const quality=get('recordStatus')
@@ -443,6 +461,27 @@
   if(key===fleetKey)return
   fleetKey=key
   const {occupied,unknown,missing,policies}=fleetDay(mode,zones,lost)
+  const failure=['hold','local'].map(link=>fleetDay(mode,zones,lost,link).policies)
+  function report(){
+   const i=get('plan').selectedIndex+1
+   const policy=policies[i]
+   const out=get('estimates')
+   get('faultTable').innerHTML=[policy,...failure.map(rows=>rows[i])].map((row,j)=>
+    '<tr><th scope="row">'+['정상 통신','직전 유지','로컬 80%'][j]+'</th><td>'+fmt(row.kwh)+'</td><td>'+fmt(row.short)+'</td><td>'+fmt(row.litHours)+'</td></tr>').join('')
+   get('faultScope').textContent=fmt(zones/10*47)+'등 통신 중단 · 11–15시 UTC · 15시 정책 복귀'
+   const fields=['price','days','cost','rated','used']
+   if(fields.some(id=>!get(id).validity.valid)){
+    out.textContent='입력 범위를 확인하세요. 연간 운영일은 1–365일, 기준 수명은 1시간 이상입니다.'
+    return
+   }
+   const assumptions=Object.fromEntries(fields.map(id=>[id,get(id).valueAsNumber]))
+   const result=investment(policies[0],policy,assumptions)
+   const years=v=>v===null?'산정 불가':v===0?'0년':v<0.01?'0.01년 미만':v.toFixed(2)+'년'
+   function fmt(v){return v.toLocaleString('ko-KR',{maximumFractionDigits:2})}
+   out.textContent='정상 통신 기준 · 제어등 평균 '+fmt(policy.litHours)+'시간/일 · 기준까지 '+fmt(result.remaining)+'시간 ('+years(result.years)+') · 연간 추정 절감액 '+fmt(Math.round(result.annual))+'원 · 단순 회수 '+years(result.payback)
+  }
+  get('analysis').oninput=report
+  report()
   const n=v=>v.toLocaleString('ko-KR')
   get('fleetCount').textContent='재실 '+n(occupied)+'구역·시간 중 판정 가능 '+n(occupied-unknown)+' · 판정 불가 '+n(unknown)+' / 재실 입력 누락 '+n(missing)+'구역·시간'
   get('fleetRows').innerHTML=policies.map(row=>'<tr><th scope="row">'+row.name+'</th><td>'+n(+row.kwh.toFixed(1))+'</td><td>'+row.saving.toFixed(1)+'%</td><td>'+n(row.short)+'</td></tr>').join('')

@@ -221,3 +221,22 @@ for(const zones of [100,500,1000]){
 }
 assert.throws(()=>parseSky.fleetDay('normal',1001),RangeError)
 console.log('Fleet energy, missing inputs and occupied shortfall checks passed')
+
+const scenarios=['online','hold','local'].map(link=>parseSky.fleetDay('normal',1000,false,link).policies)
+const [timer,,,zone]=scenarios[0]
+assert.deepEqual(scenarios.map(p=>p[3].short),[0,100,0])
+assert.deepEqual(scenarios.map(p=>p[3].litHours),[6.65,6.69,6.81])
+near(scenarios[1][3].kwh,8142.522)
+near(scenarios[2][3].kwh,8281.266)
+assert.throws(()=>parseSky.fleetDay('normal',1000,false,'bad'),RangeError)
+const estimate=(options={})=>parseSky.investment(timer,zone,
+  {price:150,days:250,cost:5e8,rated:50000,used:12000,...options})
+near(estimate().annual,252160875)
+near(estimate().payback,5e8/252160875)
+near(estimate().years,38000/(6.65*250))
+assert.equal(estimate({price:0}).payback,null)
+assert.equal(estimate({used:51000}).years,0)
+assert.equal(estimate({cost:0}).payback,0)
+for(const bad of [{days:366},{days:0},{cost:-1},{price:NaN},{rated:0}])
+  assert.throws(()=>estimate(bad),RangeError)
+console.log('Radio fallback, burn hours and simple payback checks passed')
