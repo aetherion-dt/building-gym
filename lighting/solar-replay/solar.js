@@ -47,14 +47,20 @@
  }
  function screenLimit(mode,limit){
   if(!Number.isFinite(limit)||limit<0)throw RangeError('limit')
-  const crossings=[]
+  const crossings=[],worsened=[]
   let existing=0
   radiation.forEach((_,h)=>{
    const {baseline,actual}=replay(h,mode,simulate)
-   if(baseline.watts>limit)existing++
+   if(baseline.watts>limit){
+    existing++
+    if(actual.watts>baseline.watts)worsened.push({
+     hour:h,before:baseline.watts-limit,after:actual.watts-limit,
+     increase:Number((actual.watts-baseline.watts).toFixed(1))
+    })
+   }
    else if(actual.watts>limit)crossings.push(h)
   })
-  return {existing,crossings}
+  return {existing,crossings,worsened}
  }
  function peakHours(mode,simulate){
   if(!['late','gap'].includes(mode))return null
@@ -162,30 +168,42 @@
  function showLimit(mode,h){
   const input=get('limitW')
   const links=get('limitLinks')
+  const worse=get('worseLinks')
   const key=mode+':'+input.value
   if(lastScreen!==key){
    lastScreen=key
    links.replaceChildren()
+   worse.replaceChildren()
+   get('worseBox').hidden=true
    input.setAttribute('aria-invalid',String(!input.validity.valid))
    if(!input.validity.valid){
     get('limitStatus').textContent='0 이상의 전력값을 입력하세요.'
     return
    }
-   const {existing,crossings}=screenLimit(mode,input.valueAsNumber)
+   const {existing,crossings,worsened}=screenLimit(mode,input.valueAsNumber)
    get('limitStatus').textContent='24개 표본 중 정상 초과 '+existing+'개 · 장애로 추가 초과 '+crossings.length+'개'
-   for(const hour of crossings){
+   get('worseBox').hidden=false
+   get('worseCount').textContent='정상 초과 중 장애로 악화된 시각 '+worsened.length+'개'
+   function addHour(group,hour,label){
     const button=document.createElement('button')
-    button.textContent=hour+':00'
+    button.textContent=hour+':00'+label
     button.dataset.hour=hour
     button.onclick=()=>{
      get('skyHour').value=hour
      manual()
      get('skyDelta').scrollIntoView({block:'nearest'})
     }
-    links.append(button)
+    group.append(button)
+   }
+   for(const hour of crossings)addHour(links,hour,'')
+   const excess=v=>v<0.05?'<0.1':v.toFixed(1)
+   for(const row of worsened){
+    addHour(worse,row.hour,' · '+excess(row.before)+' → '+excess(row.after)+' W (+'+row.increase.toFixed(1)+' W)')
    }
   }
-  for(const button of links.children)button.setAttribute('aria-pressed',String(+button.dataset.hour===h))
+  for(const group of [links,worse]){
+   for(const button of group.children)button.setAttribute('aria-pressed',String(+button.dataset.hour===h))
+  }
  }
  get('limitW').oninput=()=>showLimit(get('skyFault').value,+get('skyHour').value)
  function sample(){

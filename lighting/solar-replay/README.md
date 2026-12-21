@@ -18,9 +18,9 @@ At 15:00 after a gap, weaker sunlight would raise power by 42.3 W under timely r
 
 ## Find new power limit crossings
 
-Choose a fault scenario and expand **장애 때문에 전력 한도를 넘은 시각**. Enter a threshold in watts for the simulated zone. The panel separates samples already above the threshold under timely readings from those pushed above it by the fault. Equality stays within the limit. Select a new crossing to pause playback and inspect its UTC sample.
+Choose a fault scenario and expand **전력 한도 초과 · 신규와 악화 비교**. Enter a threshold in watts for the simulated zone. The panel separates samples already above the threshold under timely readings from those pushed above it by the fault. Equality stays within the limit. Select a new crossing to pause playback and inspect its UTC sample.
 
-At the illustrative 1,110 W threshold, both faults add five crossings (10:00–14:00). At 1,100 W only 12:00 and 14:00 are new crossings. The other three were already above 1,100 W. These sample counts cannot establish duration or a site demand limit.
+At the illustrative 1,110 W threshold, both faults add five crossings (10:00–14:00). At 1,100 W only 12:00 and 14:00 are new crossings. At 10:00, 11:00 and 13:00 the zone was already 1.6 W over the limit. The fault raises that excess to 58 W (+56.4 W). The second group lists only such worsened samples. Select one to inspect the underlying readings. Values on these buttons show watts above the threshold, distinct from total zone demand. These sample counts cannot establish duration or a site demand limit.
 
 ## Reproduce the comparison
 

@@ -82,12 +82,23 @@ console.log('Hourly change checks passed')
 
 for(const mode of ['gap','late']){
   const screen=w=>parseSky.screenLimit(mode,w)
-  assert.deepEqual(screen(1110),{existing:19,crossings:[10,11,12,13,14]})
-  assert.deepEqual(screen(1100),{existing:22,crossings:[12,14]})
+  assert.deepEqual(screen(1110),{existing:19,worsened:[],crossings:[10,11,12,13,14]})
+  const result=screen(1100)
+  assert.equal(result.existing,22)
+  assert.deepEqual(result.crossings,[12,14])
+  assert.deepEqual(result.worsened.map(x=>x.hour),[10,11,13])
+  for(const x of result.worsened){
+    near(x.before,1.6)
+    near(x.after,58)
+    near(x.increase,56.4)
+  }
   assert.deepEqual(screen(1101.6).crossings,[10,11,12,13,14])
-  assert.deepEqual(screen(1158),{existing:0,crossings:[]})
-  assert.deepEqual(screen(0),{existing:24,crossings:[]})
+  assert.deepEqual(screen(1158),{existing:0,worsened:[],crossings:[]})
+  assert.equal(screen(1101.6).worsened.length,0)
+  assert.equal(screen(0).existing,24)
+  assert.deepEqual(screen(0).crossings,[])
+  assert.equal(screen(0).worsened.length,5)
 }
-assert.deepEqual(parseSky.screenLimit('normal',1110),{existing:19,crossings:[]})
+assert.deepEqual(parseSky.screenLimit('normal',1110),{existing:19,worsened:[],crossings:[]})
 for(const bad of [-1,NaN,Infinity,null])assert.throws(()=>parseSky.screenLimit('gap',bad),RangeError)
 console.log('Power threshold checks passed')
