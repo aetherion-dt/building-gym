@@ -30,6 +30,12 @@ Select **이상 징후 점검** and a zone. The detail compares two runs of the 
 
 For Z0034 above, restoring control raises consumption from 2.962 to 7.305 kWh (+4.343 kWh) and removes four occupied shortfall hours. With the irradiance gap those four hours become unassessed in both runs. Fallback energy remains in totals. Expand the hourly evidence to check unknown inputs before interpreting zero shortfalls. These are simulated alternatives, independent of measured whole-building electricity.
 
+### One-year repair budget per simulated zone
+
+Select **복구 절감 후보** to rank positive restored kWh savings with no unknown hours or remaining occupied shortfalls. Change the electricity price and operating days below the comparison. The daily electricity saving is held minus restored kWh times the flat rate. If the identical outage recurs every operating day, the positive daily saving times operating days is the maximum one-time repair cost recoverable in one year under that scenario. Fewer affected days reduce this ceiling proportionally. It excludes maintenance, financing and the value of improved lighting. This is independent of fleet investment and measured electricity bills.
+
+At 150 KRW/kWh and 250 days, Z0024 saves 507.60 KRW per affected day (126,900 KRW ceiling). Z0034 costs 651.42 KRW more per day despite improved brightness. Unknown hours or residual shortfalls suppress the budget even when energy use falls.
+
 ## Wireless outage, service hours and simple payback
 
 Select a fleet policy under **무선 장애 대응과 투자 검토**. The table compares normal communications with two simulated responses to a four-hour link loss. In every tenth zone (zero-based index ending in 3), 47 controlled fixtures hold their 10:00 output or use an assumed local 80% setting from 11:00 through 14:59 UTC. They resume the policy at 15:00. The fixed fixture stays on. This assumes local fallback capability and does not model radio propagation or command delivery.

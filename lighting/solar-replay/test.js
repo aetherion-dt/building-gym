@@ -293,3 +293,15 @@ for(const mode of ['normal','gap']){
  }
 }
 console.log('Matched radio restoration checks passed')
+
+const budget=parseSky.repairBudget
+const emptyLit=review.inspect.find(z=>z.id===24)
+near(budget(emptyLit,150,250).daily,507.6)
+near(budget(emptyLit,150,250).limit,126900)
+near(budget(restored,150,250).daily,-651.42)
+assert.equal(budget(restored,150,250).limit,0)
+assert.equal(budget(emptyLit,0,250).limit,0)
+assert.equal(budget(uncertain,150,250).limit,null)
+assert.equal(budget({...emptyLit,short:[12]},150,250).limit,null)
+assert.throws(()=>budget(emptyLit,150,366))
+assert.throws(()=>budget(emptyLit,-1,250))

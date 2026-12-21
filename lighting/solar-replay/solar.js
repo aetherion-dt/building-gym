@@ -238,6 +238,12 @@
   return {eligible,inspect}
 
  }
+ function repairBudget(z,price,days){
+  if(!Number.isFinite(price)||price<0||!Number.isInteger(days)||days<1||days>365)throw RangeError('repair assumptions')
+  const daily=z.restoredSaving*price
+  const limit=z.unknown.length||z.short.length?null:Math.max(0,daily*days)
+  return {daily,limit}
+ }
  function investment(reference,policy,{price,days,cost,rated,used}){
   if(![price,days,cost,rated,used].every(v=>Number.isFinite(v)&&v>=0)||
      !Number.isInteger(days)||days<1||days>365||rated===0)throw RangeError('assumptions')
@@ -260,7 +266,7 @@
    return {before,after,percent:100*(after-before)/before}
   })
  }
- if(typeof module!=='undefined'){module.exports={zoneReview,monthlyComparison,investment,fleetDay,reviewFirst,transitions,sensitivity,minimumLimits,slowestFit,recoveryMinutes,screenLimit,explainChange,checkRecord,simulate,replay,recovery,peakHours};return}
+ if(typeof module!=='undefined'){module.exports={repairBudget,zoneReview,monthlyComparison,investment,fleetDay,reviewFirst,transitions,sensitivity,minimumLimits,slowestFit,recoveryMinutes,screenLimit,explainChange,checkRecord,simulate,replay,recovery,peakHours};return}
  const get=id=>document.getElementById(id)
  if(!get('solar'))return
  function showBuilding(){
@@ -540,8 +546,11 @@
   const detail=get('zoneDetail')
   function display(){
    const inspect=get('viewZones').value==='inspect'
-   const rows=inspect?review.inspect:review.eligible
+   const repair=get('viewZones').value==='repair'
+   const rows=repair?review.inspect.filter(z=>repairBudget(z,1,1).limit>0)
+    .sort((a,b)=>b.restoredSaving-a.restoredSaving||a.id-b.id):inspect?review.inspect:review.eligible
    get('zoneCount').textContent='절감 후보 '+review.eligible.length+'곳 · 점검 우선 '+review.inspect.length+'곳'
+   get('price').oninput=get('days').oninput=null
    list.replaceChildren()
    detail.textContent=rows.length?'':inspect?'현재 조건에 점검 대상이 없습니다.':'조건을 통과한 후보가 없습니다. 점검 목록에서 원인을 확인하세요.'
    const hours=values=>values.length?values.join(', ')+'시':'없음'
@@ -557,16 +566,35 @@
      '<br>빈 구역 점등 '+z.idle.length+' → '+z.restoredIdle.length+'시간'+
      '<br>판정 보류 '+z.unknown.length+'시간 · 양쪽 동일'+
      (z.unknown.length?'<br><strong>누락·지연 입력 확인 전 밝기 개선 판단 보류</strong>':'')+
+     (affected?'<p id="repairCost"></p>':'')+
      '<details><summary>시간별 근거 보기 (UTC)</summary>동일 일사·재실 입력, 하루 전체 비교. 전력량은 미상 시 대체 출력 포함.'+
      '<br>부족 전 → 후 '+hours(z.heldShort)+' → '+hours(z.short)+
      '<br>빈 구역 점등 전 → 후 '+hours(z.idle)+' → '+hours(z.restoredIdle)+
      '<br>입력 확인 필요 '+hours(z.unknown)+'</details>'
+    function updateCost(){
+     if(!affected)return
+     const out=get('repairCost')
+     if(!get('price').validity.valid||!get('days').validity.valid){
+      out.textContent='전기 단가와 운영일을 확인하세요.'
+      return
+     }
+     const price=get('price').valueAsNumber, days=get('days').valueAsNumber
+     const {daily,limit}=repairBudget(z,price,days)
+     const won=v=>v.toLocaleString('ko-KR',{maximumFractionDigits:2})+'원'
+     out.textContent='구역 전기료 · '+won(price)+'/kWh 기준 '+won(Math.abs(daily))+'/일 '+
+      (daily>0?'절감':daily<0?'증가':'변동 없음')+' · '+
+      (limit===null?'복구비 판단 보류 · 입력 또는 잔여 밝기 부족 확인':
+       limit===0?'전기료로 복구비 회수 불가 · 밝기 효과 별도 검토':
+       '연간 절감 상한 = 1년 손익분기 복구비 '+won(limit)+' (매년 '+days+'일 모두 같은 장애 가정)')
+    }
+    get('price').oninput=get('days').oninput=updateCost
+    updateCost()
    }
    for(const z of rows.slice(0,5)){
     const b=document.createElement('button')
     b.value=z.id
     const reason=z.short.length||z.heldShort.length?'밝기 부족':z.unknown.length?'입력 확인':'빈 구역 점등'
-    b.textContent=label(z)+' · '+(inspect?reason:z.saving.toFixed(2)+' kWh/일')
+    b.textContent=label(z)+' · '+(inspect?reason:(repair?z.restoredSaving:z.saving).toFixed(2)+' kWh/일')
     b.onclick=()=>select(z)
     list.append(b)
    }
