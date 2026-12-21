@@ -75,12 +75,14 @@
   }
   return {max,hours}
  }
- function recovery(mode,simulate,step=1){
+ function recovery(mode,simulate,step=1,irradiance=radiation[15]){
   if(!['late','gap'].includes(mode))return null
   if(![1,2,3].includes(step))throw RangeError('step')
   const start=replay(14,mode,simulate).actual
-  const target=replay(15,mode,simulate).actual
-  const levels=Array.from({length:10},(_,i)=>Math.max(target.level,start.level-(i+1)*step))
+  const target=simulate({floors:1,irradiance}).zones[0]
+  // Immediate recovery must still reach the target when the correction exceeds three points.
+  const drop=step===3?start.level-target.level:step
+  const levels=Array.from({length:10},(_,i)=>Math.max(target.level,start.level-(i+1)*drop))
   // Fixed occupancy and excluded fixture count make watts linear in level.
   const span=start.level-target.level
   const watts=levels.map(l=>target.watts+(start.watts-target.watts)*(l-target.level)/(span||1))
@@ -88,11 +90,11 @@
   const gradualWh=watts.reduce((a,b)=>a+b,0)/60
   return {watts,firstDrop:start.level-levels[0],targetMinute:levels.indexOf(target.level),levels,start:start.level,target:target.level,instantWh,gradualWh,extraWh:gradualWh-instantWh}
  }
- function recoveryMinutes(mode,limit){
+ function recoveryMinutes(mode,limit,irradiance=radiation[15]){
   if(!Number.isFinite(limit)||limit<0)throw RangeError('limit')
   if(mode==='normal')return null
   return [1,2,3].map(rate=>{
-   const {watts}=recovery(mode,simulate,rate)
+   const {watts}=recovery(mode,simulate,rate,irradiance)
    return watts.filter(w=>Number(w.toFixed(6))>limit).length
   })
  }
@@ -114,7 +116,16 @@
   const index=minutes.findIndex(n=>n<=allowed)
   return index<0?null:index+1
  }
- if(typeof module!=='undefined'){module.exports={minimumLimits,slowestFit,recoveryMinutes,screenLimit,explainChange,checkRecord,simulate,replay,recovery,peakHours};return}
+ function sensitivity(mode,limit,allowed,spread){
+  if(!Number.isInteger(spread)||spread<0||spread>100)throw RangeError('spread')
+  if(mode==='normal')return null
+  return [-spread,0,spread].map(offset=>{
+   const irradiance=Math.max(0,radiation[15]+offset)
+   const minutes=recoveryMinutes(mode,limit,irradiance)
+   return {irradiance,minutes,rate:slowestFit(minutes,allowed)}
+  })
+ }
+ if(typeof module!=='undefined'){module.exports={sensitivity,minimumLimits,slowestFit,recoveryMinutes,screenLimit,explainChange,checkRecord,simulate,replay,recovery,peakHours};return}
  const get=id=>document.getElementById(id)
  if(!get('solar'))return
  const quality=get('recordStatus')
@@ -241,6 +252,7 @@
   button.click()
   button.focus()
  }
+ get('spread').onchange=updateDuration
  function updateDuration(){
   const input=get('recoveryW')
   const mode=get('skyFault').value
@@ -249,6 +261,8 @@
   get('shortfall').hidden=true
   get('boundaries').replaceChildren()
   fit.textContent=''
+  get('scenarios').replaceChildren()
+  get('sensitivityNote').textContent=''
   choose.hidden=true
   delete choose.dataset.rate
   if(mode==='normal'){output.textContent='';return}
@@ -256,6 +270,21 @@
   if(!input.validity.valid){output.textContent='0 이상의 한도를 입력하세요.';return}
   const minutes=recoveryMinutes(mode,input.valueAsNumber)
   const rate=slowestFit(minutes,Number(allowed.value))
+  const cases=sensitivity(mode,input.valueAsNumber,Number(allowed.value),Number(get('spread').value))
+  get('sensitivityNote').textContent=cases.some(c=>c.rate!==rate)
+   ?'일사량 가정에 따라 조건을 충족하는 방식이 달라집니다.'
+   :'세 경우 모두 가장 완만한 방식이 같습니다.'
+  if(cases.every(c=>c.rate===null))get('sensitivityNote').textContent='세 경우 모두 조건을 충족하지 못합니다.'
+  cases.forEach(({irradiance,minutes,rate},i)=>{
+   const row=document.createElement('div')
+   row.className='line'
+   const label=document.createElement('span')
+   label.textContent=['하한','관측','상한'][i]+' '+irradiance+' W/m²'
+   const result=document.createElement('b')
+   result.textContent=minutes[step-1]+'분 · '+['충족 없음','1%p/분','2%p/분','즉시'][rate??0]
+   row.append(label,result)
+   get('scenarios').append(row)
+  })
   if(rate===null){
    get('shortfall').hidden=false
    minimumLimits(mode,Number(allowed.value)).forEach((minimum,i)=>{

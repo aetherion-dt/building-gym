@@ -40,6 +40,12 @@ When none of the three ramps qualifies, the panel shows the minimum modeled thre
 
 The simulator sorts the ten one-minute power values from highest to lowest, skips the allowed number of exceedances and uses the next value. Equality counts as within the limit. This diagnostic leaves the entered limit unchanged and gives no guidance on changing physical equipment ratings.
 
+## Check sensitivity to irradiance
+
+The 15:00 panel varies the stored 32 W/m² reading by a user-selected amount, with a floor of zero. These are hypothetical inputs, not sensor accuracy estimates or confidence intervals. Each row shows minutes above the limit for the currently selected ramp and the gentlest qualifying option. The original selection stays unchanged. Immediate recovery reaches the target in the first adjustment even if it takes more than three percentage points.
+
+Try 1,120 W, one minute allowed and ±10 W/m². At 22 W/m² even immediate recovery exceeds the limit for ten minutes. At 32 and 42 W/m² the two-point ramp qualifies. Results assume constant irradiance for the ten-minute window.
+
 ## Reproduce the comparison
 
 Run `node lighting/solar-replay/test.js` from the repository root. No packages are needed.

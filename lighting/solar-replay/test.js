@@ -146,3 +146,15 @@ for(const mode of ['gap','late']){
 }
 assert.equal(parseSky.minimumLimits('normal',1),null)
 console.log('Minimum recovery threshold checks passed')
+
+for(const mode of ['late','gap']){
+  const cases=parseSky.sensitivity(mode,1120,1,10)
+  assert.deepEqual(cases.map(c=>c.rate),[null,2,2])
+  assert.deepEqual(cases[0].minutes,[10,10,10])
+  assert.deepEqual(cases[1].minutes,parseSky.recoveryMinutes(mode,1120))
+  assert.deepEqual(parseSky.sensitivity(mode,1110,0,10).map(c=>c.rate),[null,null,3])
+  assert.equal(parseSky.sensitivity(mode,1120,1,40)[0].irradiance,0)
+  assert(parseSky.sensitivity(mode,1120,1,0).every(c=>c.rate===2))
+}
+assert.throws(()=>parseSky.sensitivity('gap',1120,1,-1),RangeError)
+console.log('Irradiance sensitivity checks passed')

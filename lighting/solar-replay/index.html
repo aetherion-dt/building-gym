@@ -101,6 +101,14 @@ input{min-height:40px;accent-color:#00756b}
 <div id="boundaries" style="font-size:14px;font-variant-numeric:tabular-nums"></div>
 <small>차이는 현재 입력값보다 높은 전력입니다. 설정은 바뀌지 않으며 실제 설비 한도 변경을 권장하지 않습니다.</small>
 </div>
+<div style="border-top:1px solid #aac2c8;margin:10px 0;padding:8px 0">
+<b>15시 일사량이 다르면?</b>
+<label>가정 폭 (W/m²) <select id="spread"><option value="5">±5</option><option value="10" selected>±10</option><option value="20">±20</option><option value="40">±40</option></select></label>
+<p id="sensitivityNote" role="status"></p>
+<small>일사량 / 현재 방식 초과 시간 · 가장 완만한 충족 방식</small>
+<div id="scenarios" style="font-variant-numeric:tabular-nums"></div>
+<small>하한은 0으로 제한합니다. 가정 폭은 센서의 측정 오차나 신뢰구간이 아닙니다. 위 선택은 관측값 기준입니다. 즉시 복구는 각 가정의 목표 출력에 한 번에 도달합니다.</small>
+</div>
 <div id="durationResult" role="status"></div>
 <small>15시 일사량 고정 · 분 단위 모의값 · 한도와 같으면 제외</small>
 </div>
