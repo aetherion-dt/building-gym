@@ -158,3 +158,18 @@ for(const mode of ['late','gap']){
 }
 assert.throws(()=>parseSky.sensitivity('gap',1120,1,-1),RangeError)
 console.log('Irradiance sensitivity checks passed')
+
+const interrupted='intermittent'
+const samples=Array.from({length:24},(_,h)=>parseSky.replay(h,interrupted,simulate))
+assert.deepEqual(samples.map((r,h)=>!r.usable?h:null).filter(h=>h!==null),[10,11,12,13,14,16])
+assert.equal(samples[15].actual.level,77)
+assert.equal(samples[16].actual.level,80)
+assert.equal(samples[16].received,null)
+assert.equal(samples[17].usable,true)
+assert.deepEqual(parseSky.peakHours(interrupted,simulate).hours,[12,14])
+assert.equal(parseSky.recovery(interrupted,simulate),null)
+assert.equal(parseSky.minimumLimits(interrupted,1),null)
+assert.equal(parseSky.recoveryMinutes(interrupted,1120),null)
+assert.equal(parseSky.sensitivity(interrupted,1120,1,10),null)
+assert.throws(()=>parseSky.replay(15,'invalid',simulate),RangeError)
+console.log('Interrupted recovery checks passed')

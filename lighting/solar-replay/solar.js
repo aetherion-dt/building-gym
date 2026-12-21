@@ -20,11 +20,16 @@
  const validAge=age=>age>=0&&age<=30*60000
  function observation(h,mode){
   if(!Number.isInteger(h)||h<0||h>23)throw RangeError('hour')
-  const fault=h>=10&&h<15&&mode!=='normal'
+  if(!['normal','late','gap','intermittent'].includes(mode))throw RangeError('mode')
+  const fault=(h>=10&&h<15&&mode!=='normal')||(mode==='intermittent'&&h===16)
   const age=fault&&mode==='late'?60:0
-  const received=fault&&mode==='gap'?null:radiation[h-age/60]
+  const received=fault&&mode!=='late'?null:radiation[h-age/60]
   const usable=received!==null&&validAge(age*60000)
   return {received,usable}
+ }
+ // Retrospective evidence for the fixed 15:00 comparison, never a live control rule.
+ function canCompare(mode){
+  return mode!=='normal'&&observation(15,mode).usable&&observation(16,mode).usable
  }
  function replay(h,mode,simulate){
   if(issue)throw Error(issue)
@@ -63,7 +68,7 @@
   return {existing,crossings,worsened}
  }
  function peakHours(mode,simulate){
-  if(!['late','gap'].includes(mode))return null
+  if(mode==='normal')return null
   const hours=[]
   let max=0
   for(let h=0;h<24;h++){
@@ -76,7 +81,7 @@
   return {max,hours}
  }
  function recovery(mode,simulate,step=1,irradiance=radiation[15]){
-  if(!['late','gap'].includes(mode))return null
+  if(!canCompare(mode))return null
   if(![1,2,3].includes(step))throw RangeError('step')
   const start=replay(14,mode,simulate).actual
   const target=simulate({floors:1,irradiance}).zones[0]
@@ -92,7 +97,7 @@
  }
  function recoveryMinutes(mode,limit,irradiance=radiation[15]){
   if(!Number.isFinite(limit)||limit<0)throw RangeError('limit')
-  if(mode==='normal')return null
+  if(!canCompare(mode))return null
   return [1,2,3].map(rate=>{
    const {watts}=recovery(mode,simulate,rate,irradiance)
    return watts.filter(w=>Number(w.toFixed(6))>limit).length
@@ -103,7 +108,7 @@
  }
  function minimumLimits(mode,allowed){
   checkBudget(allowed)
-  if(mode==='normal')return null
+  if(!canCompare(mode))return null
   return [1,2,3].map(rate=>{
    // Equality is allowed. Skip the highest samples covered by the time budget.
    const {watts}=recovery(mode,simulate,rate)
@@ -118,7 +123,7 @@
  }
  function sensitivity(mode,limit,allowed,spread){
   if(!Number.isInteger(spread)||spread<0||spread>100)throw RangeError('spread')
-  if(mode==='normal')return null
+  if(!canCompare(mode))return null
   return [-spread,0,spread].map(offset=>{
    const irradiance=Math.max(0,radiation[15]+offset)
    const minutes=recoveryMinutes(mode,limit,irradiance)
@@ -157,12 +162,13 @@
   if(previous===key)return
   previous=key
   const r=recovery(mode,simulate,step)
-  get('tryGap').hidden=!!r
+  get('tryGap').hidden=mode!=='normal'
   get('ramp').hidden=!r
   get('duration').hidden=!r
   updateDuration()
   if(!r){
-   get('rampResult').textContent='정상 수신 중에는 복구가 필요하지 않습니다.'
+   get('rampResult').textContent=mode==='normal'?'정상 수신 중에는 복구가 필요하지 않습니다.':
+    '15시 복구 비교 보류 · 15시에는 수신했지만 16시 표본이 없습니다. 두 정시 표본이 모두 있어야 복구 방식을 비교합니다.'
    return
   }
   for(const b of get('ramp').children)b.setAttribute('aria-pressed',Number(b.dataset.step)===step)
@@ -265,7 +271,7 @@
   get('sensitivityNote').textContent=''
   choose.hidden=true
   delete choose.dataset.rate
-  if(mode==='normal'){output.textContent='';return}
+  if(!canCompare(mode)){output.textContent='';return}
   input.setAttribute('aria-invalid',String(!input.validity.valid))
   if(!input.validity.valid){output.textContent='0 이상의 한도를 입력하세요.';return}
   const minutes=recoveryMinutes(mode,input.valueAsNumber)
@@ -335,7 +341,8 @@
     (excluded?' · '+(mode==='late'?'지연 '+excluded+'개 제외':'누락 '+excluded+'개 모의'):'')
   if(get('coverage').textContent!==coverage)get('coverage').textContent=coverage
   show('2026-12-20 '+String(h).padStart(2,'0')+':00',radiation[h],r)
-  const state=r.usable?(mode!=='normal'&&h>=15?'복구 · 보정 재개':'정상 수신'):
+  const resumed=h>0&&r.usable&&!observation(h-1,mode).usable
+  const state=r.usable?(resumed?'첫 재수신 · 이 시점만 확인':'정상 수신'):
     (r.received===null?'누락':'지연 · '+(h-1)+'시 '+r.received+' W/m² 제외')+' · 일광 보정 중지'
   get('skyDelta').textContent=state+' ｜ 정상 '+r.baseline.level+'% · '+r.baseline.watts.toFixed(1)+' W → 모의 '+r.actual.level+'% · '+r.actual.watts.toFixed(1)+' W ｜ 정상 대비 '+(r.delta>0?'+':'')+r.delta.toFixed(1)+' W'
  }

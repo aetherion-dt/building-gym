@@ -44,10 +44,11 @@ input{min-height:40px;accent-color:#00756b}
 <div id="recordStatus" role="status"></div>
 <main id="replayPanel"><section id="solar">
 <div class="tabs"><button id="playSky">저장본 재생</button><button id="stopSky" disabled>정지</button></div>
+<small>정시 표본만으로 중간 시간의 수신 상태나 연속 복구 여부는 확인할 수 없습니다.</small>
 <div id="coverage" role="status"></div>
 <p id="skyNote" role="status"></p>
-<label>저장본 장애 모의 <select id="skyFault"><option value="normal">정상</option><option value="late">60분 지연</option><option value="gap">일사량 누락</option></select></label>
-<small>10–14시 UTC 장애 · 15시 복구 · 30분 초과 자료는 사용하지 않습니다.</small>
+<label>저장본 장애 모의 <select id="skyFault"><option value="normal">정상</option><option value="late">60분 지연</option><option value="gap">일사량 누락</option><option value="intermittent">재수신 후 재단절</option></select></label>
+<small>장애 모의 시 10–14시 UTC 입력을 제외합니다. 재단절 시나리오는 15시 수신 후 16시에도 누락됩니다. 30분 초과 자료는 제외합니다.</small>
 <label>저장본 시각 (UTC) <input id="skyHour" type="range" min="0" max="23" value="14" style="width:100%"></label>
 <div id="obs"></div><div class="line"><b id="lightResult"></b><span id="wattsResult"></span></div>
 <div style="background:#edf1f4"><div id="lightBar" style="height:12px;background:#087569"></div></div>

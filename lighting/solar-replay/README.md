@@ -8,7 +8,13 @@ Choose **일사량 누락** (missing) or **60분 지연** (late). Play the recor
 
 The first count checks the bundled source. Replay requires 24 integer values in the demo range 0–1600 W/m². A missing or invalid value stops the comparison. This checks structure and range only. It cannot verify instrument accuracy or timestamp order.
 
-The second count shows inputs accepted by the simulated controller over the whole day. Both fault scenarios exclude five samples (19 of 24 accepted). The original record remains available for the baseline comparison. A measured zero is valid.
+The second count shows inputs accepted by the simulated controller over the whole day. The missing and late scenarios each exclude five samples (19 of 24 accepted). The original record remains available for the baseline comparison. A measured zero is valid.
+
+### Check for a second interruption
+
+Select **재수신 후 재단절** to replay a gap from 10:00 through 14:00 UTC, a valid 15:00 sample and another missing sample at 16:00. The controller accepts 18 of 24 samples. Modeled output returns to 77% at 15:00 and rises to 80% at 16:00 when daylight correction stops again.
+
+The retrospective 15:00 ramp comparison requires usable samples at both 15:00 and 16:00. It stays hidden in this scenario even after reception resumes at 17:00. Hourly samples cannot establish continuous reception between observations.
 
 ## Explain an hourly change
 
@@ -20,11 +26,11 @@ At 15:00 after a gap, weaker sunlight would raise power by 42.3 W under timely r
 
 Choose a fault scenario and expand **전력 한도 초과 · 신규와 악화 비교**. Enter a threshold in watts for the simulated zone. The panel separates samples already above the threshold under timely readings from those pushed above it by the fault. Equality stays within the limit. Select a new crossing to pause playback and inspect its UTC sample.
 
-At the illustrative 1,110 W threshold, both faults add five crossings (10:00–14:00). At 1,100 W only 12:00 and 14:00 are new crossings. At 10:00, 11:00 and 13:00 the zone was already 1.6 W over the limit. The fault raises that excess to 58 W (+56.4 W). The second group lists only such worsened samples. Select one to inspect the underlying readings. Values on these buttons show watts above the threshold, distinct from total zone demand. These sample counts cannot establish duration or a site demand limit.
+At the illustrative 1,110 W threshold, the missing and late scenarios each add five crossings (10:00–14:00). At 1,100 W only 12:00 and 14:00 are new crossings. At 10:00, 11:00 and 13:00 the zone was already 1.6 W over the limit. The fault raises that excess to 58 W (+56.4 W). The second group lists only such worsened samples. Select one to inspect the underlying readings. Values on these buttons show watts above the threshold, distinct from total zone demand. These sample counts cannot establish duration or a site demand limit.
 
 ## Compare time above the limit during recovery
 
-Choose a fault and enter 1,120 W in either zone limit field. Both fields share the same threshold. Select 1, 2 or 3 percentage points per minute. The modeled zone exceeds the limit for 2, 1 or 0 minutes respectively. At 1,110 W even immediate recovery stays above the limit for all ten minutes.
+Choose the missing or late scenario and enter 1,120 W in either zone limit field. Both fields share the same threshold. Select 1, 2 or 3 percentage points per minute. The modeled zone exceeds the limit for 2, 1 or 0 minutes respectively. At 1,110 W even immediate recovery stays above the limit for all ten minutes.
 
 Each minute uses the power after its opening adjustment. Equality is within the limit. This duration comes from the fixed 15:00 recovery simulation only. The hourly record cannot establish actual time above a limit.
 
