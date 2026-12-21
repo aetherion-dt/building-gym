@@ -274,3 +274,22 @@ for(const p of [1,2,3]){
  }
 }
 console.log('Zone opportunity and inspection checks passed')
+
+const restored=review.inspect.find(z=>z.id===34)
+near(restored.heldKwh,2.9619)
+near(restored.restoredSaving,-4.3428)
+assert.deepEqual(restored.short,[])
+const uncertain=parseSky.zoneReview('gap',100,false,3).inspect.find(z=>z.id===34)
+assert.deepEqual(uncertain.unknown,[11,12,13,14])
+assert.deepEqual(uncertain.heldShort,[])
+assert(review.inspect.some(z=>z.restoredSaving>0 && z.idle.length>z.restoredIdle.length))
+for(const mode of ['normal','gap']){
+ for(const p of [1,2,3]){
+  const {eligible,inspect}=parseSky.zoneReview(mode,100,true,p)
+  const rows=[...eligible,...inspect]
+  const held=parseSky.fleetDay(mode,100,true,'hold').policies[p]
+  near(rows.reduce((s,z)=>s+z.restoredSaving,0),held.kwh-parseSky.fleetDay(mode,100,true).policies[p].kwh)
+  assert(rows.every(z=>(z.id-1)%10===3 || z.restoredSaving===0))
+ }
+}
+console.log('Matched radio restoration checks passed')

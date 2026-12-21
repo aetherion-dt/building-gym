@@ -226,7 +226,8 @@
   normal.details.forEach((row,i)=>{
    const fault=held.details[i]
    const item={...row,kwh:row.units*0.0003,saving:timer-row.units*0.0003,
-    heldShort:fault.short,idle:fault.idle}
+    heldKwh:fault.units*0.0003,restoredSaving:(fault.units-row.units)*0.0003,
+    restoredIdle:row.idle,heldShort:fault.short,idle:fault.idle}
    if(row.short.length||row.unknown.length||fault.short.length||fault.idle.length)
     inspect.push(item)
    else if(item.saving>0)eligible.push(item)
@@ -546,9 +547,20 @@
    const hours=values=>values.length?values.join(', ')+'시':'없음'
    function select(z){
     for(const b of list.children)b.setAttribute('aria-pressed',String(+b.value===z.id))
-    detail.innerHTML='<b>'+label(z)+' · 정상 통신 '+z.kwh.toFixed(2)+' kWh/일</b><br>'+
-     '정상 통신 밝기 부족: '+hours(z.short)+'<br>입력 확인 필요: '+hours(z.unknown)+
-     '<br>직전 유지 시 밝기 부족: '+hours(z.heldShort)+'<br>직전 유지 시 빈 구역 점등: '+hours(z.idle)
+    const delta=z.restoredSaving
+    const effect=delta===0?'전력량 변화 없음':Math.abs(delta).toFixed(3)+' kWh/일 '+(delta>0?'절감':'추가 사용')
+    const affected=(z.id-1)%10===3
+    detail.innerHTML='<b>'+label(z)+' · 모의 조명</b><br>'+
+     (affected?'11–14시 직전 출력 유지 → 통신 복구 가정':'통신 장애 대상 외 · 동일 정책 유지')+
+     '<br>일 전력량 '+z.heldKwh.toFixed(3)+' → '+z.kwh.toFixed(3)+' kWh <strong>'+effect+'</strong>'+
+     '<br>재실 밝기 부족 '+z.heldShort.length+' → '+z.short.length+'시간'+
+     '<br>빈 구역 점등 '+z.idle.length+' → '+z.restoredIdle.length+'시간'+
+     '<br>판정 보류 '+z.unknown.length+'시간 · 양쪽 동일'+
+     (z.unknown.length?'<br><strong>누락·지연 입력 확인 전 밝기 개선 판단 보류</strong>':'')+
+     '<details><summary>시간별 근거 보기 (UTC)</summary>동일 일사·재실 입력, 하루 전체 비교. 전력량은 미상 시 대체 출력 포함.'+
+     '<br>부족 전 → 후 '+hours(z.heldShort)+' → '+hours(z.short)+
+     '<br>빈 구역 점등 전 → 후 '+hours(z.idle)+' → '+hours(z.restoredIdle)+
+     '<br>입력 확인 필요 '+hours(z.unknown)+'</details>'
    }
    for(const z of rows.slice(0,5)){
     const b=document.createElement('button')
