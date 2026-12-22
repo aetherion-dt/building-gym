@@ -72,6 +72,7 @@ function day(policy){
  for(const r of rooms){
   const seed=policy.seed?.room===r.id?policy.seed:null
   let temperature=seed?.temperature??21,freeTemp=temperature
+  let bookedTemp=temperature,allDayTemp=temperature
   let co2=seed?.co2??510,baseCO2=co2,empty=0,ever=false,returned=false
   const series=[]
   for(let t=0;t<=lengthMinutes;t++){
@@ -92,7 +93,12 @@ function day(policy){
    const watts=r.fixtures*30*output/100
    const ach=!policy.vent ? .5:lost||co2>=920?6:people?3:.5
    const thermal=heatStep(r,temperature,sky[t].temp,ach,occupants,watts,daylight,policy.conditioning)
-   const state={temperature,freeTemp,hvac:thermal.hvac,gains:thermal.gains,t,people,lost,returned,reserved,output,watts,ach,daylight,co2,baseCO2}
+   // Keep exogenous loads identical. Re-simulate the heating response to each lighting policy.
+   const bookedWatts=scheduled?r.fixtures*30:0,allWatts=r.fixtures*30
+   const bookedHeat=heatStep(r,bookedTemp,sky[t].temp,ach,occupants,bookedWatts,daylight,policy.conditioning)
+   const allHeat=heatStep(r,allDayTemp,sky[t].temp,ach,occupants,allWatts,daylight,policy.conditioning)
+   bookedTemp=bookedHeat.next;allDayTemp=allHeat.next
+   const state={bookedWatts,bookedHVAC:bookedHeat.hvac,allWatts,allHVAC:allHeat.hvac,temperature,freeTemp,hvac:thermal.hvac,gains:thermal.gains,t,people,lost,returned,reserved,output,watts,ach,daylight,co2,baseCO2}
    series.push(state)
    freeTemp=heatStep(r,freeTemp,sky[t].temp,ach,occupants,watts,daylight,false).next
    temperature=thermal.next
@@ -114,4 +120,42 @@ function economics(saved,cost,price,days,service,rate){
  const cash=[-cost]
  for(let y=1;y<=5;y++)cash.push(cash[y-1]+net/(1+rate/100)**y)
  return {gross,net,cash,npv:cash[5],payback:net>0?cost/net:null}
+}
+
+// Thermal output is signed. Split by room before converting to electric input.
+function electric(watts,hvac,heating,cooling){
+ const heat=Math.max(0,hvac)/heating,cool=Math.max(0,-hvac)/cooling
+ return {lights:watts,heat,cool,total:watts+heat+cool}
+}
+function energyLedger(run,reference='schedule',heating=3,cooling=3.5){
+ if(![heating,cooling].every(n=>Number.isFinite(n)&&n>=1&&n<=8))throw RangeError('Invalid COP')
+ if(!['schedule','full'].includes(reference))throw RangeError('Invalid reference')
+ const empty=()=>({lights:0,heat:0,cool:0,total:0})
+ const pair=()=>({active:empty(),reference:empty()})
+ const hours=Array.from({length:11},()=>({...pair(),peak:-1,minute:0,room:0}))
+ const daily=pair(),power=[]
+ function add(dest,source){
+  for(const k of ['lights','heat','cool','total'])dest[k]+=source[k]/60000
+ }
+ const full=reference==='full'
+ let peakHour=0
+ for(let minute=0;minute<lengthMinutes;minute++){
+  const i=Math.floor(minute/60),hour=hours[i]
+  let watts=0,strongest=-1,room
+  for(const [id,series] of run.history){
+   const r=series[minute]
+   const now=electric(r.watts,r.hvac,heating,cooling)
+   const base=electric(full?r.allWatts:r.bookedWatts,full?r.allHVAC:r.bookedHVAC,heating,cooling)
+   add(hour.active,now);add(hour.reference,base)
+   add(daily.active,now);add(daily.reference,base)
+   watts+=now.total
+   if(now.total>strongest){strongest=now.total;room=id}
+  }
+  power.push(watts)
+  if(watts>hour.peak){
+   hour.peak=watts;hour.minute=minute;hour.room=room
+   if(watts>hours[peakHour].peak)peakHour=i
+  }
+ }
+ return {daily,hours,peakHour,power,heating,cooling}
 }

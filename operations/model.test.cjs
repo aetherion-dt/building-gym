@@ -88,3 +88,29 @@ assert.throws(()=>workdayForecast(weather,winter-1),/Incomplete/)
 weather.properties.timeseries[0].data.instant.details.cloud_area_fraction=101
 assert.throws(()=>workdayForecast(weather,winter-1),/Invalid hour/)
 console.log('Passed room isolation, heat balance, daylight, weather validation and interpolation checks')
+
+const {electric,energyLedger}=vm.runInNewContext(src+'\n;({electric,energyLedger})')
+const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-8, [a,b].join(' != '))
+near(electric(50,1200,3,4).total,450)
+near(electric(50,-1200,3,4).total,350)
+const report=energyLedger(run)
+near(report.daily.active.lights,run.energy)
+near(report.daily.reference.lights,run.calendar)
+near(energyLedger(run,'full').daily.reference.lights,run.base)
+near(report.hours[report.peakHour].peak,Math.max(...report.power))
+near(report.power.reduce((a,b)=>a+b)/60000,report.daily.active.total)
+assert.equal(report.power.length,660)
+for(const mode of ['active','reference']){
+ for(const k of ['lights','heat','cool','total']){
+  near(report.hours.reduce((n,h)=>n+h[mode][k],0),report.daily[mode][k])
+ }
+}
+const all=energyLedger(day({...config,smart:false}),'full')
+near(all.daily.reference.total,all.daily.active.total)
+near(energyLedger(unconditioned).daily.active.total,unconditioned.energy)
+const cold=energyLedger(day({...config,forecast}))
+assert.ok(cold.daily.active.heat>cold.daily.reference.heat)
+near(energyLedger(run,'schedule',6,3.5).daily.active.heat,report.daily.active.heat/2)
+assert.throws(()=>energyLedger(run,'full',0,2),/Invalid COP/)
+assert.throws(()=>energyLedger(run,'schedule',4,NaN),/Invalid COP/)
+console.log('Passed thermal and electrical units, baselines, peak, COP and hourly reconciliation')

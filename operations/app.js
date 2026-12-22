@@ -13,7 +13,7 @@ const money=n=>(n<0?'−':'')+'₩'+fmt(Math.abs(n))
 const ppm=x=>Math.round(x)+' ppm'
 const time=$('time')
 const captions=[tr('Occupancy','재실','在室'),tr('Lighting','조명','照明'),tr('Air · CO₂','공기질 · CO₂','空気質 · CO₂'),tr('Booking','회의실 예약','会議室予約'),tr('Room temperature','실내 온도','室温')]
-const roles=[tr('Operations','관리자','管理者'),tr('Investment','건물주 · 투자 분석','オーナー・投資分析')]
+const roles=[tr('Operations','관리자','管理者'),tr('Energy & investment','에너지·투자 분석','エネルギー・投資分析')]
 const floors=['B1','1F','2F','3F',tr('All','전체','全階')]
 const preset=[
  [90,0,tr('Meeting','회의 중','会議中')],
@@ -35,6 +35,8 @@ const fields=[
  ['price',tr('Electricity · ₩/kWh','전력 단가 · 원/kWh','電力単価 · ₩/kWh'),160,0,10000],
  ['days',tr('Operating days / year','연간 운영일','年間稼働日数'),250,1,365],
  ['service',tr('Annual upkeep · ₩','연 유지비 · 원','年間維持費 · ₩'),80000,0,1e9],
+ ['heatingCOP',tr('Heating COP','난방 성능계수 (COP)','暖房COP'),3,1,8],
+ ['coolingCOP',tr('Cooling COP','냉방 성능계수 (COP)','冷房COP'),3.5,1,8],
  ['rate',tr('Discount rate · %','할인율 · %','割引率 · %'),5,0,100]
 ]
 let policy=defaults(),run=day(policy),t=90,layer=0,room=rooms.find(r=>r.id===52),stack=false,owner=false,handle,task=0
@@ -54,20 +56,25 @@ function stop(){
 function seek(n){stop();t=n;render()}
 function choose(id){
  stop();room=rooms.find(r=>r.id===id);stack=false
- $('zoom').textContent='＋';map.reset();render()
+ setText('zoom','＋');map.reset();render()
 }
 function recompute(){run=day(policy);graph();render()}
 function mode(i){
  stop();$('week').dispatchEvent(new Event('pauseArchive'));owner=!!i;$('desk').hidden=owner;$('owner').hidden=!owner;active('role',i)
- document.title=document.querySelector('h1').textContent=owner?tr('Is the lighting upgrade worth it?','조명 투자비를 회수할 수 있을까요?','照明への投資は回収できる？'):tr('Building operations in 3D','통합 3D 빌딩 운영실','3Dビル統合管理室')
- if(owner)investment();else render()
+ document.title=document.querySelector('h1').textContent=owner?tr('Energy and investment','에너지와 투자 분석','エネルギーと投資分析'):tr('Building operations in 3D','통합 3D 빌딩 운영실','3Dビル統合管理室')
+ if(owner)investment();else {
+  for(const [id,,value] of fields)if((id==='heatingCOP'||id==='coolingCOP')&&!$(id).validity.valid)$(id).value=value
+  graph();render()
+ }
  if(location.protocol!=='file:'){
   url.searchParams.set('role',owner?'owner':'desk')
   history.replaceState(null,'',url)
  }
 }
 function graph(){
- const path=run.totals.map((a,i)=>(i?'L':'M')+i+' '+(38-a.watts/run.full*35).toFixed(1)).join('')
+ const {power}=consumption(),maximum=Math.max(1,...power)
+ const points=power.concat(power[lengthMinutes-1])
+ const path=points.map((a,i)=>(i?'L':'M')+i+' '+(38-a/maximum*35).toFixed(1)).join('')
  $('spark').innerHTML='<path d="'+path+'V40H0Z" fill="#d2ece7"/><path d="'+path+'" fill="none" stroke="#208779" stroke-width="2"/><path id="cursor" stroke="#0c504b" stroke-width="2"/>'
 }
 function render(){
@@ -82,7 +89,7 @@ function render(){
  active('tour',room.id===52?preset.findIndex(p=>p[0]===t):-1)
  time.value=t;time.setAttribute('aria-valuetext',clock(t))
  setText('at',clock(t));$('cursor').setAttribute('d','M'+t+' 0v40')
- setText('power',tr('24 rooms · lights ','24개 공간 조명 ','24室の照明 ')+(a.watts/1000).toFixed(2)+' kW')
+ setText('power',tr('Lights + HVAC','조명 + 냉난방','照明＋空調')+' · '+(consumption().power[Math.min(t,659)]/1000).toFixed(2)+' kW')
  setText('area',room.area.toFixed(1)+' m² · '+tr(room.fixtures+(room.fixtures===1?' light':' lights'),'조명 '+room.fixtures+'개',room.fixtures+'灯'))
  values(s).forEach((v,i)=>setText('m'+i,v))
  const light=Math.round(s.watts)+' W',air=s.ach+' ACH'
@@ -97,7 +104,7 @@ function render(){
  const tip=s.lost?tr('Signal loss · R52','R52 신호 끊김','R52 通信断'):tr('Selected room · ','선택 공간 · ','選択中の部屋 · ')+captions[layer]
  const conditioning=s.hvac>0?tr('Heating','난방','暖房'):tr('Cooling','냉방','冷房')
  const load=policy.conditioning?conditioning+' '+(Math.abs(s.hvac)/1000).toFixed(2)+' kW':tr('HVAC off','냉난방 끔','空調なし')
- setText('thermal',load)
+ setText('thermal',!policy.conditioning?load:s.hvac===0?tr('Idle','대기','待機'):tr('Thermal · ','열출력 · ','熱出力 · ')+load)
  msg[4]=tr('Room heat gains ','실내 유입 열량 ','室内熱取得 ')+Math.round(s.gains)+' W · '+tr('Without heating or cooling ','냉난방이 없다면 ','空調なしの場合 ')+s.freeTemp.toFixed(1)+' °C'
  const detail='<b>'+tip+'</b>'+msg[layer]
  if($('explain').innerHTML!==detail)$('explain').innerHTML=detail
@@ -108,7 +115,7 @@ function render(){
  layer===2?tr('Toggle ventilation and compare CO₂ in the same room.','환기 조절을 껐다 켜고 같은 방의 CO₂를 비교하세요.','換気制御を切り替えて同じ部屋のCO₂を比較します。'):
  tr('Pick a scene, then select a colored room or a metric.','장면을 고른 뒤 색이 있는 방이나 재실·조명·공기질·예약 지표를 눌러 보세요.','場面を選び、色の付いた部屋や指標を押してみましょう。')
  setText('prompt',prompt)
- setText('delta',tr('Daily lighting · ','하루 조명 사용량 · ','1日の照明電力量 · ')+run.energy.toFixed(2)+' kWh')
+ energyDesk(s)
  if(task&&t<task)task=0
  const fault=run.history.get(52)[t].lost
  const repaired=policy.repair!==null&&t>=policy.repair
@@ -118,19 +125,24 @@ function render(){
  $('incident').querySelector('span').textContent=repaired?tr('R52 · Signal restored ','R52 · 신호 복구 완료 ','R52 · 復旧済み ')+clock(policy.repair):task?tr('R52 · Check assigned ','R52 · 점검 배정 ','R52 · 点検依頼 ')+clock(task):tr('R52 · Sensor outage','R52 · 센서 이상','R52 · センサー異常')
  setText('fix',task?tr('Simulate repair','복구 모의 실행','復旧を試す'):tr('Assign check','점검 배정','点検を依頼'))
  $('legend').innerHTML=tags[layer].map((v,i)=>'<span><i style="background:'+palette[layer][i]+'"></i>'+v+'</span>').join('')
+ const inside=$('zoom').textContent==='−'
+ $('zoom').setAttribute('aria-pressed',inside)
+ $('zoom').dataset.view=inside?tr('Floor','층 보기','フロア'):tr('Room','실내','室内')
  showSky();climateView()
  map.draw({room,stack,run,t,layer,colors,unit:r=>values(r)[layer]})
 }
 function investment(){
  const invalid=fields.some(([id])=>!$(id).validity.valid)
- if(invalid){$('profit').textContent=tr('Enter a valid value in each field.','입력 범위를 확인하세요.','入力範囲を確認してください。');$('compare').replaceChildren();return}
- const [cost,price,days,service,rate]=fields.map(([id])=>+$(id).value)
- const scheduled=$('baseType').value==='schedule'
- const baseline=scheduled?run.calendar:run.base
- const saved=baseline-run.energy
+ if(invalid){$('balance').replaceChildren();$('profit').textContent=tr('Enter a valid value in each field.','입력 범위를 확인하세요.','入力範囲を確認してください。');$('compare').replaceChildren();return}
+ const [cost,price,days,service,,,rate]=fields.map(([id])=>+$(id).value)
+ const report=consumption()
+ const baseline=report.daily.reference.total
+ const used=report.daily.active.total
+ const saved=baseline-used
+ showEnergy()
  const {gross,net,cash,npv,payback}=economics(saved,cost,price,days,service,rate)
  const metrics=[
- [tr('Annual lighting savings','연간 조명 절감량','年間照明削減量'),fmt(saved*days)+' kWh'],
+ [tr('Annual electricity savings','연간 전력 절감량','年間電力削減量'),fmt(saved*days)+' kWh'],
  [tr('Annual bill reduction','연간 전기료 절감','年間電気料金削減額'),money(gross)],
  [tr('Net savings / year','연 순절감액','年間純削減額'),money(net)],
  [tr('Simple payback','단순 회수 기간','単純回収期間'),payback===null?tr('No payback','회수 불가','回収不可'):payback.toFixed(1)+tr(' yr','년','年')]
@@ -141,7 +153,7 @@ function investment(){
  const stroke=npv<0?'#b14d25':'#05756a'
  const divisor=Math.max(Math.abs(low),Math.abs(high))>=1e8?1e6:1000
  const plot='<svg role="img" aria-label="'+tr('Discounted cash flow','누적 할인 현금흐름','累積割引キャッシュフロー')+'" viewBox="0 0 610 214"><path d="M12 '+y(0)+'h586" stroke="#839ca8" stroke-dasharray="4 4"/><path d="'+line+'" fill="none" stroke="'+stroke+'" stroke-width="3"/>'+cash.map((v,i)=>'<circle cx="'+x(i)+'" cy="'+y(v)+'" r="5" fill="'+stroke+'"/><text x="'+x(i)+'" y="'+(y(v)-12)+'">'+money(v/divisor)+'</text><text x="'+x(i)+'" y="202">'+i+tr(' y','년','年')+'</text>').join('')+'</svg>'
- $('profit').innerHTML='<h2>'+tr('Five-year net present value','5년 순현재가치','5年間の正味現在価値')+'</h2><strong style="color:'+stroke+'">'+money(npv)+'</strong><p>'+(divisor===1000?tr('Cumulative discounted cash flow · ₩ thousands','누적 할인 현금흐름 · 천 원','累積割引キャッシュフロー · 千ウォン'):tr('Cumulative discounted cash flow · ₩ millions','누적 할인 현금흐름 · 백만 원','累積割引キャッシュフロー · 百万ウォン'))+'</p>'+plot+'<b>'+tr('Daily lighting energy','하루 조명 전력량','1日の照明電力量')+'</b><p>'+$('baseType').selectedOptions[0].textContent+' '+baseline.toFixed(2)+' kWh → '+tr('Selected settings','현재 설정','現在の設定')+' '+run.energy.toFixed(2)+' kWh ('+Math.abs(saved/baseline*100).toFixed(1)+'% '+(saved<0?'↑':saved>0?'↓':'=')+')</p><button id="compareMode">'+(policy.smart?tr('Compare without dimming','감광 없이 비교','調光なしと比較'):tr('Enable smart dimming','자동 감광 적용','自動調光に切替'))+'</button>'
+ $('profit').innerHTML='<h2>'+tr('Five-year net present value','5년 순현재가치','5年間の正味現在価値')+'</h2><strong style="color:'+stroke+'">'+money(npv)+'</strong><p>'+(divisor===1000?tr('Cumulative discounted cash flow · ₩ thousands','누적 할인 현금흐름 · 천 원','累積割引キャッシュフロー · 千ウォン'):tr('Cumulative discounted cash flow · ₩ millions','누적 할인 현금흐름 · 백만 원','累積割引キャッシュフロー · 百万ウォン'))+'</p>'+plot+'<b>'+tr('Daily electricity','하루 소비 전력량','1日の消費電力量')+'</b><p>'+$('baseType').selectedOptions[0].textContent+' '+baseline.toFixed(2)+' kWh → '+tr('Selected settings','현재 설정','現在の設定')+' '+used.toFixed(2)+' kWh ('+Math.abs(saved/baseline*100).toFixed(1)+'% '+(saved<0?'↑':saved>0?'↓':'=')+')</p><button id="compareMode">'+(policy.smart?tr('Compare without dimming','감광 없이 비교','調光なしと比較'):tr('Enable smart dimming','자동 감광 적용','自動調光に切替'))+'</button>'
  $('compareMode').onclick=()=>{policy.smart=!policy.smart;$('smart').checked=policy.smart;recompute();investment()}
 }
 function init(){
@@ -150,6 +162,8 @@ function init(){
  $('guide').innerHTML='<b>'+tr('Start with the no-show at 10:14.','10시 14분 미사용 회의실부터 확인해 보세요.','10時14分の未使用の会議室から始めましょう。')+'</b>'+tr('Turn release off and on. Watch room R52 go from dimmed to off. Select a metric to recolor the floor, then open Investment to compare a full day.','예약 해제를 껐다 켜면서 R52 조명이 감광에서 소등으로 바뀌는지 보세요. 지표를 누르면 도면 색상이 바뀝니다. 건물주 화면에서 하루 기준 비용을 비교하세요.','予約解除を切り替え、R52が減光から消灯に変わる様子を確認。指標を選ぶと図面の色が変わります。投資分析で1日の費用を比較できます。')
  $('help').setAttribute('aria-controls','guide')
  $('help').setAttribute('aria-expanded','false')
+ $('guide').append(document.createElement('p'))
+ $('guide').lastChild.textContent=tr('Room opens a cutaway. The dashed strokes indicate modeled conditioning or ventilation, without resolving air flow. ','실내 버튼을 누르면 벽을 걷어낸 입체도가 열립니다. 점선은 냉난방·환기 작동을 보여 주는 표시이며 실제 기류 해석은 아닙니다. ','室内ボタンで断面図を開きます。破線は空調や換気の作動を示す模式表示です。')+tr('In Energy & investment, select an hourly bar to compare electricity. Open its largest load to find the room in 3D.','에너지·투자 분석에서 시간별 막대를 누르세요. 최대 부하 공간을 열면 해당 시각에 전력을 가장 많이 쓰는 방을 입체도로 확인할 수 있습니다.','エネルギー・投資分析で時間帯の棒を選択。最大負荷の部屋を開くと、その時刻に最も電力を使う部屋が3Dで表示されます。')
  $('help').onclick=()=>{$('guide').hidden=!$('guide').hidden;$('help').setAttribute('aria-expanded',String(!$('guide').hidden))}
  $('lang').onchange=()=>{
   const l=$('lang').value
@@ -176,7 +190,7 @@ function init(){
  $('room').onchange=()=>choose(+$('room').value)
  label('room',tr('Select room','공간 선택','部屋を選択'))
  label('map',tr('TalTech floor plan. Drag to rotate or select a room.','탈린공대 도면. 드래그하여 회전하거나 방을 선택하세요.','TalTechの図面。ドラッグで回転、部屋を選択。'))
- label('rotate',tr('Rotate','회전','回転'));label('zoom',tr('Toggle room zoom','공간 확대·축소','部屋を拡大・縮小'));label('reset',tr('Reset view','시점 복원','視点を戻す'))
+ label('rotate',tr('Rotate','회전','回転'));label('zoom',tr('Room cutaway','실내 입체도','室内の立体図'));label('reset',tr('Reset view','시점 복원','視点を戻す'))
  $('rotate').onclick=map.rotate
  $('zoom').onclick=()=>{stack=false;setText('zoom',map.focus()?'−':'＋');render()}
  $('reset').onclick=()=>{stack=false;map.reset();setText('zoom','＋');render()}
@@ -190,7 +204,7 @@ function init(){
   if(task){choose(52);policy.repair=t;task=0;recompute()}else{task=t;choose(52)}
  }
  label('time',tr('Time of day','운영 시각','時刻'))
- setText('playNote',tr('Simulation','모의 전력','模擬電力'))
+ setText('playNote',tr('24 rooms','24실','24室'))
  time.oninput=()=>seek(+time.value)
  ;[0,180,360,540,660].forEach(n=>{
   const b=document.createElement('button');b.textContent=clock(n);b.onclick=()=>seek(n);document.querySelector('.ticks').append(b)
@@ -202,11 +216,12 @@ function init(){
   handle=setInterval(()=>{t=Math.min(660,t+2);render();if(t===660)stop()},150)
  }
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
- $('inputs').innerHTML='<h2>'+tr('Cost assumptions','비용 가정','費用の前提')+'</h2>'+'<label>'+tr('Baseline','비교 기준','比較基準')+'<select id="baseType"><option value="schedule">'+tr('Booking hours','예약 시간 점등','予約時点灯')+'</option><option value="full">'+tr('All day','종일 점등','終日点灯')+'</option></select></label>'+fields.map(([id,k,v,min,max])=>'<label><span>'+k+'</span><input required type="number" min="'+min+'" max="'+max+'" step="'+(id==='days'?1:'any')+'" value="'+v+'" id="'+id+'"></label>').join('')+'<button id="default">'+tr('Restore example costs','예시 비용 복원','費用を初期値に戻す')+'</button>'
+ $('inputs').innerHTML='<h2>'+tr('Cost and efficiency','비용·효율 가정','費用と効率の前提')+'</h2>'+'<label>'+tr('Baseline','비교 기준','比較基準')+'<select id="baseType"><option value="schedule">'+tr('Booking hours','예약 시간 점등','予約時点灯')+'</option><option value="full">'+tr('All day','종일 점등','終日点灯')+'</option></select></label>'+fields.map(([id,k,v,min,max])=>'<label><span>'+k+'</span><input required type="number" min="'+min+'" max="'+max+'" step="'+(id==='days'?1:'any')+'" value="'+v+'" id="'+id+'"></label>').join('')+'<button id="default">'+tr('Reset assumptions','기본값 복원','初期値に戻す')+'</button>'
+ $('delta').onclick=()=>{inspectHour=Math.min(10,Math.floor(t/60));mode(1);window.scrollTo(0,0)}
  $('inputs').oninput=investment
  $('baseType').onchange=investment
  $('default').onclick=()=>{$('baseType').value='schedule';for(const [id,,v] of fields)$(id).value=v;investment()}
- setText('limits',tr('Booking hours assumes 100% output for the original reservation, including no-shows. All day assumes 100% from 08:00 to 19:00. Illustrative KRW scenario. Repeats the same 11-hour schedule on each operating day at a flat rate. Includes lighting only. HVAC, demand charges, tax and actual utility bills are excluded.','예약 시간 점등은 미사용 예약까지 포함해 원래 예약 시간에만 100% 출력, 종일 점등은 08~19시 내내 100% 출력입니다. 예시 단가와 하루 11시간의 운영 패턴을 매 운영일에 동일하게 적용합니다. 조명만 계산하며 냉난방·환기, 기본요금, 세금은 제외합니다. 실제 청구액과 다를 수 있습니다.','予約時点灯は未入室でも元の予約時間中は100%、終日点灯は8～19時に100%と仮定。同じ11時間の運用を毎稼働日に繰り返す定額単価の試算です。照明のみが対象で、空調・換気・基本料金・税金は含みません。実際の請求額とは異なります。'))
+ setText('limits',tr('Booking hours uses full lighting throughout original bookings. All day keeps every fixture on from 08:00 to 19:00. Each baseline replays the effect of lamp heat on heating and cooling with the same occupancy, weather and ventilation. Electrical input equals delivered heat or cooling divided by the respective COP. The peak is the highest one-minute average. Repeating this day at a flat example price excludes fan and pump power, demand charges and tax.','예약 시간 점등은 원래 예약된 시간에, 종일 점등은 08~19시에 조명을 최대로 켭니다. 각 기준에서 조명 발열에 따른 냉난방 변화를 다시 계산합니다. 재실·날씨·환기 조건은 같습니다. 냉난방 열출력을 각각의 성능계수(COP)로 나눠 소비전력으로 환산합니다. 최대 전력은 1분 평균의 최댓값입니다. 같은 하루를 반복하고 예시 단가를 적용하며 팬·펌프 전력, 기본요금, 세금은 제외합니다.','予約時点灯は元の予約中、終日点灯は8〜19時に全灯を最大出力にします。在室・天気・換気を揃え、照明の発熱による冷暖房負荷の変化を基準ごとに再計算します。冷暖房の熱出力を各成績係数（COP）で割って消費電力に換算します。最大電力は1分平均の最大値です。同じ1日と仮の単価を繰り返し適用し、送風機・ポンプの電力、基本料金と税は含みません。'))
  $('about').querySelector('summary').textContent=tr('What is real and how are results calculated?','실제 데이터와 모의 운영의 차이 · 계산 방법','実データとシミュレーションの違い・計算方法')
  setText('methods',tr('TalTech IFC outlines, walls and openings cover 115 spaces. Only the 24 colored rooms are modeled. People, fixtures, height, default weather, reservations and faults are synthetic. Two simulated counters must agree. Unknown occupancy holds lights at full output and prevents release. A 30 W light scales linearly with output. A single well-mixed volume per room uses 420 ppm outdoors, 3 m height, 0.005 L/s of CO₂ per occupant and 0.5, 3 or 6 air changes per hour. The 920 ppm control trigger is an example. No live devices. Repair and task actions last only in this tab until reload.','탈린공대 IFC에서 115개 공간의 윤곽·벽·개구부를 가져왔습니다. 색을 입힌 24개 공간만 계산합니다. 인원·조명 배치·높이·기본 날씨·예약·장애는 모의 조건입니다. 두 계수기가 일치해야 인원을 확정하며 신호 미상 시 자동 소등과 예약 해제를 보류합니다. 조명 한 개의 최대 전력은 30 W이며 출력에 비례합니다. 방마다 공기가 고르게 섞인다고 가정하고 외기 420 ppm, 높이 3 m, 1인당 CO₂ 발생량 0.005 L/s, 시간당 환기 0.5·3·6회를 적용합니다. 920 ppm은 모의 제어 기준입니다. 실제 설비와 연결되지 않으며 점검과 복구는 새로고침 시 초기화됩니다.','TalTechのIFCに基づく115区画のうち、色付きの24室のみを計算。人数、照明配置、高さ、初期の天候、予約、障害は模擬条件です。カウンター2台が一致しない場合は消灯と予約解除を保留。1灯30 Wで出力に比例すると仮定します。各室は完全混合、外気420 ppm、高さ3 m、1人あたりCO₂発生量0.005 L/s、毎時換気回数0.5・3・6回。920 ppmは制御例です。実機接続はなく、再読み込みで作業と復旧はリセットされます。'))
  const links=['occupancy-engine/','building-gym/lighting/studio.html','building-failure-lab/air-replay/','room-intelligence/campus/twin/']

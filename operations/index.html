@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Building operations in 3D · Aetherion Labs</title>
-<meta name="description" content="Explore how room presence, booking release, wireless lighting and ventilation interact across a 24-room simulated workday on a TalTech IFC floor plan. Compare lighting costs and five-year returns.">
+<meta name="description" content="Explore how room presence, booking release, wireless lighting and ventilation interact across a 24-room simulated workday on a TalTech IFC floor plan. Compare lighting, heating and cooling electricity, hourly load and five-year returns.">
 <link rel="canonical" href="https://labs.atrn.ai/demo/building-gym/operations/">
 <link rel="stylesheet" href="view.css">
 </head><body>
@@ -27,12 +27,12 @@
 <div id="seedInfo" hidden><span id="seedLabel"></span><button id="removeSeed"></button></div><div id="metrics"></div>
 <div id="explain"></div>
 <div id="incident" hidden><span></span><button id="fix"></button></div>
-<div id="rules"></div><div id="delta" role="status"></div>
+<div id="rules"></div><div id="loadNow"><b id="roomElectric"></b><small id="wattsSplit"></small></div><button id="delta"></button>
 </aside>
 </div>
 <div id="week" data-week="operations" translate="no"></div></section>
 <section id="owner" hidden>
-<p id="costSky"></p><div id="compare"></div>
+<p id="costSky"></p><div id="balance"></div><div id="compare"></div>
 <div class="layout"><article id="profit"></article><aside id="inputs"></aside></div>
 <div id="limits"></div>
 </section>
@@ -40,5 +40,5 @@
 <div id="related"></div>
 <footer>TalTech IFC · <a href="NOTICE.md">SmartlivingEPC · CC BY 4.0</a>　<a href="https://github.com/aetherion-dt/building-gym/tree/main/operations">GitHub ↗</a></footer>
 </main>
-<script src="geometry.js"></script><script src="model.js"></script><script src="map.js"></script><script src="measurements.js"></script><script src="environment.js"></script><script src="app.js"></script><script src="history-view.js"></script>
+<script src="geometry.js"></script><script src="model.js"></script><script src="map.js"></script><script src="measurements.js"></script><script src="environment.js"></script><script src="energy.js"></script><script src="app.js"></script><script src="history-view.js"></script>
 </body></html>

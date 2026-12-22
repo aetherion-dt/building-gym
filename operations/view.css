@@ -122,3 +122,53 @@ footer{font-size:12px;color:var(--muted);padding:20px 0;margin-top:16px;border-t
  #compareTrace{padding:7px 12px}#climatePlot{height:48px}
  #metrics button:last-child b{font-size:15px}
 }
+
+#delta{width:100%;font-size:13px;border:0;white-space:normal}
+#roomElectric{display:block;font-weight:650;font-size:13px}
+#loadNow{border-top:1px solid var(--line);padding-top:9px;margin-top:7px}
+#balance{display:grid;grid-template-columns: minmax(320px, .8fr) minmax(365px,1.2fr);margin:12px 0;background:white;border:1px solid var(--line);border-radius:17px}
+#balance:empty{display:none}
+.sums,.load{padding:20px;min-width:0}
+.sums{align-self:center}
+.sums h2{margin:0 0 2px;font-size:18px}
+.sums p{margin:1px 0 13px}
+.daily{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+.daily b{font-size:clamp(24px,2.5vw,34px);letter-spacing:-.04em}
+.daily span{font-weight:650;background:#ecf4f6;color:#1f4a66;padding:4px 9px;border-radius:6px}
+#breakdown{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);padding:14px 0 6px;gap:5px}
+#breakdown b{display:block;font-size:18px}
+#breakdown span{color:var(--muted);font-size:13px}
+.dot{display:inline-block;vertical-align:1px;width:8px;height:8px;border-radius:2px;margin-right:5px}
+.lights{background:#e6af30}.heat{background:#cf6241}.cool{background:#3782bb}
+.load{border-left:1px solid var(--line)}
+.energyHead,#period>div{display:flex;gap:6px 10px;align-items:center;flex-wrap:wrap}
+.energyHead{justify-content:space-between}
+#hours{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));margin:5px 0}
+#hours button{border:none;background:transparent;padding:3px 1px;font-size:12px;color:var(--muted);border-radius:5px}
+#hours button[aria-pressed=true],#hours button:hover{background:#e1efef;color:#005146;box-shadow:inset 0 0 0 1px #2e766d}
+.tower{display:flex;position:relative;height:92px;flex-direction:column-reverse;background:linear-gradient(transparent 49%,#ccdae19e 50%,transparent 51%);border-bottom:1px solid var(--line);margin-bottom:3px}
+.tower i{margin-inline:15%}
+.tower u{height:2px;position:absolute;background:#172f42;left:7%;right:7%;box-shadow:0 1px 0 #fff9}
+#period{background:#f4f8f9;padding:10px 13px;margin-top:7px;position:relative;border-radius:10px}
+#period>div{font-size:13px;margin:3px 0}
+#tracePeak,#topHour{font-size:12px;color:var(--brand);padding:4px 9px;min-height:33px}
+#tracePeak{display:block;margin-top:6px}
+#costSky{margin:3px 0}
+@media(max-width:800px){
+ #balance{grid-template-columns:1fr}
+ .load,.sums{padding:13px}
+ .load{border:0;border-top:1px solid var(--line)}
+ .sums h2{font-size:16px}
+ .daily{margin-top:2px}
+ #breakdown{padding:8px 0 0}
+ .sums p{margin-bottom:6px}
+ .energyHead{gap:4px}
+ .tower{height:74px}
+ #hours button{font-size:11px}
+ #tracePeak{width:100%;min-height:38px}
+}
+#zoom{display:inline-flex;align-items:center;justify-content:center;gap:3px;padding:0 7px;font-size:15px;background:#07685e;color:white;border:1px solid #07685e}
+#zoom:after{content:attr(data-view);font-size:12px}
+@media(max-width:420px){.toolbar .right{gap:3px}.toolbar .tabs{gap:0}.toolbar .tabs button{padding:4px 5px}#zoom{padding:0 4px;font-size:13px;gap:1px}}
+@media(max-width:360px){.toolbar .tabs button{padding:4px}#zoom:after{font-size:10px}}
+#zoom{font-size:0;gap:0}
