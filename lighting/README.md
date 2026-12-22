@@ -18,6 +18,8 @@ Savings equal baseline minus modeled use. Negative values indicate extra consump
 
 Open either HTML file locally with lighting.js alongside it. Run `node test.js` here for the fleet checks. No metering, emergency control or device connection is used.
 
+[Replay one simulated day](https://labs.atrn.ai/demo/building-gym/lighting/). Choose a bar to inspect average power for that hour, or press Play to follow the lighting controls through the day.
+
 ## Weather input
 
 Select 탈린 예보 불러오기 to request 24 hourly forecasts at a fixed point near the building. [MET Norway Locationforecast](https://api.met.no/weatherapi/locationforecast/2.0/documentation) data under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) are filtered and converted to a local time series. Requests disclose the browser IP to the provider. No device location is needed. The timeline fixes the Tallinn UTC offset at retrieval. Temperature is informational. Cloud cover affects daylight. Outdoor horizontal irradiance and indoor illuminance are separate approximations without on-site calibration. Invalid or incomplete responses retain the previous scenario.

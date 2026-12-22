@@ -10,6 +10,8 @@ Compare power and indoor temperatures across weather-matched hours at two roofto
 
 [**Try the demo ↗**](https://labs.atrn.ai/demo/building-gym/) · [English guide](https://labs.atrn.ai/building-gym/) · [한국어](https://labs.atrn.ai/ko/building-gym/) · [日本語](https://labs.atrn.ai/ja/building-gym/)
 
+[Replay a week of HVAC control](https://labs.atrn.ai/demo/building-gym/). Play the 168 simulated hours or select an hour on the temperature chart to compare the two policies at that instant. The summary reports the full week.
+
 ### Multi-building operations
 
 [Review 296 office meters](https://labs.atrn.ai/demo/building-gym/operations/?lang=en&role=portfolio) · Find recurring nighttime spikes, check missing records and export a review list. The data covers four historical weeks. Differences from prior weekdays can have legitimate causes.

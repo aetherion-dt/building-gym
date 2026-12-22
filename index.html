@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Building Gym · Aetherion</title>
+<title>Building Gym · Aetherion</title><link rel="stylesheet" href="hourly.css"><script src="hourly.js"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f3f6f7;color:#152c40;font:16px/1.45 system-ui;font-variant-numeric:tabular-nums}
@@ -89,6 +89,7 @@ function draw(){
  })
  const valid=['seed','limit'].every(id=>$(id).checkValidity())
  if(!valid){
+   window.hourlyView?.(null)
    $('status').textContent='Enter an integer seed from 0 to 4294967295 and a limit from 0 to 20 in half steps.'
    for(const id of ['base','aware','chart']) $(id).innerHTML=''
    return
@@ -133,6 +134,7 @@ function draw(){
  for(const [r,color] of [[a,'#914610'],[b,'#006c60']])
    s+='<polyline fill="none" stroke="'+color+'" stroke-width="'+(r===a?'3.5" stroke-dasharray="7 4':'2.2')+'" points="'+r.trace.map((i,j)=>x(j+.5)+','+y(i.temp)).join(' ')+'"/>'
  svg.innerHTML=s
+ window.hourlyView?.([a.trace,b.trace],inputs,x,y)
 }
 window.onresize=window.oninput=draw
 draw()
