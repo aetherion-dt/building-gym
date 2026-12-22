@@ -80,7 +80,7 @@ function validateMeter(){
  const bars=[[current,mae,'#007668'],[prior,previous,'#aa5c29'],[weekly,base,'#58718a']].map(([label,val,col])=>
   '<div class="errorRow"><span>'+label+'</span><div><i style="background:'+col+';width:'+100*val/Math.max(mae,previous,base)+'%"></i></div><b>'+val.toFixed(1)+' kWh</b></div>').join('')
  const lim=tr('These TalTech meters have no verified link to the 24 rooms. Their readings cannot confirm simulated savings.','탈린공대 계량기와 24개 공간의 연결 관계가 확인되지 않아 모의 절감량 검증에는 사용할 수 없습니다.','TalTechのメーターと24室の対応が未確認のため、試算した削減量の検証には使えません。')
- const note=tr('Forecasts use data through two days earlier. The weekday estimate must beat recent demand by over 20% on prior errors. Fewer than three comparisons in eight weeks trigger a blend. The weather match uses seven days. WAPE is absolute error summed over paired days divided by measured use.', '이틀 전까지의 기록만 사용합니다. 지난 8주간 같은 요일의 오차가 최근 사용량 방식보다 20% 넘게 작을 때만 요일 패턴을 씁니다. 비교 가능한 주가 3개 미만이면 두 방식과 유사 요일 중앙값을 섞습니다. 기상 방식은 유사일 7개의 중앙값을 씁니다. WAPE는 비교일의 절대오차 합계를 실측 사용량 합계로 나눈 비율입니다.', '前々日までの記録で予測します。過去8週間の同曜日で直近需要より誤差が20%を超えて小さい場合に曜日パターンを採用します。比較できる週が3未満なら両者と類似日の中央値を組み合わせます。気象方式は類似日7件の中央値。WAPEは絶対誤差の合計を実測値の合計で割ったものです。')
+ const note=tr('Use readings through two days earlier. Switch to weekday demand only when past errors fall by over 20%. Blend with recent days of the same type only if their prior error is below 110% of the recent-demand error. With fewer than four comparisons, use a median adjustment. WAPE divides total absolute error by total measured use.', '이틀 전까지의 자료로 예측합니다. 요일 기준은 과거 오차가 20% 넘게 줄 때 선택합니다. 최근 평일·주말별 보정값의 오차가 최근 사용량 방식의 110% 미만이면 두 추정치를 섞습니다. 비교 주가 4개 미만이면 중앙값으로 보정합니다. WAPE는 절대오차 합계를 실측량 합계로 나눈 비율입니다.', '前々日までの記録を使います。曜日別の誤差が20%を超えて減る場合のみ曜日別を選択します。直近の平日・週末別の補正値は、過去の誤差が直近需要方式の110%未満の場合に組み合わせます。比較が4週未満なら中央値で補正します。WAPEは絶対誤差合計を実測合計で割った値です。')
  const items=[tr('Largest error','최대 오차','最大誤差'),tr('Most improved','가장 개선된 날','最も改善した日'),tr('Most regressed','가장 악화된 날','最も悪化した日')]
  const description=tr('Daily mean absolute error · lower is better','하루 사용량의 평균 절대오차 · 낮을수록 정확','日別の平均絶対誤差 · 小さいほど正確')
  const area=$('validation')
@@ -125,9 +125,10 @@ function validateMeter(){
   const delta=d[2]-d[1]
   const signed=(delta>0?'+':'')+delta.toFixed(1)
   const chosen=[tr('Recent demand','최근 사용량','直近の需要'),tr('Weekday pattern','요일 패턴','曜日パターン'),tr('Limited history · blend','이력 부족 · 혼합','履歴不足 · 混合')][d[5]]
+  const adjust=['',tr(' · median',' · 중앙값 보정','・中央値補正'),tr(' · recent blend',' · 최근값 보정','・直近補正')][d[7]]
   const support=tr('Weeks compared','비교한 주','比較週数')+' '+d[6]+'/8'
   $('meterRead').innerHTML='<b>'+d[0]+'</b><span class="good">● '+measured+' '+f(1)+'</span><span class="caution">● '+tr('Forecast','예측','予測')+' '+f(2)+'</span><b>Δ '+signed+' kWh</b>'
-  $('explainDay').innerHTML='<span>'+prior+' <b>'+f(4)+'</b></span><span>'+weekly+' <b>'+f(3)+'</b> kWh</span><b>'+chosen+' · '+support+'</b>'
+  $('explainDay').innerHTML='<span>'+prior+' <b>'+f(4)+'</b></span><span>'+weekly+' <b>'+f(3)+'</b> kWh</span><b>'+chosen+adjust+' · '+support+'</b>'
   const seek=$('meterSeek')
   seek.value=dates[i];seek.dataset.index=i
   seek.setAttribute('aria-valuetext',d[0]+' · '+measured+' '+f(1)+' kWh · '+tr('Forecast','예측','予測')+' '+f(2)+' kWh')

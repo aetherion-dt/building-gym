@@ -6,48 +6,48 @@ const buildingChecks = {
   "all": {
     "buildings": 1467,
     "days": 503897,
-    "lower": 1458,
-    "higher": 8,
-    "model": 13.178,
+    "lower": 1463,
+    "higher": 3,
+    "model": 12.548,
     "baseline": 15.911,
-    "median": -1.872
+    "median": -2.077
   },
   "office": {
     "buildings": 277,
     "days": 96066,
-    "lower": 276,
-    "higher": 1,
-    "model": 10.608,
+    "lower": 277,
+    "higher": 0,
+    "model": 10.247,
     "baseline": 12.667,
-    "median": -1.496
+    "median": -1.653
   },
   "education": {
     "buildings": 560,
     "days": 192373,
-    "lower": 556,
-    "higher": 3,
-    "model": 14.143,
+    "lower": 557,
+    "higher": 2,
+    "model": 13.109,
     "baseline": 17.239,
-    "median": -1.716
+    "median": -1.799
   },
   "other": {
     "buildings": 630,
     "days": 215458,
-    "lower": 626,
-    "higher": 4,
-    "model": 13.451,
+    "lower": 629,
+    "higher": 1,
+    "model": 13.062,
     "baseline": 16.157,
-    "median": -2.28
+    "median": -2.527
   }
 }
 // Artur Trindade, UCI ElectricityLoadDiagrams20112014. Aggregated errors, CC BY 4.0.
 // https://doi.org/10.24432/C58C86 · https://creativecommons.org/licenses/by/4.0/
 const clientChecks = {
   "days": 133497,
-  "lower": 365,
-  "higher": 3,
-  "model": 6.684,
+  "lower": 366,
+  "higher": 2,
+  "model": 6.591,
   "baseline": 8.011,
-  "median": -0.978,
+  "median": -1.02,
   "clients": 368
 }

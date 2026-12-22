@@ -2,7 +2,15 @@
 
 [Open the workday](https://labs.atrn.ai/demo/building-gym/operations/) · [Review the investment](https://labs.atrn.ai/demo/building-gym/operations/?role=owner) · [Data attribution](NOTICE.md)
 
-Open `index.html` in a browser or serve this folder with a static web server. English, Korean and Japanese are available. Run `node model.test.cjs` for deterministic checks.
+Open `index.html` in a browser or serve the repository root with a static web server. English, Korean and Japanese are available. Run `node model.test.cjs` for deterministic checks.
+
+## Compare buildings
+
+[Review night electricity](https://labs.atrn.ai/demo/building-gym/operations/?role=portfolio) in four recorded weeks. Pick a threshold, open an office and select a night to compare electricity against its historical weekday median. The filtered CSV includes the review reason, coverage and suggested next check. See [source and limits](SOURCES.md#office-load-review).
+
+[Inspect wireless lighting](https://labs.atrn.ai/demo/building-gym/operations/?role=portfolio&review=faults) in a separate three-building simulation. The [campus model](../campus/fleet.js) supplies 24 hourly snapshots for 20,000 fixtures. Serve the repository root so the sibling campus folder is available. Each snapshot represents one hour. An offline light holds 60% output. A missing count keeps the 100% fallback target and excludes that zone from excess calculations. Priorities are occupied output shortfalls, unknown counts and other output mismatches. Within each class, affected hours, zone size, excess Wh and zone ID break ties. The full-day excess only adds positive differences. Output is electrical demand. Illuminance, field repairs and actual savings are unverified. Check marks are local to this page until reload.
+
+**Same time on other days** locates the selected reading within the distribution of the other six dates at that quarter hour. At least three valid comparison dates are required. A week of observations cannot establish a fault.
 
 ## Explore a year
 

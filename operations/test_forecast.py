@@ -9,12 +9,12 @@ class Audit(TestCase):
     def test_constant_and_gaps(self):
         series = [42.0]*400
         result = forecast(series, date(2024, 1, 1), 77, 400)
-        self.assertEqual(set(result.values()), {(42.0, 0, 8)})
+        self.assertEqual(set(result.values()), {(42.0, 0, 8, 0)})
         series[100] = None
         cut = forecast(series, date(2024, 1, 1), 77, 120)
         self.assertIn(100, cut)
         self.assertNotIn(107, cut)
-        self.assertEqual(cut[114], (42.0, 0, 6))
+        self.assertEqual(cut[114], (42.0, 0, 6, 0))
 
     def test_cutoff(self):
         start = date(2016, 1, 1)
@@ -27,7 +27,7 @@ class Audit(TestCase):
     def test_sparse_history(self):
         series = [None]*100
         series[92] = 21
-        self.assertEqual(forecast(series, date(2020, 1, 1), 98, 100), {99: (21, 2, 0)})
+        self.assertEqual(forecast(series, date(2020, 1, 1), 98, 100), {99: (21, 2, 0, 1)})
         with self.assertRaises(ValueError):
             forecast(series, date(2020, 1, 1), 23, 40)
 

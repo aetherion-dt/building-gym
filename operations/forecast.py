@@ -15,11 +15,11 @@ def candidates(values, i, weekday):
              if values[i-j] is not None and ((weekday-j) % 7 < 5) == (weekday < 5)][:3]
     level = (base + middle + sum(recent)/len(recent) + sum(peers)/len(peers)
              + (last + peers[0])/2)/5
-    return level, (base + middle)/2, median(peers)
+    return level, (base + middle)/2, median(peers), (median(peers)+peers[0])/2
 
 
 def forecast(values, start, first, stop):
-    """Map target index to (kWh, strategy code, prior paired weeks).
+    """Map target index to (kWh, strategy code, prior paired weeks, adjustment).
 
     start is the date of index zero. No reading from D-1 onward is needed
     to issue a prediction at D. Gaps are preserved in the calendar.
@@ -47,5 +47,10 @@ def forecast(values, start, first, stop):
         else:
             strategy = int(loss(1) < 0.8*loss(0))
             estimate = pair[strategy]
-        predictions[i] = (round(estimate, 4), strategy, len(past))
+        # Dampen an unusual same-weekday lag with recent days of the
+        # same type. Restrict the newest day's influence after gaps.
+        adjustment = 1 if len(past) < 4 else (2 if loss(3) < 1.1*loss(0) else 0)
+        if adjustment:
+            estimate = (estimate+pair[adjustment+1])/2
+        predictions[i] = (round(estimate, 4), strategy, len(past), adjustment)
     return predictions

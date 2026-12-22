@@ -4,6 +4,14 @@
 
 [**Try the demo ↗**](https://labs.atrn.ai/demo/building-gym/) · [English guide](https://labs.atrn.ai/building-gym/) · [한국어](https://labs.atrn.ai/ko/building-gym/) · [日本語](https://labs.atrn.ai/ja/building-gym/)
 
+### Multi-building operations
+
+[Review 296 office meters](https://labs.atrn.ai/demo/building-gym/operations/?lang=en&role=portfolio) · Find recurring nighttime spikes, check missing records and export a review list. The data covers four historical weeks. Differences from prior weekdays can have legitimate causes.
+
+[![Nighttime electricity and weekday medians from the BDG2 office archive](docs/offices.png)](https://labs.atrn.ai/demo/building-gym/operations/?lang=en&role=portfolio)
+
+[Prioritize lighting faults](https://labs.atrn.ai/demo/building-gym/operations/?lang=en&role=portfolio&review=faults) · Inspect occupied zones below target before investigating excess output. This separate 20,000-light simulation sends no commands. [Office archive, methods and CC BY-SA 4.0 attribution](operations/SOURCES.md#office-load-review).
+
 ### 3D building operations
 
 [Review unoccupied lighting](https://labs.atrn.ai/demo/building-gym/operations/?lang=en&role=owner#idlePanel) · Choose a delay, inspect a room in 3D and switch between current and simulated controls. The estimated reduction recalculates heating and cooling. Intervals without reliable occupancy counts are excluded.
@@ -19,7 +27,7 @@ Select a month and date to replay measured 2025 weather in a 24-room simulation.
 
 On 261 weekdays the model uses 27,400 kWh for lighting and conditioning against a booking-hours reference of 30,083 kWh. Full-precision totals give an 8.9% reduction under those assumptions. Neither meter has a verified mapping to the 24 rooms.
 
-[Explore forecast errors](https://labs.atrn.ai/demo/building-gym/operations/?lang=en&role=year#validation) by date and meter. Select the largest error or the day with the biggest improvement or regression. Daily mean absolute error falls from 131.8 to 106.4 kWh on meter A and from 49.3 to 44.8 kWh on B compared with the weather match over the full period. The weather estimate remains more accurate on meter A for April–June 2025. Separate 2017 building and 2014 customer comparisons use a prior-week baseline. See [coverage, attribution and limitations](operations/SOURCES.md).
+[Explore forecast errors](https://labs.atrn.ai/demo/building-gym/operations/?lang=en&role=year#validation) by date and meter. Select the largest error or the day with the biggest improvement or regression. Daily mean absolute error falls from 131.8 to 103.8 kWh on meter A and from 49.3 to 44.1 kWh on B compared with the weather match over the full period. The weather estimate remains more accurate on meter A for April–June 2025. Separate 2017 building and 2014 customer comparisons use a prior-week baseline. See [coverage, attribution and limitations](operations/SOURCES.md).
 
 [![Predicted demand, measured consumption and missing days](docs/forecast.png)](https://labs.atrn.ai/demo/building-gym/operations/?lang=en&role=year#validation)
 

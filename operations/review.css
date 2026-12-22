@@ -1,0 +1,86 @@
+#portfolio{--warn:#bb541c;--cool:#09847c;--ink:#172f42;--slate:#577188}
+#portfolio button:disabled{opacity:.43;cursor:default}
+#portfolio button,#portfolio select{font-size:13px;min-height:38px}
+#portfolio select{padding:5px 6px}
+#portfolio label{display:flex;gap:7px;align-items:center;color:var(--muted);font-size:12px;font-weight:600}
+.pf-bar,#pfControls,#pfFilter,#pfPager,.pf-id,.pf-key,#pfFoot{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#pfControls{gap:16px}
+#pfStats,#pfValues>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+#pfStats{border-block:1px solid var(--line);padding:15px 0;margin:14px 0 17px}
+#pfStats>div{padding:0 7%;border-left:1px solid var(--line)}
+#pfStats>div:first-child{padding-left:0;border:0}
+#pfStats b,#pfValues b{display:block;letter-spacing:-.025em;line-height:1.3}
+#pfStats b{font-size:clamp(21px,2vw,28px)}
+#pfStats>div:nth-child(2) b{color:var(--warn)}
+#pfGrid{display:grid;grid-template-columns:minmax(356px,36%) minmax(0,1fr);gap:18px;align-items:start}
+#pfList,#pfDetail{background:white;border:1px solid var(--line);border-radius:16px;min-width:0}
+#pfList{padding:14px}
+#pfRows{margin:11px 0}
+#pfRows button{width:100%;display:grid;grid-template-columns:23px 1fr minmax(80px,35%);text-align:left;align-items:center;padding:8px;border:1px solid transparent}
+#pfRows button+button{margin-top:1px}
+#pfRows button:hover{border-color:#a2c9c8}
+#pfRows [aria-pressed=true]{background:#eaf6f4;border-color:#97c7c2}
+#pfRows button span{color:var(--muted);font-size:11px}
+#pfRows small{display:block;font-weight:500}
+#pfRows b,.pf-micro strong{font-size:15px}
+.pf-micro{text-align:right}
+.pf-micro>div{margin:5px 0 3px;display:flex;gap:2px}
+.pf-micro i,.pf-key i{height:7px;display:block;flex:1;border-radius:2px;background:var(--cool)}
+.pf-micro .no{background:#bdcbd4}
+.pf-micro .hot,#pfBars .hot i{background:#d56222}
+.pf-micro .up,#pfBars .up i{background:#789ac4}
+#pfPager{border-top:1px solid var(--line);padding-top:10px;font-size:12px;color:var(--muted)}
+#pfDetail{padding:21px 25px;scroll-margin-block:15px}
+.pf-id>div:last-child{flex-shrink:0}
+.pf-id h2{font-size:clamp(18px,1.85vw,25px);margin:5px 0;letter-spacing:-.03em}
+#pfDetail .pf-id button{font-size:20px;line-height:1;padding:3px;width:40px}
+.pf-key{margin:17px 0 9px;flex-wrap:wrap;font-size:13px;gap:4px}
+.pf-key i{display:inline-block;width:10px;height:10px;background:var(--cool)}
+#pfBars{display:flex;isolation:isolate;background:repeating-linear-gradient(to bottom,#e6edf1 0px,#e6edf1 1px,transparent 1px,transparent 35px)}
+#pfBars button{flex:1;min-width:0;background:transparent;position:relative;padding:0;border:none;border-radius:5px}
+#pfBars button>span{height:140px;position:relative;display:block;border-bottom:1px solid var(--line)}
+#pfBars button[aria-pressed=true]{background:#e2eeef;box-shadow:inset 0 0 0 1px #8bb5b7}
+#pfBars button:hover{background:#f0f4f7}
+#pfBars button small{display:block;font-size:12px;line-height:25px;height:25px;white-space:nowrap}
+#pfBars i,#pfBars em{position:absolute;bottom:0;left:22%;width:56%;background:var(--cool);border-radius:4px 4px 0 0}
+#pfBars em{height:3px;left:12%;width:76%;background:var(--ink);border-radius:2px;box-shadow:0 0 0 1px #ffffffaa}
+#pfBars.pf-hours i{width:78%;left:11%}
+#pfBars.pf-hours em{left:2%;width:96%}
+#pfBars .no span{background:repeating-linear-gradient(-45deg,#e2eaf0 0px,#e2eaf0 1px,transparent 1px,transparent 6px)}
+#pfBars .no i{background:#9cb0bd}
+#pfHour{width:100%;margin:0;height:25px;accent-color:var(--brand)}
+#pfValues{padding:12px 0}
+#pfValues>div{grid-template-columns:repeat(3,minmax(0,1fr))}
+#pfValues b{font-size:clamp(15px,1.55vw,20px)}
+#pfValues>small{display:block;margin-top:7px;font-weight:500}
+.pf-action{display:flex;gap:13px;padding:13px 15px;border-radius:10px;background:#eaf6f4;line-height:1.6;font-size:13px}
+.pf-action b{color:#00635d;flex-shrink:0}
+#pfFoot{margin-top:11px;color:var(--muted);font-size:12px}
+#pfCheck{background:#006b62;color:white}
+#pfNote{margin:16px 2px;font-size:12px;line-height:1.7;color:var(--muted)}
+@media(prefers-reduced-motion:no-preference){#pfBars i{animation:pfScale .31s ease-out;transform-origin:bottom}}
+@keyframes pfScale{from{transform:scaleY(.25)}to{transform:scaleY(1)}}
+@media(max-width:1100px){#pfFilter label,#pfControls label{flex-direction:column;align-items:flex-start;gap:3px}#pfGrid{gap:10px;grid-template-columns:minmax(275px,35%) minmax(0,1fr)}#pfDetail,#pfList{padding:13px}.pf-action{display:block}.pf-action b{margin-right:10px}#portfolio select{font-size:12px}#pfRows button{padding:8px 4px;grid-template-columns:20px 1fr minmax(72px,35%)}.pf-micro strong{font-size:13px}#pfStats b{font-size:20px}#role button{padding-inline:9px}}
+@media(max-width:880px){#pfFilter{flex-wrap:wrap;gap:6px}#portfolio label{font-size:11px}#portfolio select{max-width:119px}#pfControls{gap:7px}#pfDetail .pf-id button{width:34px}.pf-id h2{font-size:17px}#pfRows small{font-size:11px}}
+@media(max-width:760px){
+ #role button{padding-inline:2px;line-height:1.25;min-height:40px}
+ #pfGrid{display:flex;flex-direction:column}#pfGrid>div{width:100%}#pfDetail{order:-1}
+ .pf-bar{align-items:stretch;flex-direction:column;gap:7px}
+ #pfTabs button{flex:1;padding-inline:3px;font-size:12px}
+ #pfControls,#pfFilter{justify-content:space-between}
+ #pfControls label,#pfFilter label{flex-direction:row;align-items:center;gap:4px}
+ #portfolio select{padding:3px;min-height:35px}
+ #pfStats{margin:9px 0;padding:9px 0;grid-template-columns:1fr 1fr 1.68fr .95fr}
+ #pfStats small,#pfValues small,.pf-key small{font-size:11px}
+ #pfStats b{font-size:16px}#pfStats>div{text-align:center;padding:0 3px;display:flex;flex-direction:column;justify-content:space-between}
+ #pfStats>div:nth-child(3) b{font-size:14px;margin-bottom:1px}
+ #pfDetail{padding:12px}.pf-id small{font-size:11px}.pf-id h2{font-size:16px}
+ #pfBars button>span{height:105px}#pfBars button small{font-size:10px}
+ #pfBars.pf-hours button small{font-size:9px}
+ .pf-key{margin:8px 0;font-size:12px}
+ #pfValues{padding:8px 0}#pfValues b{font-size:14px}
+ .pf-action{padding:9px;font-size:12px}
+ #pfFoot small,#pfFoot{font-size:11px}
+ #pfFoot button{flex-shrink:0}#pfNote{margin:0 2px 10px}
+}
+@media(max-width:390px){#portfolio #pfControls label,#portfolio #pfFilter label{flex-direction:column;align-items:flex-start;gap:1px}#pfValues b{font-size:12px}#pfStats b{font-size:14px}.pf-id h2{font-size:15px}#pfDetail{padding:10px}#pfFilter{align-items:flex-start}}

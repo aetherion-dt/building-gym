@@ -145,15 +145,16 @@ assert.throws(()=>observedDay([0,[20],[]]),/Incomplete/)
 for(const [i,samples] of meters.entries()){
  const mae=k=>samples.reduce((s,r)=>s+Math.abs(r[1]-r[k]),0)/samples.length
  assert.equal(samples.length,i?267:265)
- assert.equal(mae(2).toFixed(1),i?'44.8':'106.4')
+ assert.equal(mae(2).toFixed(1),i?'44.1':'103.8')
  const later=samples.filter(r=>r[0]>='2025-01-01')
+ assert.ok(samples.every(r=>r[6]<4?r[7]===1:[0,2].includes(r[7])))
  assert.equal(later.length,i?89:97)
  const score=k=>later.reduce((s,r)=>s+Math.abs(r[1]-r[k]),0)/later.length
  assert.ok(score(2)<score(3)&&score(2)<score(4))
  assert.ok(samples.every(r=>r[6]<3?r[5]===2:[0,1].includes(r[5])))
  const spring=samples.filter(r=>r[0]>='2025-04-01')
  assert.equal(spring.length,i?44:56)
- assert.equal((spring.reduce((sum,r)=>sum+Math.abs(r[1]-r[2]),0)/spring.length).toFixed(1),i?'96.8':'83.9')
+ assert.equal((spring.reduce((sum,r)=>sum+Math.abs(r[1]-r[2]),0)/spring.length).toFixed(1),i?'92.9':'82.6')
  assert.equal(mae(4).toFixed(1),i?'49.3':'131.8')
  assert.equal(mae(3).toFixed(1),i?'53.9':'124.6')
 }

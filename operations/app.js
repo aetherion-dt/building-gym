@@ -13,7 +13,7 @@ const money=n=>(n<0?'−':'')+'₩'+fmt(Math.abs(n))
 const ppm=x=>Math.round(x)+' ppm'
 const time=$('time')
 const captions=[tr('Occupancy','재실','在室'),tr('Lighting','조명','照明'),tr('Air · CO₂','공기질 · CO₂','空気質 · CO₂'),tr('Booking','회의실 예약','会議室予約'),tr('Room temperature','실내 온도','室温')]
-const roles=[tr('Operations','운영실','運用'),tr('Day & costs','하루·투자','日別・費用'),tr('Year & accuracy','연간·예측','年間・予測')]
+const roles=[tr('Operations','운영실','運用'),tr('Day & costs','하루·투자','日別・費用'),tr('Year & accuracy','연간·예측','年間・予測'),tr('Buildings','건물 비교','建物比較')]
 let annual=false
 const floors=['B1','1F','2F','3F',tr('All','전체','全階')]
 const preset=[
@@ -60,17 +60,25 @@ function choose(id){
  setText('zoom','＋');map.reset();render()
 }
 function recompute(){endTrial();run=day(policy);graph();render()}
+let portfolio=false,deskGuide
 function mode(i){
+ portfolio=i===3
+ $('sceneCredit').hidden=portfolio
+ $('portfolio').hidden=!portfolio
+ $('about').hidden=portfolio
+ if(deskGuide===undefined)deskGuide=$('guide').innerHTML
+ $('guide').innerHTML=portfolio?tr('Pick a building and select a date to see why it was flagged. Use Lighting faults to review a separate three-building simulation.','건물과 날짜를 골라 야간 전력량이 평소와 얼마나 달랐는지 확인하세요. 조명 장애를 누르면 별도 모의 단지에서 점검이 필요한 구역을 볼 수 있습니다.','建物と日付を選び、夜間使用量と基準の差を確認します。照明障害では別の3棟の模擬データを確認できます。'):deskGuide
+ document.querySelector('.heading small').hidden=portfolio
  if(i!==0)endTrial()
  stop();$('week').dispatchEvent(new Event('pauseArchive'));owner=i===1;annual=i===2;$('desk').hidden=i!==0;$('owner').hidden=!owner;$('year').hidden=!annual;active('role',i)
- document.title=document.querySelector('h1').textContent=annual?tr('Seasonal energy and forecast accuracy','계절별 전력과 예측 오차','季節別の電力と予測誤差'):owner?tr('Energy and investment','에너지와 투자 분석','エネルギーと投資分析'):tr('Building operations in 3D','통합 3D 빌딩 운영실','3Dビル統合管理室')
- if(annual)showYear();else if(owner)investment();else {
+ document.title=document.querySelector('h1').textContent=portfolio?tr("Energy and fault review","건물별 에너지·장애 점검","建物別の電力・障害点検"):annual?tr('Seasonal energy and forecast accuracy','계절별 전력과 예측 오차','季節別の電力と予測誤差'):owner?tr('Energy and investment','에너지와 투자 분석','エネルギーと投資分析'):tr('Building operations in 3D','통합 3D 빌딩 운영실','3Dビル統合管理室')
+ if(portfolio)startReview();else if(annual)showYear();else if(owner)investment();else {
   for(const [id,,value] of fields)if((id==='heatingCOP'||id==='coolingCOP')&&!$(id).validity.valid)$(id).value=value
   graph();render()
  }
  if(location.protocol!=='file:'){
   if((i!==1&&url.hash==='#idlePanel')||(i!==2&&['#validation','#external'].includes(url.hash)))url.hash=''
-  url.searchParams.set('role',annual?'year':owner?'owner':'desk')
+  url.searchParams.set('role',portfolio?'portfolio':annual?'year':owner?'owner':'desk')
   history.replaceState(null,'',url)
  }
 }
@@ -170,7 +178,7 @@ function init(){
    const values=fields.map(([id])=>$(id).value)
    sessionStorage.setItem('operations-view',JSON.stringify({t,layer,id:room.id,stack,base:$('baseType').value,values,policy,task}))
   }catch{}
-  url.searchParams.set('lang',l);url.searchParams.set('role',annual?'year':owner?'owner':'desk');location.assign(url.href)
+  url.searchParams.set('lang',l);url.searchParams.set('role',portfolio?'portfolio':annual?'year':owner?'owner':'desk');location.assign(url.href)
  }
  tabs('role',roles,mode)
  tabs('tour',preset.map(([n,,s])=>'<span>'+clock(n)+'</span>'+s),i=>{
@@ -249,6 +257,6 @@ function init(){
    fields.forEach(([id],i)=>{if(typeof prev.values?.[i]==='string')$(id).value=prev.values[i]})
   }
  }catch{}
- setupEnvironment();showSky();graph();mode(url.searchParams.get('role')==='year'?2:url.searchParams.get('role')==='owner'?1:0)
+ setupEnvironment();showSky();graph();mode(url.searchParams.get('role')==='portfolio'?3:url.searchParams.get('role')==='year'?2:url.searchParams.get('role')==='owner'?1:0)
 }
 init()
