@@ -6,7 +6,6 @@ function setupMonitor(){
  const groups=[tr('Lights','조명','照明'),tr('Heating','난방','暖房'),tr('Cooling','냉방','冷房')]
  $('powerKey').innerHTML=groups.map((v,i)=>'<span><i class="dot '+['lights','heat','cool'][i]+'"></i>'+v+' <b id="usage'+i+'"></b></span>').join('')
  setText('powerLabel',tr('24 rooms','24실 전력','24室の電力'))
- setText('presenceLabel',tr('Occupancy','재실 인원','在室人数'))
  setText('airLabel',tr('Max CO₂','최고 CO₂','最大CO₂'))
  ;[1,2,6].forEach((n,i)=>$('speed').options[i].textContent=tr(n+' min / step',n+'분씩',n+'分ずつ'))
  $('seatBar').innerHTML='<i></i>'.repeat(16)
@@ -49,9 +48,14 @@ function updateMonitor(a){
  setText('at',String(hours%12||12).padStart(2,'0')+clock(t).slice(2))
  time.setAttribute('aria-valuetext',period+' '+$('at').textContent)
  playState()
- setText('presence',a.people+tr(' people','명','人')+(a.unknown?' + ?':''))
+ setText('presenceLabel',a.unknown?tr(a.unknown+' room offline',a.unknown+'실 미확인',a.unknown+'室不明'):tr('Occupancy','재실 인원','在室人数'))
+ setText('presence',a.unknown?tr(a.people+' counted','확인 '+a.people+'명',a.people+'人確認'):tr(a.people+(a.people===1?' person':' people'),a.people+'명',a.people+'人'))
+ $('presenceLabel').style.color=a.unknown?'#a04814':''
  const capacity=rooms.reduce((n,r)=>n+r.size,0)
- Array.from($('seatBar').children).forEach((p,i)=>p.className=i<Math.round(a.people*16/capacity)?'filled':'')
+ Array.from($('seatBar').children).forEach((p,i)=>{
+  p.className=i<Math.round(a.people*16/capacity)?'filled':''
+  p.style.background=a.unknown&&i===15?'repeating-linear-gradient(135deg,#965114 0 2px,#f8e5b3 2px 4px)':''
+ })
  setText('airMax',ppm(a.peak))
  const curve=run.totals.slice(Math.max(0,t-90),t+1)
  const range=Math.max(1000,...curve.map(r=>r.peak))
