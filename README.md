@@ -4,6 +4,16 @@
 
 [**Try the demo ↗**](https://labs.atrn.ai/demo/building-gym/) · [English guide](https://labs.atrn.ai/building-gym/) · [한국어](https://labs.atrn.ai/ko/building-gym/) · [日本語](https://labs.atrn.ai/ja/building-gym/)
 
+### 3D building operations
+
+[Explore 24 simulated rooms](https://labs.atrn.ai/demo/building-gym/operations/) · [Lighting investment calculator](https://labs.atrn.ai/demo/building-gym/operations/?role=owner) · [Model, tests and limits](operations/README.md)
+
+Switch between occupancy, room bookings, lighting and CO₂ on one TalTech IFC model. Follow a missed booking or a sensor outage, then compare daily lighting energy and five-year net present value against two baselines. The control scenarios and costs are simulated.
+
+[![TalTech floor view with room occupancy, ventilation and lighting demand](docs/operations.png)](https://labs.atrn.ai/demo/building-gym/operations/)
+
+[SmartlivingEPC geometry and image credit · CC BY 4.0](operations/NOTICE.md)
+
 ### Wireless lighting
 
 [3D daylight twin](https://labs.atrn.ai/demo/building-gym/lighting/twin.html) · [48,000-light simulation](https://labs.atrn.ai/demo/building-gym/lighting/) · [Model and data credits](lighting/)

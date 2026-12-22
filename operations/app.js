@@ -1,0 +1,227 @@
+'use strict'
+const $=id=>document.getElementById(id)
+const url=new URL(location.href)
+let stored
+try{stored=localStorage.getItem('labs-language')}catch{}
+const lang=[url.searchParams.get('lang'),stored,...(navigator.languages||[]),navigator.language].map(v=>v?.split('-')[0]).find(v=>['en','ko','ja'].includes(v))||'en'
+const tr=(en,ko,ja)=>({en,ko,ja})[lang]
+document.documentElement.lang=lang
+$('lang').value=lang
+$('home').href='https://labs.atrn.ai/'+(lang==='en'?'':lang+'/')
+const fmt=n=>Math.round(n).toLocaleString(lang)
+const money=n=>(n<0?'−':'')+'₩'+fmt(Math.abs(n))
+const ppm=x=>Math.round(x)+' ppm'
+const time=$('time')
+const captions=[tr('Occupancy','재실','在室'),tr('Lighting','조명','照明'),tr('Air · CO₂','공기질 · CO₂','空気質 · CO₂'),tr('Booking','회의실 예약','会議室予約')]
+const roles=[tr('Operations','관리자','管理者'),tr('Investment','건물주 · 투자 분석','オーナー・投資分析')]
+const floors=['B1','1F','2F','3F',tr('All','전체','全階')]
+const preset=[
+ [90,0,tr('Meeting','회의 중','会議中')],
+ [134,3,tr('No-show','미사용','未使用')],
+ [328,1,tr('Daylight','자연광','自然光')],
+ [369,0,tr('Outage','신호 끊김','通信断')],
+ [616,1,tr('Closing','퇴근','退勤')]
+]
+const tags=[
+ [tr('In use','재실','在室'),tr('Empty','비어 있음','無人'),tr('Unknown','미상','不明')],
+ [tr('Bright','높은 출력','高出力'),tr('Dimmed','감광','減光'),tr('Off','꺼짐','消灯')],
+ ['≥ 920 ppm','700–919 ppm','< 700 ppm'],
+ [tr('Booked','예약 중','予約済'),tr('Released','자동 해제','自動解放'),tr('Free','예약 없음','空き')]
+]
+const palette=[['#138576','#a8dcd4','#f0a14b'],['#f19e34','#fcd983','#91a9bc'],['#ea8150','#eac554','#55bcb1'],['#427ca9','#60c7ae','#c4d6e1']]
+const rules=[['smart',tr('Occupancy & daylight dimming','재실·자연광 감광','在室・昼光による調光')],['release',tr('Release unused rooms after 10 min','10분 미사용 시 예약 해제','10分間未使用で予約を解除')],['vent',tr('Demand-controlled ventilation','인원·CO₂에 따라 환기 조절','人数・CO₂に応じた換気')],['cloud',tr('Overcast sky','흐린 날씨','曇り空')]]
+const fields=[
+ ['cost',tr('Installation · ₩','초기 투자비 · 원','初期投資額 · ₩'),1500000,0,1e10],
+ ['price',tr('Electricity · ₩/kWh','전력 단가 · 원/kWh','電力単価 · ₩/kWh'),160,0,10000],
+ ['days',tr('Operating days / year','연간 운영일','年間稼働日数'),250,1,365],
+ ['service',tr('Annual upkeep · ₩','연 유지비 · 원','年間維持費 · ₩'),80000,0,1e9],
+ ['rate',tr('Discount rate · %','할인율 · %','割引率 · %'),5,0,100]
+]
+let policy=defaults(),run=day(policy),t=90,layer=0,room=rooms.find(r=>r.id===52),stack=false,owner=false,handle,task=0
+const map=floorMap($('map'),id=>choose(id))
+function tabs(id,labels,fn){
+ $(id).replaceChildren(...labels.map((label,i)=>{
+  const b=document.createElement('button')
+  b.innerHTML=label;b.onclick=()=>fn(i);return b
+ }))
+}
+function active(id,i){[...$(id).children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i))}
+function label(id,s){$(id).title=s;$(id).setAttribute('aria-label',s)}
+function setText(id,s){if($(id).textContent!==s)$(id).textContent=s}
+function stop(){
+ clearInterval(handle);handle=null;setText('play','▶');label('play',tr('Play day','하루 재생','1日を再生'))
+}
+function seek(n){stop();t=n;render()}
+function choose(id){
+ stop();room=rooms.find(r=>r.id===id);stack=false
+ $('zoom').textContent='＋';map.reset();render()
+}
+function recompute(){run=day(policy);graph();render()}
+function mode(i){
+ stop();owner=!!i;$('desk').hidden=owner;$('owner').hidden=!owner;active('role',i)
+ document.title=document.querySelector('h1').textContent=owner?tr('Is the lighting upgrade worth it?','조명 투자비를 회수할 수 있을까요?','照明への投資は回収できる？'):tr('Building operations in 3D','통합 3D 빌딩 운영실','3Dビル統合管理室')
+ if(owner)investment();else render()
+ if(location.protocol!=='file:'){
+  url.searchParams.set('role',owner?'owner':'desk')
+  history.replaceState(null,'',url)
+ }
+}
+function graph(){
+ const path=run.totals.map((a,i)=>(i?'L':'M')+i+' '+(38-a.watts/run.full*35).toFixed(1)).join('')
+ $('spark').innerHTML='<path d="'+path+'V40H0Z" fill="#d2ece7"/><path d="'+path+'" fill="none" stroke="#208779" stroke-width="2"/><path id="cursor" stroke="#0c504b" stroke-width="2"/>'
+}
+function render(){
+ const s=run.history.get(room.id)[t],a=run.totals[t]
+ const index=r=>[r.lost?2:r.people?0:1,r.output>60?0:r.output?1:2,r.co2>=920?0:r.co2>=700?1:2,r.reserved?0:r.returned?1:2][layer]
+ const colors=r=>palette[layer][index(r)]
+ const ppl=n=>n==null?tags[0][2]:tr(n+(n===1?' person':' people'),n+'명',n+'人')
+ const booked=r=>tags[3][r.reserved?0:r.returned?1:2]
+ const values=r=>[ppl(r.people),r.output+'%',ppm(r.co2),booked(r)]
+ $('room').value=room.id
+ active('floors',stack?4:room.f);active('metrics',layer)
+ active('tour',room.id===52?preset.findIndex(p=>p[0]===t):-1)
+ time.value=t;time.setAttribute('aria-valuetext',clock(t))
+ setText('at',clock(t));$('cursor').setAttribute('d','M'+t+' 0v40')
+ setText('power',tr('24 rooms · lights ','24개 공간 조명 ','24室の照明 ')+(a.watts/1000).toFixed(2)+' kW')
+ setText('area',room.area.toFixed(1)+' m² · '+tr(room.fixtures+(room.fixtures===1?' light':' lights'),'조명 '+room.fixtures+'개',room.fixtures+'灯'))
+ values(s).forEach((v,i)=>setText('m'+i,v))
+ const light=Math.round(s.watts)+' W',air=s.ach+' ACH'
+ setText('watt',light);setText('ach',air)
+ const daylight=Math.round(s.daylight*100)+'%'
+ const msg=[
+ s.lost?tr('Both counters are offline. Vacancy is unconfirmed.','두 계수기의 신호가 끊겨 빈방인지 알 수 없습니다.','両カウンターが停止し、無人とは判断できません。'):s.people?tr('Two simulated counters agree. Check how this changes lighting and ventilation.','두 모의 계수기의 인원이 일치합니다. 조명과 환기 변화를 확인하세요.','模擬カウンターの人数が一致。調光と換気の変化をご覧ください。'):tr('Both counters read zero. A booking holds the lights at 30% under automatic control.','두 계수기 모두 0명입니다. 자동 제어 시 예약이 남아 있으면 조명을 30%로 유지합니다.','両方とも0人です。自動制御では予約中は照明を30%に保ちます。'),
+ tr('Daylight input '+daylight+'. ','자연광 보정값 '+daylight+'. ','昼光補正値 '+daylight+'。')+(!policy.smart?tr('Fixed at full output.','전등을 모두 최대 출력으로 유지합니다.','全灯を最大出力で維持します。'):s.lost?tr('Dimming is suspended.','감광을 보류합니다.','調光を保留します。'):s.people?tr('More daylight reduces light output.','자연광이 강할수록 출력을 줄입니다.','昼光が強いほど出力を抑えます。'):s.reserved?tr('Dimmed while waiting.','예약 대기 중 감광합니다.','予約待機中は減光します。'):tr('Empty and unbooked. Lights off.','빈방에 예약이 없어 소등합니다.','無人で予約もないため消灯します。')),
+ tr('With fixed ventilation at 0.5 ACH: ','고정 환기(시간당 0.5회)라면 ','固定換気（毎時0.5回）の場合 ')+ppm(s.baseCO2)+'. '+tr('Current air changes per hour: ','현재 시간당 환기 횟수 ','現在の毎時換気回数 ')+s.ach+'.',
+ s.returned?tr('No one arrived in 10 minutes. The room is free for another booking.','10분간 입실이 없어 예약을 해제했습니다. 다른 팀이 예약할 수 있습니다.','10分間入室がなかったため、予約を解除しました。'):s.lost?tr('Do not release a room without a reliable count.','인원이 불확실해 예약을 유지합니다.','人数が不明なため予約を維持します。'):s.reserved?tr('Reserved until ','예약 종료 시각 ','予約終了 ')+clock(t-t%60+60):tr('No active booking.','현재 예약이 없습니다.','現在予約はありません。')
+ ]
+ const tip=s.lost?tr('Signal loss · R52','R52 신호 끊김','R52 通信断'):tr('Selected room · ','선택 공간 · ','選択中の部屋 · ')+captions[layer]
+ const detail='<b>'+tip+'</b>'+msg[layer]
+ if($('explain').innerHTML!==detail)$('explain').innerHTML=detail
+ const prompt=s.lost?tr('Assign a field check, then simulate repair.','점검을 배정하고 복구를 실행해 보세요.','点検を依頼し、復旧を試してください。'):
+ layer===3?tr('Toggle automatic release to compare a booked room with an unused one.','예약 자동 해제를 껐다 켜고, 예약 상태와 조명 출력을 비교하세요.','自動解除を切り替えて予約状態と照明出力を比較します。'):
+ layer===1?tr('Compare light output with dimming on and off.','감광을 껐다 켜고 방의 조명 전력과 하루 사용량을 비교하세요.','調光を切り替え、部屋の電力と1日の使用量を比較します。'):
+ layer===2?tr('Toggle ventilation and compare CO₂ in the same room.','환기 조절을 껐다 켜고 같은 방의 CO₂를 비교하세요.','換気制御を切り替えて同じ部屋のCO₂を比較します。'):
+ tr('Pick a scene, then select a colored room or a metric.','장면을 고른 뒤 색이 있는 방이나 재실·조명·공기질·예약 지표를 눌러 보세요.','場面を選び、色の付いた部屋や指標を押してみましょう。')
+ setText('prompt',prompt)
+ setText('delta',tr('Daily lighting · ','하루 조명 사용량 · ','1日の照明電力量 · ')+run.energy.toFixed(2)+' kWh')
+ if(task&&t<task)task=0
+ const fault=run.history.get(52)[t].lost
+ const repaired=policy.repair!==null&&t>=policy.repair
+ $('incident').hidden=!fault&&!repaired
+ $('incident').classList.toggle('done',repaired)
+ $('fix').hidden=repaired
+ $('incident').querySelector('span').textContent=repaired?tr('R52 · Signal restored ','R52 · 신호 복구 완료 ','R52 · 復旧済み ')+clock(policy.repair):task?tr('R52 · Check assigned ','R52 · 점검 배정 ','R52 · 点検依頼 ')+clock(task):tr('R52 · Sensor outage','R52 · 센서 이상','R52 · センサー異常')
+ setText('fix',task?tr('Simulate repair','복구 모의 실행','復旧を試す'):tr('Assign check','점검 배정','点検を依頼'))
+ $('legend').innerHTML=tags[layer].map((v,i)=>'<span><i style="background:'+palette[layer][i]+'"></i>'+v+'</span>').join('')
+ map.draw({room,stack,run,t,layer,colors,unit:r=>values(r)[layer]})
+}
+function investment(){
+ const invalid=fields.some(([id])=>!$(id).validity.valid)
+ if(invalid){$('profit').textContent=tr('Enter a valid value in each field.','입력 범위를 확인하세요.','入力範囲を確認してください。');$('compare').replaceChildren();return}
+ const [cost,price,days,service,rate]=fields.map(([id])=>+$(id).value)
+ const scheduled=$('baseType').value==='schedule'
+ const baseline=scheduled?run.calendar:run.base
+ const saved=baseline-run.energy
+ const {gross,net,cash,npv,payback}=economics(saved,cost,price,days,service,rate)
+ const metrics=[
+ [tr('Annual lighting savings','연간 조명 절감량','年間照明削減量'),fmt(saved*days)+' kWh'],
+ [tr('Annual bill reduction','연간 전기료 절감','年間電気料金削減額'),money(gross)],
+ [tr('Net savings / year','연 순절감액','年間純削減額'),money(net)],
+ [tr('Simple payback','단순 회수 기간','単純回収期間'),payback===null?tr('No payback','회수 불가','回収不可'):payback.toFixed(1)+tr(' yr','년','年')]
+ ]
+ $('compare').innerHTML=metrics.map(([k,v])=>'<div><small>'+k+'</small><b>'+v+'</b></div>').join('')
+ const low=Math.min(...cash,0),high=Math.max(...cash,0),y=v=>30+140*(high-v)/(high-low||1),x=i=>42+i*105
+ const line=cash.map((v,i)=>(i?'L':'M')+x(i)+' '+y(v)).join(' ')
+ const stroke=npv<0?'#b14d25':'#05756a'
+ const divisor=Math.max(Math.abs(low),Math.abs(high))>=1e8?1e6:1000
+ const plot='<svg role="img" aria-label="'+tr('Discounted cash flow','누적 할인 현금흐름','累積割引キャッシュフロー')+'" viewBox="0 0 610 214"><path d="M12 '+y(0)+'h586" stroke="#839ca8" stroke-dasharray="4 4"/><path d="'+line+'" fill="none" stroke="'+stroke+'" stroke-width="3"/>'+cash.map((v,i)=>'<circle cx="'+x(i)+'" cy="'+y(v)+'" r="5" fill="'+stroke+'"/><text x="'+x(i)+'" y="'+(y(v)-12)+'">'+money(v/divisor)+'</text><text x="'+x(i)+'" y="202">'+i+tr(' y','년','年')+'</text>').join('')+'</svg>'
+ $('profit').innerHTML='<h2>'+tr('Five-year net present value','5년 순현재가치','5年間の正味現在価値')+'</h2><strong style="color:'+stroke+'">'+money(npv)+'</strong><p>'+(divisor===1000?tr('Cumulative discounted cash flow · ₩ thousands','누적 할인 현금흐름 · 천 원','累積割引キャッシュフロー · 千ウォン'):tr('Cumulative discounted cash flow · ₩ millions','누적 할인 현금흐름 · 백만 원','累積割引キャッシュフロー · 百万ウォン'))+'</p>'+plot+'<b>'+tr('Daily lighting energy','하루 조명 전력량','1日の照明電力量')+'</b><p>'+$('baseType').selectedOptions[0].textContent+' '+baseline.toFixed(2)+' kWh → '+tr('Selected settings','현재 설정','現在の設定')+' '+run.energy.toFixed(2)+' kWh ('+Math.abs(saved/baseline*100).toFixed(1)+'% '+(saved<0?'↑':saved>0?'↓':'=')+')</p><button id="compareMode">'+(policy.smart?tr('Compare without dimming','감광 없이 비교','調光なしと比較'):tr('Enable smart dimming','자동 감광 적용','自動調光に切替'))+'</button>'
+ $('compareMode').onclick=()=>{policy.smart=!policy.smart;$('smart').checked=policy.smart;recompute();investment()}
+}
+function init(){
+ setText('help',tr('Guide','체험 안내','ガイド'))
+ setText('sim',tr('Simulation','모의 운영','シミュレーション'))
+ $('guide').innerHTML='<b>'+tr('Start with the no-show at 10:14.','10시 14분 미사용 회의실부터 확인해 보세요.','10時14分の未使用の会議室から始めましょう。')+'</b>'+tr('Turn release off and on. Watch room R52 go from dimmed to off. Select a metric to recolor the floor, then open Investment to compare a full day.','예약 해제를 껐다 켜면서 R52 조명이 감광에서 소등으로 바뀌는지 보세요. 지표를 누르면 도면 색상이 바뀝니다. 건물주 화면에서 하루 기준 비용을 비교하세요.','予約解除を切り替え、R52が減光から消灯に変わる様子を確認。指標を選ぶと図面の色が変わります。投資分析で1日の費用を比較できます。')
+ $('help').setAttribute('aria-controls','guide')
+ $('help').setAttribute('aria-expanded','false')
+ $('help').onclick=()=>{$('guide').hidden=!$('guide').hidden;$('help').setAttribute('aria-expanded',String(!$('guide').hidden))}
+ $('lang').onchange=()=>{
+  const l=$('lang').value
+  try{
+   localStorage.setItem('labs-language',l)
+   const values=fields.map(([id])=>$(id).value)
+   sessionStorage.setItem('operations-view',JSON.stringify({t,layer,id:room.id,stack,base:$('baseType').value,values,policy,task}))
+  }catch{}
+  url.searchParams.set('lang',l);url.searchParams.set('role',owner?'owner':'desk');location.assign(url.href)
+ }
+ tabs('role',roles,mode)
+ tabs('tour',preset.map(([n,,s])=>'<span>'+clock(n)+'</span>'+s),i=>{
+  const [n,j]=preset[i]
+  layer=j;t=n
+  if(i===3&&policy.repair!=null){task=0;policy.repair=null;run=day(policy);graph()}
+  choose(52)
+ })
+ tabs('floors',floors,i=>{
+  if(i===4){stack=true;map.reset();setText('zoom','＋');render()}
+  else choose(room.f===i?room.id:rooms.find(r=>r.f===i).id)
+ })
+ tabs('metrics',captions.map((v,i)=>'<small>'+v+(i===1?'<em id="watt"></em>':i===2?'<em id="ach"></em>':'')+'</small><b id="m'+i+'"></b>'),i=>{layer=i;render()})
+ for(const r of rooms)$('room').add(new Option(floors[r.f]+'  /  R'+r.id,r.id))
+ $('room').onchange=()=>choose(+$('room').value)
+ label('room',tr('Select room','공간 선택','部屋を選択'))
+ label('map',tr('TalTech floor plan. Drag to rotate or select a room.','탈린공대 도면. 드래그하여 회전하거나 방을 선택하세요.','TalTechの図面。ドラッグで回転、部屋を選択。'))
+ label('rotate',tr('Rotate','회전','回転'));label('zoom',tr('Toggle room zoom','공간 확대·축소','部屋を拡大・縮小'));label('reset',tr('Reset view','시점 복원','視点を戻す'))
+ $('rotate').onclick=map.rotate
+ $('zoom').onclick=()=>{stack=false;setText('zoom',map.focus()?'−':'＋');render()}
+ $('reset').onclick=()=>{stack=false;map.reset();setText('zoom','＋');render()}
+ $('rules').innerHTML=rules.map(([key,name])=>'<label>'+name+'<input type="checkbox" id="'+key+'" role="switch"></label>').join('')
+ for(const [key] of rules){
+  const n=$(key);n.checked=policy[key]
+  n.onchange=()=>{stop();policy[key]=n.checked;recompute()}
+ }
+ $('fix').onclick=()=>{
+  stop()
+  if(task){choose(52);policy.repair=t;task=0;recompute()}else{task=t;choose(52)}
+ }
+ label('time',tr('Time of day','운영 시각','時刻'))
+ setText('playNote',tr('Simulation','모의 전력','模擬電力'))
+ time.oninput=()=>seek(+time.value)
+ ;[0,180,360,540,660].forEach(n=>{
+  const b=document.createElement('button');b.textContent=clock(n);b.onclick=()=>seek(n);document.querySelector('.ticks').append(b)
+ })
+ $('play').onclick=()=>{
+  if(handle)return stop()
+  if(t===660)t=0
+  setText('play','Ⅱ');label('play',tr('Pause','일시 정지','一時停止'))
+  handle=setInterval(()=>{t=Math.min(660,t+2);render();if(t===660)stop()},150)
+ }
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
+ $('inputs').innerHTML='<h2>'+tr('Cost assumptions','비용 가정','費用の前提')+'</h2>'+'<label>'+tr('Baseline','비교 기준','比較基準')+'<select id="baseType"><option value="schedule">'+tr('Booking hours','예약 시간 점등','予約時点灯')+'</option><option value="full">'+tr('All day','종일 점등','終日点灯')+'</option></select></label>'+fields.map(([id,k,v,min,max])=>'<label><span>'+k+'</span><input required type="number" min="'+min+'" max="'+max+'" step="'+(id==='days'?1:'any')+'" value="'+v+'" id="'+id+'"></label>').join('')+'<button id="default">'+tr('Restore example costs','예시 비용 복원','費用を初期値に戻す')+'</button>'
+ $('inputs').oninput=investment
+ $('baseType').onchange=investment
+ $('default').onclick=()=>{$('baseType').value='schedule';for(const [id,,v] of fields)$(id).value=v;investment()}
+ setText('limits',tr('Booking hours assumes 100% output for the original reservation, including no-shows. All day assumes 100% from 08:00 to 19:00. Illustrative KRW scenario. Repeats the same 11-hour schedule on each operating day at a flat rate. Includes lighting only. HVAC, demand charges, tax and actual utility bills are excluded.','예약 시간 점등은 미사용 예약까지 포함해 원래 예약 시간에만 100% 출력, 종일 점등은 08~19시 내내 100% 출력입니다. 예시 단가와 하루 11시간의 운영 패턴을 매 운영일에 동일하게 적용합니다. 조명만 계산하며 냉난방·환기, 기본요금, 세금은 제외합니다. 실제 청구액과 다를 수 있습니다.','予約時点灯は未入室でも元の予約時間中は100%、終日点灯は8～19時に100%と仮定。同じ11時間の運用を毎稼働日に繰り返す定額単価の試算です。照明のみが対象で、空調・換気・基本料金・税金は含みません。実際の請求額とは異なります。'))
+ $('about').querySelector('summary').textContent=tr('What is real and how are results calculated?','실제 데이터와 모의 운영의 차이 · 계산 방법','実データとシミュレーションの違い・計算方法')
+ setText('methods',tr('TalTech IFC outlines, walls and openings cover 115 spaces. Only the 24 colored rooms are modeled. People, fixtures, height, weather, reservations and faults are synthetic. Two simulated counters must agree. Unknown occupancy holds lights at full output and prevents release. A 30 W light scales linearly with output. A single well-mixed volume per room uses 420 ppm outdoors, 3 m height, 0.005 L/s of CO₂ per occupant and 0.5, 3 or 6 air changes per hour. The 920 ppm control trigger is an example. No live devices. Repair and task actions last only in this tab until reload.','탈린공대 IFC에서 115개 공간의 윤곽·벽·개구부를 가져왔습니다. 색을 입힌 24개 공간만 계산합니다. 인원·조명 배치·높이·날씨·예약·장애는 모의 조건입니다. 두 계수기가 일치해야 인원을 확정하며 신호 미상 시 자동 소등과 예약 해제를 보류합니다. 조명 한 개의 최대 전력은 30 W이며 출력에 비례합니다. 방마다 공기가 고르게 섞인다고 가정하고 외기 420 ppm, 높이 3 m, 1인당 CO₂ 발생량 0.005 L/s, 시간당 환기 0.5·3·6회를 적용합니다. 920 ppm은 모의 제어 기준입니다. 실제 설비와 연결되지 않으며 점검과 복구는 새로고침 시 초기화됩니다.','TalTechのIFCに基づく115区画のうち、色付きの24室のみを計算。人数、照明配置、高さ、天候、予約、障害は模擬条件です。カウンター2台が一致しない場合は消灯と予約解除を保留。1灯30 Wで出力に比例すると仮定します。各室は完全混合、外気420 ppm、高さ3 m、1人あたりCO₂発生量0.005 L/s、毎時換気回数0.5・3・6回。920 ppmは制御例です。実機接続はなく、再読み込みで作業と復旧はリセットされます。'))
+ const links=['occupancy-engine/','building-gym/lighting/studio.html','building-failure-lab/air-replay/','room-intelligence/campus/twin/']
+ $('related').innerHTML=links.map((path,i)=>'<a href="https://labs.atrn.ai/demo/'+path+'?lang='+lang+'">'+[captions[0],captions[1],tr('Air quality · PM₂.₅','공기질 · PM₂.₅','空気質 · PM₂.₅'),captions[3]][i]+' →</a>').join('')
+ try{
+  const raw=sessionStorage.getItem('operations-view')
+  sessionStorage.removeItem('operations-view')
+  const prev=raw&&JSON.parse(raw)
+  if(prev&&Number.isInteger(prev.t)&&prev.t>=0&&prev.t<=660){
+   t=prev.t
+   room=rooms.find(r=>r.id===prev.id)||room
+   layer=[0,1,2,3].includes(prev.layer)?prev.layer:0
+   stack=prev.stack===true
+   for(const [id] of rules)if(typeof prev.policy?.[id]==='boolean')$(id).checked=policy[id]=prev.policy[id]
+   if(Number.isInteger(prev.policy?.repair)&&prev.policy.repair>=362&&prev.policy.repair<400)policy.repair=prev.policy.repair
+   if(Number.isInteger(prev.task)&&prev.task>=362&&prev.task<400)task=prev.task
+   run=day(policy)
+   if(prev.base==='full')$('baseType').value='full'
+   fields.forEach(([id],i)=>{if(typeof prev.values?.[i]==='string')$(id).value=prev.values[i]})
+  }
+ }catch{}
+ graph();mode(url.searchParams.get('role')==='owner'?1:0)
+}
+init()

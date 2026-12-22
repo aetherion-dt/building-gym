@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Building operations in 3D · Aetherion Labs</title>
+<meta name="description" content="Explore how room presence, booking release, wireless lighting and ventilation interact across a 24-room simulated workday on a TalTech IFC floor plan. Compare lighting costs and five-year returns.">
+<link rel="canonical" href="https://labs.atrn.ai/demo/building-gym/operations/">
+<link rel="stylesheet" href="view.css">
+</head><body>
+<header><nav><a id="home" href="/">← Labs</a><span>/</span><a href="https://labs.atrn.ai/demo/building-gym/">Building Gym</a></nav><div class="right"><select id="lang" aria-label="Language"><option value="en">English</option><option value="ko">한국어</option><option value="ja">日本語</option></select><button id="help"></button></div></header>
+<main>
+<div id="guide" hidden></div>
+<div class="heading"><div><small>TALTECH　 /　 IFC　 <span id="sim"></span></small><h1></h1></div><div class="tabs" id="role"></div></div>
+<section id="desk">
+<div id="tour"></div><p id="prompt"></p>
+<div class="layout">
+<div class="scene">
+<div class="toolbar"><div class="tabs" id="floors"></div><div class="right"><button id="rotate" aria-label="Rotate">↻</button><button id="zoom">＋</button><button id="reset">⌂</button></div></div>
+<div class="stage"><canvas id="map" role="img"></canvas><div id="legend"></div></div>
+<div class="timeline"><div class="time"><button id="play">▶</button><strong id="at"></strong><small id="playNote"></small><span id="power"></span></div>
+<div class="rail"><svg id="spark" viewBox="0 0 660 40" preserveAspectRatio="none" aria-hidden="true"></svg><input id="time" type="range" min="0" max="660" step="1" value="90"></div>
+<div class="ticks"></div></div>
+</div>
+<aside>
+<div class="roomHead"><select id="room"></select><span id="area"></span></div>
+<div id="metrics"></div>
+<div id="explain"></div>
+<div id="incident" hidden><span></span><button id="fix"></button></div>
+<div id="rules"></div><div id="delta" role="status"></div>
+</aside>
+</div>
+</section>
+<section id="owner" hidden>
+<div id="compare"></div>
+<div class="layout"><article id="profit"></article><aside id="inputs"></aside></div>
+<div id="limits"></div>
+</section>
+<details id="about"><summary></summary><div id="methods"></div></details>
+<div id="related"></div>
+<footer>TalTech IFC · <a href="NOTICE.md">SmartlivingEPC · CC BY 4.0</a>　<a href="https://github.com/aetherion-dt/building-gym/tree/main/operations">GitHub ↗</a></footer>
+</main>
+<script src="geometry.js"></script><script src="model.js"></script><script src="map.js"></script><script src="app.js"></script>
+</body></html>
