@@ -77,7 +77,7 @@ function mode(i){
   graph();render()
  }
  if(location.protocol!=='file:'){
-  if((i!==1&&url.hash==='#idlePanel')||(i!==2&&['#validation','#external'].includes(url.hash)))url.hash=''
+  if((i!==1&&url.hash==='#idlePanel')||(i!==2&&['#validation','#external','#calendarReview'].includes(url.hash)))url.hash=''
   url.searchParams.set('role',portfolio?'portfolio':annual?'year':owner?'owner':'desk')
   history.replaceState(null,'',url)
  }
@@ -259,4 +259,8 @@ function init(){
  }catch{}
  setupEnvironment();showSky();graph();mode(url.searchParams.get('role')==='portfolio'?3:url.searchParams.get('role')==='year'?2:url.searchParams.get('role')==='owner'?1:0)
 }
+let darkMode=false
+try{darkMode=localStorage.getItem('labs-theme')==='dark'}catch{}
+setOpsTheme(darkMode)
+window.addEventListener('storage',e=>{if(e.key==='labs-theme')setOpsTheme(e.newValue==='dark')})
 init()

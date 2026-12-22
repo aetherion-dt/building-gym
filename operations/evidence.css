@@ -1,0 +1,71 @@
+:root{--before:#6385ad;--after:#008479;--soft:#eef4f7;--paper:#fff;--rise:#be5628;color-scheme:light}
+:root[data-theme=dark]{
+ color-scheme:dark;--brand:#64e2ce;--line:#33495d;--muted:#b1c6d6;--before:#90b7ec;--after:#4edac2;--soft:#1c3446;--paper:#142839;--rise:#ff9667;
+ --night-ink:#e5f3fb;--night-surface:var(--paper);--night-inset:var(--soft);--night-accent:var(--brand);--night-amber:#4a3823;--night-hint:var(--muted);--night-warm:#ffbf81;
+ background:#0d1b27;color:var(--night-ink)
+}
+[data-theme=dark] #portfolio{--ink:#e6f4ff;--warn:#ffac73;--cool:#53daca;--slate:#bbd2e5}
+[data-theme=dark] .stage{background:linear-gradient(#1f3a50,#162939)}
+[data-theme=dark] .tabs [aria-pressed=true]{background:#355069}
+[data-theme=dark] :is(.good,.gain){color:var(--brand)}
+[data-theme=dark] :is(.bad,.loss){color:#ffac73}
+#opsTheme{width:38px;padding:0;font-size:19px}
+#fieldReview{padding:clamp(14px,2vw,28px);margin:12px 0}
+#fieldReview h2{margin:0;line-height:1.35;font-size:clamp(16px,1.45vw,20px)}
+#calendarReview{scroll-margin:12px}
+.evHead,.evKey{display:flex;align-items:center;justify-content:space-between;gap:8px 14px;flex-wrap:wrap}
+.evKey,.evHead label,#unitIssue,.evNotice{font-size:13px;color:var(--muted)}
+.evHead label{display:flex;align-items:center;gap:8px}
+.evHead select{max-width:100%;min-width:0;font-size:13px}
+.evKey span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:var(--before)}
+.evKey span+span:before{background:var(--after)}
+.evGrid,.evSamples{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0 20px}
+.evGrid div,.evSamples div{border-radius:12px;background:var(--soft);padding:12px 16px}
+.evSamples{grid-template-columns:1fr 1fr;font-size:13px;line-height:1.8}
+.evGrid strong{display:block;font-size:clamp(17px,1.6vw,24px);letter-spacing:-.04em}
+.evGrid small:last-child{color:var(--brand)}
+.evChart{display:flex;height:clamp(110px,17vh,186px);border-bottom:1px solid var(--line);margin:14px 0 32px;background:repeating-linear-gradient(to top,var(--line) 0 1px,transparent 1px 33.333%)}
+#unitHours button{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:4%;border:0;border-radius:4px 4px 0 0;padding:0;flex:1;background:transparent;min-width:0}
+#unitHours button[aria-pressed=true],#unitHours button:hover{background:var(--soft);box-shadow:0 2px var(--brand)}
+#unitHours small{position:absolute;bottom:-21px;left:10%;font-size:11px}
+.evChart i{width:32%;border-radius:3px 3px 0 0;background:var(--before)}
+.evChart i+i,.evSplit i:first-child{background:var(--after)}
+#calScores,#calendarReview>.evHead+.evHead{margin:16px 0}
+.evScore{display:grid;grid-template-columns:135px minmax(0,1fr) 72px;align-items:center;gap:10px;margin:10px 0}
+.evScore strong{text-align:right;font-size:17px}
+.evScore div,.evSplit{display:flex;overflow:hidden;height:16px;border-radius:5px;background:var(--soft)}
+.evScore i{background:var(--before);border-radius:4px}
+.evScore+.evScore i{background:var(--after)}
+.evSplit{height:6px;margin:22px 0 6px}
+.evSplit i{background:#9cafbf}
+.evSplit i:last-child{background:var(--rise)}
+.evHead b{font-size:14px}
+#dayType{max-width:100%}
+@media(prefers-reduced-motion:no-preference){
+ .evScore i,.evSplit i{animation:evLoad .36s ease-out;transform-origin:left}
+ .evChart i{animation:evBar .36s ease-out;transform-origin:bottom}
+ @keyframes evLoad{from{transform:scaleX(.35)}}
+ @keyframes evBar{from{transform:scaleY(.25)}}
+}
+@media(max-width:680px){
+ .evGrid,.evSamples{grid-template-columns:1fr;gap:5px;margin:10px 0}
+ .evGrid div{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 6px;padding:7px 10px}
+ .evGrid strong{grid-row:1/3;grid-column:2;font-size:16px}
+ .evGrid small{font-size:11px}
+ .evSamples div{padding:9px 12px;font-size:12px}
+ #unitHours small{left:0;font-size:10px}
+ .evScore{grid-template-columns:85px 1fr 54px;font-size:12px;gap:6px}
+ .evScore strong{font-size:14px}
+ #dayType{width:100%}
+ #dayType button,#pfTabs button{flex:1;padding:4px 2px;font-size:12px;line-height:1.24}
+ #portfolio #pfTabs button{min-height:42px}
+ #opsTheme{width:32px}
+}
+@media(max-width:375px){
+ header .right,header nav{gap:3px}
+ header #help,header #lang{font-size:11px;padding:3px}
+ header nav a{font-size:11px}
+ #dayType button,#portfolio #pfTabs button{font-size:11px}
+ .evHead{gap:6px}
+}
+[data-theme=dark] .caution{color:var(--night-warm)}

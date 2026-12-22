@@ -103,3 +103,38 @@ python3 prepare_seasons.py 2024.json 2025.json Taltech.zip > prepared.json
 node simulate-year.cjs prepared.json > season-data.js
 node model.test.cjs
 ```
+
+## Calendar
+
+[Weekend and holiday checks](https://labs.atrn.ai/demo/building-gym/operations/?role=year#calendarReview) use the electricity sources and terms above. The original model remains available in the meter and cross-site panels. The calendar comparison starts with that model and uses data ending at D−2. No weather observation from the target date enters these predictions.
+
+- Dates are frozen from python-holidays 0.69 for the US, England, Ontario, Ireland, Estonia and Portugal. BDG2 uses the site and timezone mapping in `calendar_check.py`. These dates approximate operating schedules. A public holiday has priority over a weekend. Actual closures are unknown.
+- Look back 35 days, skipping holidays and missing readings. Require at least two weekend days and three weekdays. For a weekend, scale the recent same-weekday median by the square root of the weekday load ratio. Limit the candidate to ±20% and blend it equally with the baseline. For a holiday, average recent Sunday and weekend medians and cap the downward adjustment at 30%. Ordinary weekday forecasts stay unchanged.
+- Retain series with at least 180 scored days and at least one observation in the selected group. Pooled WAPE divides the sum of absolute errors by the sum of actual demand. The other view gives each meter's WAPE equal weight. Reductions and increases count meters. A few holiday observations can produce unstable estimates.
+- Every third series starting at index zero informed the adjustment. Validation groups contain the remaining columns in the original order. These are retrospective checks. Buildings may share sites, and the baseline has been tested on these archives before. The full cohorts include tuning meters. The earlier-year panels start after 180 days for BDG2 and 77 for Portugal. These periods overlap the history used in later tests.
+
+| Cohort | Meter series | Weekend WAPE | Holiday WAPE |
+| --- | ---: | ---: | ---: |
+| BDG2 2017 validation | 977 | 8.69 → 8.46% | 12.07 → 10.36% |
+| Portugal 2014 validation | 246 | 6.73 → 6.32% | 11.87 → 11.60% |
+| Portugal 2013 | 339 | 7.62 → 7.37% | 10.84 → 11.77% |
+
+Holiday errors increased for 195 of 339 Portuguese accounts in the 2013 check. Check the operating calendar and score locally before adopting the adjustment. TalTech meters A and B each have only eight scored holidays. The BDG2 adaptation in calendar-data.js is licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The UCI and SmartlivingEPC adaptations retain [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+## Field units
+
+[Field comparison](https://labs.atrn.ai/demo/building-gym/operations/?role=portfolio&review=hvac) uses the field portion of [Roof top unit](https://faultdetection.lbl.gov/dataset/rtu/) from Granderson, Lin, Chen and colleagues, LBNL Fault Detection and Diagnostics Datasets, [DOI 10.25984/1881324](https://doi.org/10.25984/1881324), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See [field tables F1–F3](https://fdddata.lbl.gov/data/Simulated_LBNL_FDD_Data_Sets_RTU/LBNL_FDD_Data_Sets_RTU.pdf) for the variables and labels. The adaptation in units.js contains hourly means from two units. Simulated and laboratory cases are excluded.
+
+- Milford, Connecticut restaurant. Stage two failed to engage during June 9 – August 8, 2021. Normal records cover August 10 – September 29, 2021.
+- Colchester, Connecticut distribution center. Circuit B had a 40% refrigerant undercharge during June 1–29, 2020. Normal records come from July 31 – September 30, 2020 and June–September 2021. The calendar gap has no samples.
+- Each hour requires 60 distinct valid minutes. Convert mean RTU_TOT_WATT to kW. Match within a unit on source clock hour and weekday or weekend, outdoor temperature tolerance of 1, 2 or 3 °C and relative humidity difference up to 10 percentage points. Rank all eligible pairs by absolute temperature difference plus humidity difference divided by ten. Accept closest pairs first, breaking ties in input order, without replacement. Pairing never uses equipment power or indoor temperature.
+- With ±2 °C, Milford matches 922 of 1,411 fault hours and Colchester matches 619 of 676. Mean power changes from 4.32 to 3.74 kW and from 2.33 to 3.32 kW respectively. The chart averages pairs within each hour of day. The headline weights each matched hour equally. Check the indoor temperature change and matched coverage before interpreting power. The source does not establish a repair timestamp, setpoints, operating schedules or comparable loads. Differences cannot be attributed to a specific repair or turned into verified savings.
+
+Reproduce both panels from the electricity inputs above, Taltech.zip and the RTU data archive saved as rtu.zip.
+
+```sh
+python3 calendar_check.py electricity.csv metadata.csv portugal.zip Taltech.zip > calendar-data.js
+python3 prepare_units.py rtu.zip > units.js
+python3 test_calendar.py
+node evidence.test.cjs
+```

@@ -2,6 +2,12 @@
 
 [Open the workday](https://labs.atrn.ai/demo/building-gym/operations/) · [Review the investment](https://labs.atrn.ai/demo/building-gym/operations/?role=owner) · [Data attribution](NOTICE.md)
 
+[Check weekends and holidays](https://labs.atrn.ai/demo/building-gym/operations/?role=year#calendarReview) · Choose a group, compare pooled and per-meter errors and inspect TalTech readings by date. Portugal in 2013 is a counterexample where pooled holiday error increased.
+
+![Weekend and holiday forecast checks](../docs/calendar.png)
+
+[Compare field units](https://labs.atrn.ai/demo/building-gym/operations/?role=portfolio&review=hvac) · Select a site and an outdoor temperature band. Pick an hour in the chart to check individual dates. See [methods, data licenses and limitations](SOURCES.md#field-units).
+
 Open `index.html` in a browser or serve the repository root with a static web server. English, Korean and Japanese are available. Run `node model.test.cjs` for deterministic checks.
 
 ## Compare buildings

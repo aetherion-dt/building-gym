@@ -27,10 +27,10 @@ function showYear(){
  const weatherTitle=tr('2025 · Tallinn-Harku observations','2025년 탈린 하르쿠 관측 기록','2025年 タリン・ハルク観測記録')
  const assumptions=tr('24 modeled rooms, 08:00–19:00. Recorded air temperature and sunshine duration drive a fixed workday. Heating and cooling COP 3.0 / 3.5. Each morning starts at 21 °C. Weekdays include holidays. Night and unselected days are excluded. Settings on the day tab do not change this comparison.','24실의 08~19시를 계산합니다. 실제 기온과 일조 시간에 동일한 모의 일정을 적용합니다. 난방·냉방 성능계수는 3.0과 3.5, 매일 08시 초기 온도는 21°C입니다. 평일에는 공휴일도 포함합니다. 야간과 제외한 날은 합산하지 않습니다. 하루 분석 설정과 독립된 비교입니다.','24室の8〜19時の試算です。気温と日照時間は観測値、予定は毎日同じです。暖房・冷房COPは3.0と3.5、毎朝21°Cから開始します。平日には祝日を含みます。夜間・対象外の日と日別設定は計算に含みません。')
  const saved=baseline-sum
- $('year').innerHTML='<article id="seasons"><div class="yearHead"><h2>'+weatherTitle+'</h2><div class="tabs" id="schedule"></div></div>'+
+ $('year').innerHTML='<a href="#calendarReview">'+tr('Weekend & holiday forecasts ↓','주말·공휴일 예측 검증 ↓','週末・祝日の予測検証 ↓')+'</a><article id="seasons"><div class="yearHead"><h2>'+weatherTitle+'</h2><div class="tabs" id="schedule"></div></div>'+
  '<p class="hint">'+tr('Select a month and replay one day. The replay starts with default controls.','월별 막대를 고르고 하루를 3D로 재생하세요. 재생 시 운영 조건이 기본값으로 바뀝니다.','月を選び、1日を3Dで再生します。再生時に運用設定が初期値に戻ります。')+'</p><div class="yearSum"><div><small>'+tr('Simulated electricity','모의 소비 전력량','消費電力量の試算')+' · '+selected.length+tr(' days','일','日')+'</small><b>'+fmt(sum)+unit+'</b></div><div><small>'+tr('Booking hours','예약 시간 점등','予約時点灯')+'</small><b>'+fmt(baseline)+unit+'</b></div><div><small>'+tr('Estimated reduction','예상 절감량','削減試算')+'</small><b>'+fmt(saved)+unit+' · '+(100*saved/baseline).toFixed(1)+'%</b></div></div>'+
  '<div class="yearKey">'+chips+'<span>━ '+tr('Booking hours','예약 시간 점등','予約時点灯')+'</span></div><div id="months">'+bars+'</div><div id="monthInfo"></div>'+
- '<details><summary>'+tr('Weather source and assumptions','자료 출처와 계산 조건','気象データと試算条件')+'</summary><p>'+assumptions+'</p><a href="https://www.ilmateenistus.ee/kliima/ajaloolised-ilmaandmed/">Keskkonnaagentuur · Tallinn-Harku</a> · <a href="SOURCES.md">'+tr('Methods','계산 방법','計算方法')+'</a></details></article><article id="validation"></article><article id="external"></article>'
+ '<details><summary>'+tr('Weather source and assumptions','자료 출처와 계산 조건','気象データと試算条件')+'</summary><p>'+assumptions+'</p><a href="https://www.ilmateenistus.ee/kliima/ajaloolised-ilmaandmed/">Keskkonnaagentuur · Tallinn-Harku</a> · <a href="SOURCES.md">'+tr('Methods','계산 방법','計算方法')+'</a></details></article><article id="calendarReview"></article><article id="validation"></article><article id="external"></article>'
  tabs('schedule',[tr('Mon–Fri','월~금','月〜金'),tr('All days','매일','毎日')],i=>{weekdays=!i;showYear()})
  active('schedule',weekdays?0:1)
   Array.from($('months').children).forEach((b,i)=>b.onclick=()=>select(i))
@@ -63,7 +63,7 @@ function showYear(){
    $('play').click()
   }
  }
- validateMeter();crossCheck()
+ validateMeter();crossCheck();renderCalendar()
 }
 let laterOnly=0,groupIndex=0
 const maeAt=(data,key)=>data.reduce((v,row)=>v+Math.abs(row[1]-row[key]),0)/data.length

@@ -13,13 +13,13 @@
 #pfStats b{font-size:clamp(21px,2vw,28px)}
 #pfStats>div:nth-child(2) b{color:var(--warn)}
 #pfGrid{display:grid;grid-template-columns:minmax(356px,36%) minmax(0,1fr);gap:18px;align-items:start}
-#pfList,#pfDetail{background:white;border:1px solid var(--line);border-radius:16px;min-width:0}
+#pfList,#pfDetail{background:var(--night-surface,white);border:1px solid var(--line);border-radius:16px;min-width:0}
 #pfList{padding:14px}
 #pfRows{margin:11px 0}
 #pfRows button{width:100%;display:grid;grid-template-columns:23px 1fr minmax(80px,35%);text-align:left;align-items:center;padding:8px;border:1px solid transparent}
 #pfRows button+button{margin-top:1px}
 #pfRows button:hover{border-color:#a2c9c8}
-#pfRows [aria-pressed=true]{background:#eaf6f4;border-color:#97c7c2}
+#pfRows [aria-pressed=true]{background:var(--night-inset,#eaf6f4);border-color:#97c7c2}
 #pfRows button span{color:var(--muted);font-size:11px}
 #pfRows small{display:block;font-weight:500}
 #pfRows b,.pf-micro strong{font-size:15px}
@@ -39,8 +39,8 @@
 #pfBars{display:flex;isolation:isolate;background:repeating-linear-gradient(to bottom,#e6edf1 0px,#e6edf1 1px,transparent 1px,transparent 35px)}
 #pfBars button{flex:1;min-width:0;background:transparent;position:relative;padding:0;border:none;border-radius:5px}
 #pfBars button>span{height:140px;position:relative;display:block;border-bottom:1px solid var(--line)}
-#pfBars button[aria-pressed=true]{background:#e2eeef;box-shadow:inset 0 0 0 1px #8bb5b7}
-#pfBars button:hover{background:#f0f4f7}
+#pfBars button[aria-pressed=true]{background:var(--night-inset,#e2eeef);box-shadow:inset 0 0 0 1px #8bb5b7}
+#pfBars button:hover{background:var(--night-inset,#f0f4f7)}
 #pfBars button small{display:block;font-size:12px;line-height:25px;height:25px;white-space:nowrap}
 #pfBars i,#pfBars em{position:absolute;bottom:0;left:22%;width:56%;background:var(--cool);border-radius:4px 4px 0 0}
 #pfBars em{height:3px;left:12%;width:76%;background:var(--ink);border-radius:2px;box-shadow:0 0 0 1px #ffffffaa}
@@ -53,8 +53,8 @@
 #pfValues>div{grid-template-columns:repeat(3,minmax(0,1fr))}
 #pfValues b{font-size:clamp(15px,1.55vw,20px)}
 #pfValues>small{display:block;margin-top:7px;font-weight:500}
-.pf-action{display:flex;gap:13px;padding:13px 15px;border-radius:10px;background:#eaf6f4;line-height:1.6;font-size:13px}
-.pf-action b{color:#00635d;flex-shrink:0}
+.pf-action{display:flex;gap:13px;padding:13px 15px;border-radius:10px;background:var(--night-inset,#eaf6f4);line-height:1.6;font-size:13px}
+.pf-action b{color:var(--night-accent,#00635d);flex-shrink:0}
 #pfFoot{margin-top:11px;color:var(--muted);font-size:12px}
 #pfCheck{background:#006b62;color:white}
 #pfNote{margin:16px 2px;font-size:12px;line-height:1.7;color:var(--muted)}

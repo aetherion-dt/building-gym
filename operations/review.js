@@ -31,12 +31,14 @@ function startReview(){
  const hh=n=>String(n).padStart(2,'0')+':00'
  const options=a=>a.map(([v,s])=>`<option value="${v}">${s}</option>`).join('')
  const all=tr('All','전체','すべて')
- const tabs=[night,light]
+ const tabs=[night,tr('HVAC · field','냉난방 · 실측','空調・実測'),light]
+ let field=url.searchParams.get('review')==='hvac'
  let sim=url.searchParams.get('review')==='faults',week=0,pct=25,sort='high',category='flag',building='all'
+ if(sim)category='any'
  let rows=[],selected=0,focus=0,cache
  const checked=new Set()
  host.innerHTML=`<div class="pf-bar"><div class="tabs" id="pfTabs">${tabs.map(t=>'<button>'+t+'</button>').join('')}</div>
- <div id="pfControls"></div></div><div id="pfStats"></div>
+ <div id="pfControls"></div></div><article id="fieldReview" hidden></article><div id="pfStats"></div>
  <div id="pfGrid"><div id="pfList"><div id="pfFilter"></div><div id="pfRows"></div><div id="pfPager"></div></div>
  <div id="pfDetail" tabindex="-1"></div></div>
  <div id="pfNote"></div>`
@@ -46,10 +48,14 @@ function startReview(){
   $(id).onchange=e=>{fn(e.target.value);update()}
  }
  function setup(){
-  active('pfTabs',+sim)
-  if(sim)url.searchParams.set('review','faults')
+  active('pfTabs',field?1:sim?2:0)
+  $('fieldReview').hidden=!field
+  for(const id of ['pfControls','pfStats','pfGrid','pfNote'])$(id).hidden=field
+  if(field)url.searchParams.set('review','hvac')
+  else if(sim)url.searchParams.set('review','faults')
   else url.searchParams.delete('review')
   if(location.protocol!=='file:')history.replaceState(null,'',url)
+  if(field){renderField();return}
   const weeks=['09.04 – 09.10','09.11 – 09.17','09.18 – 09.24','09.25 – 10.01']
   $('pfControls').innerHTML=sim?filter('pfB',tr('Building','건물','棟'),['all','A','B','C'].map(v=>[v,v==='all'?all:v])):
    filter('pfWeek','2017',weeks.map((s,i)=>[i,s]))+filter('pfLimit',tr('Rise above baseline','기준 대비 증가율','基準比の増加率'),[15,25,40].map(v=>[v,'+'+v+'%']))
@@ -71,10 +77,10 @@ function startReview(){
   update()
  }
  function change(next){
-  sim=next;category=sim?'any':'flag'
+  field=next===1;sim=next===2;category=sim?'any':'flag'
   setup()
  }
- ;[...$('pfTabs').children].forEach((b,i)=>b.onclick=()=>change(i===1))
+ ;[...$('pfTabs').children].forEach((b,i)=>b.onclick=()=>change(i))
  const both=r=>['both','night'].includes(r.type)
  const stat=(label,value)=>`<div><small>${label}</small><b>${value}</b></div>`
  function update(){

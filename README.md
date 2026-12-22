@@ -1,5 +1,11 @@
 # Building Gym
 
+[Weekend and holiday forecasts](https://labs.atrn.ai/demo/building-gym/operations/?role=year#calendarReview) · [Field HVAC comparison](https://labs.atrn.ai/demo/building-gym/operations/?role=portfolio&review=hvac)
+
+Compare power and indoor temperatures across weather-matched hours at two rooftop units. The restaurant and distribution center show opposite changes. The measurements alone cannot establish savings from a repair.
+
+![Paired hourly power and temperature at a restaurant](docs/field-hours.png)
+
 [Offline solar replay](lighting/solar-replay/) · Compare missing irradiance samples and three lighting recovery rates.
 
 [**Try the demo ↗**](https://labs.atrn.ai/demo/building-gym/) · [English guide](https://labs.atrn.ai/building-gym/) · [한국어](https://labs.atrn.ai/ko/building-gym/) · [日本語](https://labs.atrn.ai/ja/building-gym/)
