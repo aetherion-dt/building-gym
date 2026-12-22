@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict')
 const vm=require('node:vm'),fs=require('node:fs'),path=require('node:path')
 const src=['geometry.js','model.js'].map(file=>fs.readFileSync(path.join(__dirname,file),'utf8')).join('\n')
-const {rooms,day,defaults,economics,stepAir}=vm.runInNewContext(src+'\n;({rooms,day,defaults,economics,stepAir})')
+const {rooms,day,defaults,economics,stepAir,heatStep,workdayForecast,skyAt}=vm.runInNewContext(src+'\n;({rooms,day,defaults,economics,stepAir,heatStep,workdayForecast,skyAt})')
 assert.equal(rooms.length,24)
 assert.equal(new Set(rooms.map(r=>r.id)).size,24)
 const config=defaults(),run=day(config)
@@ -39,3 +39,52 @@ assert.equal(cash.npv,100000)
 assert.equal(economics(0,1500000,160,250,80000,5).payback,null)
 assert.ok(economics(10,1500000,160,250,80000,5).npv<0)
 console.log('Passed room transitions, energy, CO2 and cash flow checks')
+
+const seed={room:52,temperature:23.8,co2:1962}
+const seeded=day({...config,seed})
+const start=seeded.history.get(52)[0]
+assert.equal(start.temperature,seed.temperature)
+assert.equal(start.freeTemp,seed.temperature)
+assert.equal(start.co2,seed.co2)
+assert.equal(start.baseCO2,seed.co2)
+assert.equal(start.ach,6)
+for(const [id,rows] of run.history){
+ if(id!==52)assert.deepEqual(seeded.history.get(id),rows)
+}
+const unconditioned=day({...config,conditioning:false})
+for(const rows of unconditioned.history.values()){
+ for(const sample of rows){
+  assert.equal(sample.hvac,0)
+  assert.equal(sample.temperature,sample.freeTemp)
+ }
+}
+const zone={area:40}
+assert.equal(heatStep(zone,22,22,.5,0,0,0,true).next,22)
+assert.equal(heatStep(zone,20,20,1,4,40,0,false).gains,340)
+assert.ok(heatStep(zone,22,0,6,0,0,0,false).next<heatStep(zone,22,0,.5,0,0,0,false).next)
+function sampleForecast(firstHour){
+ const units={air_temperature:'celsius',cloud_area_fraction:'%'}
+ const meta={updated_at:new Date(firstHour-3600000).toISOString(),units}
+ const timeseries=Array.from({length:12},(_,i)=>({
+  time:new Date(firstHour+i*3600000).toISOString(),
+  data:{instant:{details:{air_temperature:i,cloud_area_fraction:10+i}}}
+ }))
+ return {properties:{meta,timeseries}}
+}
+const winter=Date.UTC(2026,11,22,6)
+const weather=sampleForecast(winter)
+const forecast=workdayForecast(weather,winter-1)
+assert.equal(forecast.day,'2026-12-22')
+assert.equal(skyAt(30,{forecast}).temp,.5)
+assert.equal(skyAt(660,{forecast}).cover,21)
+assert.equal(skyAt(660,{forecast}).light,0)
+assert.ok(skyAt(240,{forecast}).light>0)
+assert.notEqual(day({...config,forecast}).energy,run.energy)
+assert.throws(()=>workdayForecast(weather,winter+12*3600000),/Invalid forecast/)
+const summer=Date.UTC(2026,6,1,5)
+assert.equal(workdayForecast(sampleForecast(summer),summer-1).points[0].ms,summer)
+weather.properties.timeseries.pop()
+assert.throws(()=>workdayForecast(weather,winter-1),/Incomplete/)
+weather.properties.timeseries[0].data.instant.details.cloud_area_fraction=101
+assert.throws(()=>workdayForecast(weather,winter-1),/Invalid hour/)
+console.log('Passed room isolation, heat balance, daylight, weather validation and interpolation checks')

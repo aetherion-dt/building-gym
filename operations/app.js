@@ -12,7 +12,7 @@ const fmt=n=>Math.round(n).toLocaleString(lang)
 const money=n=>(n<0?'−':'')+'₩'+fmt(Math.abs(n))
 const ppm=x=>Math.round(x)+' ppm'
 const time=$('time')
-const captions=[tr('Occupancy','재실','在室'),tr('Lighting','조명','照明'),tr('Air · CO₂','공기질 · CO₂','空気質 · CO₂'),tr('Booking','회의실 예약','会議室予約')]
+const captions=[tr('Occupancy','재실','在室'),tr('Lighting','조명','照明'),tr('Air · CO₂','공기질 · CO₂','空気質 · CO₂'),tr('Booking','회의실 예약','会議室予約'),tr('Room temperature','실내 온도','室温')]
 const roles=[tr('Operations','관리자','管理者'),tr('Investment','건물주 · 투자 분석','オーナー・投資分析')]
 const floors=['B1','1F','2F','3F',tr('All','전체','全階')]
 const preset=[
@@ -26,10 +26,10 @@ const tags=[
  [tr('In use','재실','在室'),tr('Empty','비어 있음','無人'),tr('Unknown','미상','不明')],
  [tr('Bright','높은 출력','高出力'),tr('Dimmed','감광','減光'),tr('Off','꺼짐','消灯')],
  ['≥ 920 ppm','700–919 ppm','< 700 ppm'],
- [tr('Booked','예약 중','予約済'),tr('Released','자동 해제','自動解放'),tr('Free','예약 없음','空き')]
+ [tr('Booked','예약 중','予約済'),tr('Released','자동 해제','自動解放'),tr('Free','예약 없음','空き')],['≥ 24 °C','20 – 24 °C','< 20 °C']
 ]
-const palette=[['#138576','#a8dcd4','#f0a14b'],['#f19e34','#fcd983','#91a9bc'],['#ea8150','#eac554','#55bcb1'],['#427ca9','#60c7ae','#c4d6e1']]
-const rules=[['smart',tr('Occupancy & daylight dimming','재실·자연광 감광','在室・昼光による調光')],['release',tr('Release unused rooms after 10 min','10분 미사용 시 예약 해제','10分間未使用で予約を解除')],['vent',tr('Demand-controlled ventilation','인원·CO₂에 따라 환기 조절','人数・CO₂に応じた換気')],['cloud',tr('Overcast sky','흐린 날씨','曇り空')]]
+const palette=[['#138576','#a8dcd4','#f0a14b'],['#f19e34','#fcd983','#91a9bc'],['#ea8150','#eac554','#55bcb1'],['#427ca9','#60c7ae','#c4d6e1'],['#e98854','#83cbc0','#75a7db']]
+const rules=[['conditioning',tr('Heating & cooling · 22 °C','냉난방 · 목표 22 °C','空調 · 目標22 °C')],['smart',tr('Occupancy & daylight dimming','재실·자연광 감광','在室・昼光による調光')],['release',tr('Release unused rooms after 10 min','10분 미사용 시 예약 해제','10分間未使用で予約を解除')],['vent',tr('Demand-controlled ventilation','인원·CO₂에 따라 환기 조절','人数・CO₂に応じた換気')],['cloud',tr('Overcast sky','흐린 날씨','曇り空')]]
 const fields=[
  ['cost',tr('Installation · ₩','초기 투자비 · 원','初期投資額 · ₩'),1500000,0,1e10],
  ['price',tr('Electricity · ₩/kWh','전력 단가 · 원/kWh','電力単価 · ₩/kWh'),160,0,10000],
@@ -58,7 +58,7 @@ function choose(id){
 }
 function recompute(){run=day(policy);graph();render()}
 function mode(i){
- stop();owner=!!i;$('desk').hidden=owner;$('owner').hidden=!owner;active('role',i)
+ stop();$('week').dispatchEvent(new Event('pauseArchive'));owner=!!i;$('desk').hidden=owner;$('owner').hidden=!owner;active('role',i)
  document.title=document.querySelector('h1').textContent=owner?tr('Is the lighting upgrade worth it?','조명 투자비를 회수할 수 있을까요?','照明への投資は回収できる？'):tr('Building operations in 3D','통합 3D 빌딩 운영실','3Dビル統合管理室')
  if(owner)investment();else render()
  if(location.protocol!=='file:'){
@@ -72,11 +72,11 @@ function graph(){
 }
 function render(){
  const s=run.history.get(room.id)[t],a=run.totals[t]
- const index=r=>[r.lost?2:r.people?0:1,r.output>60?0:r.output?1:2,r.co2>=920?0:r.co2>=700?1:2,r.reserved?0:r.returned?1:2][layer]
+ const index=r=>[r.lost?2:r.people?0:1,r.output>60?0:r.output?1:2,r.co2>=920?0:r.co2>=700?1:2,r.reserved?0:r.returned?1:2,r.temperature>=24?0:r.temperature>=20?1:2][layer]
  const colors=r=>palette[layer][index(r)]
  const ppl=n=>n==null?tags[0][2]:tr(n+(n===1?' person':' people'),n+'명',n+'人')
  const booked=r=>tags[3][r.reserved?0:r.returned?1:2]
- const values=r=>[ppl(r.people),r.output+'%',ppm(r.co2),booked(r)]
+ const values=r=>[ppl(r.people),r.output+'%',ppm(r.co2),booked(r),r.temperature.toFixed(1)+' °C']
  $('room').value=room.id
  active('floors',stack?4:room.f);active('metrics',layer)
  active('tour',room.id===52?preset.findIndex(p=>p[0]===t):-1)
@@ -95,9 +95,14 @@ function render(){
  s.returned?tr('No one arrived in 10 minutes. The room is free for another booking.','10분간 입실이 없어 예약을 해제했습니다. 다른 팀이 예약할 수 있습니다.','10分間入室がなかったため、予約を解除しました。'):s.lost?tr('Do not release a room without a reliable count.','인원이 불확실해 예약을 유지합니다.','人数が不明なため予約を維持します。'):s.reserved?tr('Reserved until ','예약 종료 시각 ','予約終了 ')+clock(t-t%60+60):tr('No active booking.','현재 예약이 없습니다.','現在予約はありません。')
  ]
  const tip=s.lost?tr('Signal loss · R52','R52 신호 끊김','R52 通信断'):tr('Selected room · ','선택 공간 · ','選択中の部屋 · ')+captions[layer]
+ const conditioning=s.hvac>0?tr('Heating','난방','暖房'):tr('Cooling','냉방','冷房')
+ const load=policy.conditioning?conditioning+' '+(Math.abs(s.hvac)/1000).toFixed(2)+' kW':tr('HVAC off','냉난방 끔','空調なし')
+ setText('thermal',load)
+ msg[4]=tr('Room heat gains ','실내 유입 열량 ','室内熱取得 ')+Math.round(s.gains)+' W · '+tr('Without heating or cooling ','냉난방이 없다면 ','空調なしの場合 ')+s.freeTemp.toFixed(1)+' °C'
  const detail='<b>'+tip+'</b>'+msg[layer]
  if($('explain').innerHTML!==detail)$('explain').innerHTML=detail
  const prompt=s.lost?tr('Assign a field check, then simulate repair.','점검을 배정하고 복구를 실행해 보세요.','点検を依頼し、復旧を試してください。'):
+ layer===4?tr('Compare the solid temperature trace with the dashed unconditioned room.','실내 온도 실선과 냉난방을 끈 경우의 점선을 비교하세요.','室温の実線と空調なしの破線を比較してください。'):
  layer===3?tr('Toggle automatic release to compare a booked room with an unused one.','예약 자동 해제를 껐다 켜고, 예약 상태와 조명 출력을 비교하세요.','自動解除を切り替えて予約状態と照明出力を比較します。'):
  layer===1?tr('Compare light output with dimming on and off.','감광을 껐다 켜고 방의 조명 전력과 하루 사용량을 비교하세요.','調光を切り替え、部屋の電力と1日の使用量を比較します。'):
  layer===2?tr('Toggle ventilation and compare CO₂ in the same room.','환기 조절을 껐다 켜고 같은 방의 CO₂를 비교하세요.','換気制御を切り替えて同じ部屋のCO₂を比較します。'):
@@ -113,6 +118,7 @@ function render(){
  $('incident').querySelector('span').textContent=repaired?tr('R52 · Signal restored ','R52 · 신호 복구 완료 ','R52 · 復旧済み ')+clock(policy.repair):task?tr('R52 · Check assigned ','R52 · 점검 배정 ','R52 · 点検依頼 ')+clock(task):tr('R52 · Sensor outage','R52 · 센서 이상','R52 · センサー異常')
  setText('fix',task?tr('Simulate repair','복구 모의 실행','復旧を試す'):tr('Assign check','점검 배정','点検を依頼'))
  $('legend').innerHTML=tags[layer].map((v,i)=>'<span><i style="background:'+palette[layer][i]+'"></i>'+v+'</span>').join('')
+ showSky();climateView()
  map.draw({room,stack,run,t,layer,colors,unit:r=>values(r)[layer]})
 }
 function investment(){
@@ -165,7 +171,7 @@ function init(){
   if(i===4){stack=true;map.reset();setText('zoom','＋');render()}
   else choose(room.f===i?room.id:rooms.find(r=>r.f===i).id)
  })
- tabs('metrics',captions.map((v,i)=>'<small>'+v+(i===1?'<em id="watt"></em>':i===2?'<em id="ach"></em>':'')+'</small><b id="m'+i+'"></b>'),i=>{layer=i;render()})
+ tabs('metrics',captions.map((v,i)=>'<small>'+v+(i===1?'<em id="watt"></em>':i===2?'<em id="ach"></em>':i===4?'<em id="thermal"></em>':'')+'</small><b id="m'+i+'"></b>'),i=>{layer=i;render()})
  for(const r of rooms)$('room').add(new Option(floors[r.f]+'  /  R'+r.id,r.id))
  $('room').onchange=()=>choose(+$('room').value)
  label('room',tr('Select room','공간 선택','部屋を選択'))
@@ -202,7 +208,7 @@ function init(){
  $('default').onclick=()=>{$('baseType').value='schedule';for(const [id,,v] of fields)$(id).value=v;investment()}
  setText('limits',tr('Booking hours assumes 100% output for the original reservation, including no-shows. All day assumes 100% from 08:00 to 19:00. Illustrative KRW scenario. Repeats the same 11-hour schedule on each operating day at a flat rate. Includes lighting only. HVAC, demand charges, tax and actual utility bills are excluded.','예약 시간 점등은 미사용 예약까지 포함해 원래 예약 시간에만 100% 출력, 종일 점등은 08~19시 내내 100% 출력입니다. 예시 단가와 하루 11시간의 운영 패턴을 매 운영일에 동일하게 적용합니다. 조명만 계산하며 냉난방·환기, 기본요금, 세금은 제외합니다. 실제 청구액과 다를 수 있습니다.','予約時点灯は未入室でも元の予約時間中は100%、終日点灯は8～19時に100%と仮定。同じ11時間の運用を毎稼働日に繰り返す定額単価の試算です。照明のみが対象で、空調・換気・基本料金・税金は含みません。実際の請求額とは異なります。'))
  $('about').querySelector('summary').textContent=tr('What is real and how are results calculated?','실제 데이터와 모의 운영의 차이 · 계산 방법','実データとシミュレーションの違い・計算方法')
- setText('methods',tr('TalTech IFC outlines, walls and openings cover 115 spaces. Only the 24 colored rooms are modeled. People, fixtures, height, weather, reservations and faults are synthetic. Two simulated counters must agree. Unknown occupancy holds lights at full output and prevents release. A 30 W light scales linearly with output. A single well-mixed volume per room uses 420 ppm outdoors, 3 m height, 0.005 L/s of CO₂ per occupant and 0.5, 3 or 6 air changes per hour. The 920 ppm control trigger is an example. No live devices. Repair and task actions last only in this tab until reload.','탈린공대 IFC에서 115개 공간의 윤곽·벽·개구부를 가져왔습니다. 색을 입힌 24개 공간만 계산합니다. 인원·조명 배치·높이·날씨·예약·장애는 모의 조건입니다. 두 계수기가 일치해야 인원을 확정하며 신호 미상 시 자동 소등과 예약 해제를 보류합니다. 조명 한 개의 최대 전력은 30 W이며 출력에 비례합니다. 방마다 공기가 고르게 섞인다고 가정하고 외기 420 ppm, 높이 3 m, 1인당 CO₂ 발생량 0.005 L/s, 시간당 환기 0.5·3·6회를 적용합니다. 920 ppm은 모의 제어 기준입니다. 실제 설비와 연결되지 않으며 점검과 복구는 새로고침 시 초기화됩니다.','TalTechのIFCに基づく115区画のうち、色付きの24室のみを計算。人数、照明配置、高さ、天候、予約、障害は模擬条件です。カウンター2台が一致しない場合は消灯と予約解除を保留。1灯30 Wで出力に比例すると仮定します。各室は完全混合、外気420 ppm、高さ3 m、1人あたりCO₂発生量0.005 L/s、毎時換気回数0.5・3・6回。920 ppmは制御例です。実機接続はなく、再読み込みで作業と復旧はリセットされます。'))
+ setText('methods',tr('TalTech IFC outlines, walls and openings cover 115 spaces. Only the 24 colored rooms are modeled. People, fixtures, height, default weather, reservations and faults are synthetic. Two simulated counters must agree. Unknown occupancy holds lights at full output and prevents release. A 30 W light scales linearly with output. A single well-mixed volume per room uses 420 ppm outdoors, 3 m height, 0.005 L/s of CO₂ per occupant and 0.5, 3 or 6 air changes per hour. The 920 ppm control trigger is an example. No live devices. Repair and task actions last only in this tab until reload.','탈린공대 IFC에서 115개 공간의 윤곽·벽·개구부를 가져왔습니다. 색을 입힌 24개 공간만 계산합니다. 인원·조명 배치·높이·기본 날씨·예약·장애는 모의 조건입니다. 두 계수기가 일치해야 인원을 확정하며 신호 미상 시 자동 소등과 예약 해제를 보류합니다. 조명 한 개의 최대 전력은 30 W이며 출력에 비례합니다. 방마다 공기가 고르게 섞인다고 가정하고 외기 420 ppm, 높이 3 m, 1인당 CO₂ 발생량 0.005 L/s, 시간당 환기 0.5·3·6회를 적용합니다. 920 ppm은 모의 제어 기준입니다. 실제 설비와 연결되지 않으며 점검과 복구는 새로고침 시 초기화됩니다.','TalTechのIFCに基づく115区画のうち、色付きの24室のみを計算。人数、照明配置、高さ、初期の天候、予約、障害は模擬条件です。カウンター2台が一致しない場合は消灯と予約解除を保留。1灯30 Wで出力に比例すると仮定します。各室は完全混合、外気420 ppm、高さ3 m、1人あたりCO₂発生量0.005 L/s、毎時換気回数0.5・3・6回。920 ppmは制御例です。実機接続はなく、再読み込みで作業と復旧はリセットされます。'))
  const links=['occupancy-engine/','building-gym/lighting/studio.html','building-failure-lab/air-replay/','room-intelligence/campus/twin/']
  $('related').innerHTML=links.map((path,i)=>'<a href="https://labs.atrn.ai/demo/'+path+'?lang='+lang+'">'+[captions[0],captions[1],tr('Air quality · PM₂.₅','공기질 · PM₂.₅','空気質 · PM₂.₅'),captions[3]][i]+' →</a>').join('')
  try{
@@ -212,16 +218,18 @@ function init(){
   if(prev&&Number.isInteger(prev.t)&&prev.t>=0&&prev.t<=660){
    t=prev.t
    room=rooms.find(r=>r.id===prev.id)||room
-   layer=[0,1,2,3].includes(prev.layer)?prev.layer:0
+   layer=[0,1,2,3,4].includes(prev.layer)?prev.layer:0
    stack=prev.stack===true
    for(const [id] of rules)if(typeof prev.policy?.[id]==='boolean')$(id).checked=policy[id]=prev.policy[id]
    if(Number.isInteger(prev.policy?.repair)&&prev.policy.repair>=362&&prev.policy.repair<400)policy.repair=prev.policy.repair
    if(Number.isInteger(prev.task)&&prev.task>=362&&prev.task<400)task=prev.task
+   policy.seed=archiveSeed(prev.policy?.seed)
+   if(prev.policy?.forecast)policy.forecast=storedForecast()
    run=day(policy)
    if(prev.base==='full')$('baseType').value='full'
    fields.forEach(([id],i)=>{if(typeof prev.values?.[i]==='string')$(id).value=prev.values[i]})
   }
  }catch{}
- graph();mode(url.searchParams.get('role')==='owner'?1:0)
+ setupEnvironment();showSky();graph();mode(url.searchParams.get('role')==='owner'?1:0)
 }
 init()

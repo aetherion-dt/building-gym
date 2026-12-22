@@ -3,12 +3,62 @@
 const rooms=levels.flatMap((l,f)=>l.rooms.filter(r=>r.size).map(r=>({...r,f})))
 const lengthMinutes=660
 const clock=t=>String(8+Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')
-const defaults=()=>({smart:true,release:true,vent:true,cloud:false,fault:true,repair:null,extra:0})
-function solar(r,t,cloud){
- const az=95+t*170/660
- const height=Math.sin(Math.PI*(t+40)/740)
- const gain=r.rays.flat().reduce((v,[d,a,w])=>v+w*(.25+Math.max(0,Math.cos((az-a)*Math.PI/180)))*Math.exp(-d/5),0)
- return Math.min(.7,gain/r.fixtures*height)*(cloud ? .35 : 1)
+const defaults=()=>({smart:true,release:true,vent:true,cloud:false,conditioning:true,fault:true,repair:null,extra:0})
+// 08:00–19:00 local time. The forecast supplies weather, not indoor measurements.
+function workdayForecast(data,now){
+ const meta=data?.properties?.meta,updated=Date.parse(meta?.updated_at)
+ const hour=3600000
+ if(!Number.isFinite(updated)||updated>now+600000||now-updated>12*hour||
+    meta.units?.cloud_area_fraction!=='%'||meta.units?.air_temperature!=='celsius')throw Error('Invalid forecast')
+ const fmt=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Tallinn',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'})
+ const local=ms=>{
+  const parts=Object.fromEntries(fmt.formatToParts(ms).map(p=>[p.type,p.value]))
+  return [parts.year+'-'+parts.month+'-'+parts.day,+parts.hour]
+ }
+ const [date,h]=local(now)
+ // Use the next calendar date across both daylight-saving transitions.
+ const wanted=h<=8?date:new Date(Date.parse(date+'T00:00:00Z')+24*hour).toISOString().slice(0,10)
+ const points=[]
+ for(const row of data.properties.timeseries){
+  const ms=Date.parse(row.time)
+  if(!Number.isFinite(ms)||ms%hour!==0)continue
+  const [day,hh]=local(ms)
+  if(day!==wanted||hh<8||hh>19)continue
+  const {air_temperature:temp,cloud_area_fraction:cover}=row.data.instant.details
+  if(!Number.isFinite(temp)||Math.abs(temp)>80||!Number.isFinite(cover)||cover<0||cover>100||points[hh-8])throw Error('Invalid hour')
+  points[hh-8]={ms,temp,cover}
+ }
+ for(let j=0;j<12;j++)if(!points[j]||(j&&points[j].ms-points[j-1].ms!==hour))throw Error('Incomplete workday')
+ return {updated,day:wanted,points}
+}
+function skyAt(t,policy){
+ const f=policy.forecast
+ if(!f){
+  const altitude=57*Math.sin(Math.PI*(t+40)/740)
+  return {temp:13+7*Math.sin(Math.PI*(t-85)/720),cover:policy.cloud?100:0,az:95+t*170/660,altitude,light:Math.sin(Math.PI*(t+40)/740)}
+ }
+ const i=Math.min(10,Math.floor(t/60)),a=f.points[i],b=f.points[i+1],u=t/60-i
+ const date=new Date(a.ms+u*3600000),rad=Math.PI/180
+ const n=1+Math.floor((date-Date.UTC(date.getUTCFullYear(),0,1))/86400000)
+ const phase=rad*360*(n-81)/364
+ const correction=9.87*Math.sin(2*phase)-7.53*Math.cos(phase)-1.5*Math.sin(phase)
+ const lat=59.4*rad,decl=23.44*rad*Math.sin(rad*360*(n-81)/365)
+ const angle=(date.getUTCHours()+date.getUTCMinutes()/60+24.67/15+correction/60-12)*15*rad
+ const vertical=Math.sin(lat)*Math.sin(decl)+Math.cos(lat)*Math.cos(decl)*Math.cos(angle)
+ const east=-Math.cos(decl)*Math.sin(angle),north=Math.cos(lat)*Math.sin(decl)-Math.sin(lat)*Math.cos(decl)*Math.cos(angle)
+ return {temp:a.temp+(b.temp-a.temp)*u,cover:a.cover+(b.cover-a.cover)*u,altitude:Math.asin(vertical)/rad,az:(Math.atan2(east,north)/rad+360)%360,light:Math.max(0,vertical)}
+}
+function exposure(r,sky){
+ const gain=r.rays.flat().reduce((v,[d,a,w])=>v+w*(.25+Math.max(0,Math.cos((sky.az-a)*Math.PI/180)))*Math.exp(-d/5),0)
+ return Math.min(.7,gain/r.fixtures*sky.light)*(1-.0065*sky.cover)
+}
+// Exact one-minute update for a lumped thermal mass. W, J/K and degrees Celsius.
+function heatStep(room,indoor,outdoor,ach,occupants,watts,daylight,conditioning){
+ const loss=room.area*(.65+1.2*1005*3*ach/3600)
+ const gains=occupants*75+watts+room.area*daylight*34
+ const hvac=conditioning?Math.max(-90,Math.min(90,(22-indoor)*28))*room.area:0
+ const net=gains+hvac-loss*(indoor-outdoor)
+ return {next:indoor+net*(-Math.expm1(-60*loss/(room.area*110000)))/loss,hvac,gains}
 }
 function stepAir(ppm,count,volume,ach){
  const k=ach/60
@@ -16,10 +66,13 @@ function stepAir(ppm,count,volume,ach){
 }
 function day(policy){
  const history=new Map()
+ const sky=Array.from({length:lengthMinutes+1},(_,i)=>skyAt(i,policy))
  const totals=Array.from({length:lengthMinutes+1},()=>({watts:0,scheduled:0,people:0,unknown:0,returned:0,peak:0,kept:0}))
  const full=rooms.reduce((n,r)=>n+r.fixtures*30,0)
  for(const r of rooms){
-  let co2=510,baseCO2=510,empty=0,ever=false,returned=false
+  const seed=policy.seed?.room===r.id?policy.seed:null
+  let temperature=seed?.temperature??21,freeTemp=temperature
+  let co2=seed?.co2??510,baseCO2=co2,empty=0,ever=false,returned=false
   const series=[]
   for(let t=0;t<=lengthMinutes;t++){
    const hour=Math.floor(t/60)+8, m=t%60, key=r.index
@@ -34,12 +87,15 @@ function day(policy){
    empty=people===0?empty+1:0
    if(policy.release&&scheduled&&!ever&&empty>=10&&m>=10)returned=true
    const reserved=scheduled&&!returned
-   const daylight=solar(r,t,policy.cloud)
+   const daylight=exposure(r,sky[t])
    const output=!policy.smart||lost?100:people===0?(reserved?30:0):Math.max(15,85-Math.round(daylight*100))
    const watts=r.fixtures*30*output/100
    const ach=!policy.vent ? .5:lost||co2>=920?6:people?3:.5
-   const state={t,people,lost,returned,reserved,output,watts,ach,daylight,co2,baseCO2}
+   const thermal=heatStep(r,temperature,sky[t].temp,ach,occupants,watts,daylight,policy.conditioning)
+   const state={temperature,freeTemp,hvac:thermal.hvac,gains:thermal.gains,t,people,lost,returned,reserved,output,watts,ach,daylight,co2,baseCO2}
    series.push(state)
+   freeTemp=heatStep(r,freeTemp,sky[t].temp,ach,occupants,watts,daylight,false).next
+   temperature=thermal.next
    const a=totals[t]
    a.scheduled+=scheduled?r.fixtures*30:0;a.watts+=watts;a.unknown+=Number(lost);a.people+=people??0
    a.returned+=Number(returned);a.kept+=Number(reserved);a.peak=Math.max(a.peak,co2)
@@ -51,7 +107,7 @@ function day(policy){
  const energy=totals.slice(0,-1).reduce((s,a)=>s+a.watts,0)/60000
  const base=full*lengthMinutes/60000
  const calendar=totals.slice(0,-1).reduce((s,a)=>s+a.scheduled,0)/60000
- return {history,totals,full,base,calendar,energy,saved:base-energy}
+ return {sky,history,totals,full,base,calendar,energy,saved:base-energy}
 }
 function economics(saved,cost,price,days,service,rate){
  const gross=saved*days*price,net=gross-service

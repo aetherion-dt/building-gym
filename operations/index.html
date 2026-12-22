@@ -12,31 +12,33 @@
 <div class="heading"><div><small>TALTECH　 /　 IFC　 <span id="sim"></span></small><h1></h1></div><div class="tabs" id="role"></div></div>
 <section id="desk">
 <div id="tour"></div><p id="prompt"></p>
+<div id="weatherBox"><b id="skyName"></b><span id="weatherValues"></span><small id="metStatus" role="status"></small><button id="met"></button><details><summary>MET Norway · CC BY 4.0</summary><span id="weatherNote"></span> <a href="https://api.met.no/weatherapi/locationforecast/2.0/documentation">Locationforecast</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></details></div>
 <div class="layout">
 <div class="scene">
 <div class="toolbar"><div class="tabs" id="floors"></div><div class="right"><button id="rotate" aria-label="Rotate">↻</button><button id="zoom">＋</button><button id="reset">⌂</button></div></div>
 <div class="stage"><canvas id="map" role="img"></canvas><div id="legend"></div></div>
+<div id="compareTrace" hidden><div><small id="curveNow"></small><small id="curveBase"></small></div><svg viewBox="0 0 660 64" preserveAspectRatio="none" id="climatePlot" aria-hidden="true"></svg></div>
 <div class="timeline"><div class="time"><button id="play">▶</button><strong id="at"></strong><small id="playNote"></small><span id="power"></span></div>
 <div class="rail"><svg id="spark" viewBox="0 0 660 40" preserveAspectRatio="none" aria-hidden="true"></svg><input id="time" type="range" min="0" max="660" step="1" value="90"></div>
 <div class="ticks"></div></div>
 </div>
 <aside>
 <div class="roomHead"><select id="room"></select><span id="area"></span></div>
-<div id="metrics"></div>
+<div id="seedInfo" hidden><span id="seedLabel"></span><button id="removeSeed"></button></div><div id="metrics"></div>
 <div id="explain"></div>
 <div id="incident" hidden><span></span><button id="fix"></button></div>
 <div id="rules"></div><div id="delta" role="status"></div>
 </aside>
 </div>
-</section>
+<div id="week" data-week="operations" translate="no"></div></section>
 <section id="owner" hidden>
-<div id="compare"></div>
+<p id="costSky"></p><div id="compare"></div>
 <div class="layout"><article id="profit"></article><aside id="inputs"></aside></div>
 <div id="limits"></div>
 </section>
-<details id="about"><summary></summary><div id="methods"></div></details>
+<details id="about"><summary></summary><div id="methods"></div><p id="heatMethod"></p></details>
 <div id="related"></div>
 <footer>TalTech IFC · <a href="NOTICE.md">SmartlivingEPC · CC BY 4.0</a>　<a href="https://github.com/aetherion-dt/building-gym/tree/main/operations">GitHub ↗</a></footer>
 </main>
-<script src="geometry.js"></script><script src="model.js"></script><script src="map.js"></script><script src="app.js"></script>
+<script src="geometry.js"></script><script src="model.js"></script><script src="map.js"></script><script src="measurements.js"></script><script src="environment.js"></script><script src="app.js"></script><script src="history-view.js"></script>
 </body></html>

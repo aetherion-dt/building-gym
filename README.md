@@ -8,6 +8,8 @@
 
 [Explore 24 simulated rooms](https://labs.atrn.ai/demo/building-gym/operations/) · [Lighting investment calculator](https://labs.atrn.ai/demo/building-gym/operations/?role=owner) · [Model, tests and limits](operations/README.md)
 
+Select **Room temperature** to compare a 22 °C controller with heating and cooling switched off. **Load Tallinn forecast** brings hourly outdoor temperature and cloud cover into the lighting and room models. Open [TalTech sensor replay](https://labs.atrn.ai/demo/building-gym/operations/#week) to test a recorded temperature and CO₂ pair as a starting condition in one room. [Measurement sources and coverage](operations/SOURCES.md).
+
 Switch between occupancy, room bookings, lighting and CO₂ on one TalTech IFC model. Follow a missed booking or a sensor outage, then compare daily lighting energy and five-year net present value against two baselines. The control scenarios and costs are simulated.
 
 [![TalTech floor view with room occupancy, ventilation and lighting demand](docs/operations.png)](https://labs.atrn.ai/demo/building-gym/operations/)
