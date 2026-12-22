@@ -60,19 +60,20 @@ footer{color:#475e71;font-size:14px;margin-top:16px}
 }
 #trials{display:flex;gap:5px;margin:10px 0}#trials button{cursor:pointer;font:600 14px system-ui;flex:1;background:white;border-radius:9px;color:#18534f;border:1px solid #b8cfcd;min-height:44px}#trials button[aria-pressed=true]{background:#086958;color:white}#impact{padding:10px 13px;background:#eef6f5;color:#174e48;border-radius:10px;font-size:15px}
 </style>
-<a data-campus-entry href="lighting/studio.html" style="display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:8px 16px;box-sizing:border-box;background:#064f50;color:#fff;font:600 15px/1.4 system-ui;text-decoration:none;border-radius:10px;margin:8px 0"><span>세계 10곳 · 3D 조명 스튜디오 / Lighting Studio</span><span aria-hidden="true">→</span></a><main><header><b>AETHERION / BUILDING GYM</b><span>SYNTHETIC · 168 HOURS</span></header>
+<main class="gym"><header><b>AETHERION / BUILDING GYM</b><span>SYNTHETIC · 168 HOURS</span></header>
 <h1>HVAC energy and comfort</h1>
-<div id="trials" aria-label="Compare operating conditions"><button data-test="0">Summer</button><button data-test="1">Winter · 2 kW</button><button data-test="2">Sensor outage</button></div>
+<div class="workbench"><div class="totals"><div id="trials" aria-label="Compare operating conditions"><button data-test="0">Summer</button><button data-test="1">Winter · 2 kW</button><button data-test="2">Sensor outage</button></div>
 <div class="metric head"><span>POLICY</span><span>ENERGY · kWh</span><span>DISCOMFORT · h</span></div>
 <section class="metric gold" id="base"></section><section class="metric mint" id="aware"></section>
-<div id="impact" aria-live="polite"></div><p id="status" role="status"></p>
+</div>
 <section class="plot"><div class="row"><h2>Simulated room temperature · °C</h2><small>COMFORT BAND · 20–24 °C</small></div>
-<svg id="chart" role="img" aria-label="Simulated hourly room temperatures from Monday to Sunday"></svg>
+<svg id="chart" preserveAspectRatio="none" role="img" aria-label="Simulated hourly room temperatures from Monday to Sunday"></svg>
 <div class="legend"><span class="gold key">Always on</span><span class="mint key">Occupancy</span><span class="bar">Occupied hours</span></div></section>
+<div class="outcome"><div id="sensorDelta"></div><div id="impact" aria-live="polite"></div><p id="status" role="status"></p></div></div>
 <div class="controls"><label>WEATHER<select id="weather"><option value="summer">Summer</option><option value="winter">Winter</option></select></label>
 <label>PRESENCE SIGNAL<select id="sensor"><option value="online">Online</option><option value="morning">Lost 05–11 daily</option><option value="offline">Offline</option></select></label><label>TEMP SIGNAL<select id="temperature"><option value="online">Online</option><option value="morning">Lost 05–11 daily</option><option value="offline">Offline</option></select></label><label>SEED<input id="seed" type="number" min="0" max="4294967295" required value="42"></label>
 <label>THERMAL LIMIT · kW<input id="limit" type="number" required min="0" max="20" step=".5" value="6"></label></div>
-<footer>Always on targets 21–23 °C. Occupancy widens the range to 16–29 °C while empty. Discomfort counts occupied hours ending outside 20–24 °C. Try winter at 2 kW to see insufficient heating capacity.</footer></main>
+<footer>Always on targets 21–23 °C. Occupancy widens the range to 16–29 °C while empty. Discomfort counts occupied hours ending outside 20–24 °C. Try winter at 2 kW to see insufficient heating capacity.</footer><a data-campus-entry href="lighting/studio.html" style="display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:8px 16px;box-sizing:border-box;background:#064f50;color:#fff;font:600 15px/1.4 system-ui;text-decoration:none;border-radius:10px;margin:8px 0"><span>세계 10곳 · 3D 조명 스튜디오 / Lighting Studio</span><span aria-hidden="true">→</span></a></main>
 <link rel="stylesheet" href="common/spatial.css">
 <link rel="stylesheet" href="climate-view.css">
 <script src="common/orbit.js"></script>
@@ -92,6 +93,7 @@ function draw(){
   const [w,p,s]=trials[i]
   button.setAttribute('aria-pressed',w===$('weather').value&&p===+$('limit').value&&s===$('sensor').value&&$('temperature').value==='online')
  })
+ $('sensorDelta').innerHTML=''
  const valid=['seed','limit'].every(id=>$(id).checkValidity())
  if(!valid){
    window.hourlyView?.(null)
@@ -116,7 +118,9 @@ function draw(){
  if(tempMissingHours) $('status').textContent+=' · Temperature unknown '+tempMissingHours+' h (blue). Both policies suspend HVAC until the next valid reading.'
  if(missingHours || tempMissingHours){
    for(const [id,r,ref] of [['base',a,online.baseline],['aware',b,online.occupancy]]){
-     $(id).innerHTML+='<small>vs both online: '+signed(+(r.kWh-ref.kWh).toFixed(2))+' kWh · '+signed(r.discomfort-ref.discomfort)+' h discomfort</small>'
+     const compact=window.matchMedia?.('(max-width:619px) and (max-height:610px)').matches
+     const target=compact?$('sensorDelta'):$(id)
+     target.innerHTML+='<small>'+(compact?'<b>'+(id==='base'?'Always on':'Occupancy')+'</b> · ':'')+'vs both online: '+signed(+(r.kWh-ref.kWh).toFixed(2))+' kWh · '+signed(r.discomfort-ref.discomfort)+' h discomfort</small>'
    }
  }
  const svg=$('chart'),w=Math.max(280,svg.clientWidth),dx=(w-34)/168

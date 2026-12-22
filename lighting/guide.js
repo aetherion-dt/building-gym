@@ -43,15 +43,61 @@
  function powerChange(){return '선택 공간 전력 '+num(before.kw*1000)+' → '+num(lastImpact[2]*1000)+' W'}
  function changeDay(){return '하루 '+num(before.energy)+' → '+num(energy())+' kWh · '+num(Math.abs(before.energy-energy()))+' kWh '+(energy()>before.energy?'증가':energy()<before.energy?'감소':'변화 없음')}
  const bar=by('walk')
+ // Keep the original controls and their handlers together with the live scene.
+ const desk=by('tourDesk')
+ let restoreScene,restoreControl,returnY
+ function place(el,parent){
+  const marker=document.createComment('')
+  el.before(marker);parent.append(el)
+  return ()=>marker.replaceWith(el)
+ }
+ function meter(){
+  if(!desk?.open)return
+  by('walkW').textContent=num(lastImpact[2]*1000)+' W'
+  by('walkRoom').textContent=by('hh').textContent
+ }
+ if(desk){
+  new MutationObserver(meter).observe(by('metrics'),{childList:true})
+  const lang=document.documentElement.lang
+  by('moreLighting').textContent=lang==='ko'?'다른 조명 데모 ↓':lang==='ja'?'他の照明デモ ↓':'More lighting demos ↓'
+  const words=lang==='ko'?['모의 시각','공간 전력','창가','안쪽','자연광','조명 출력']:
+   lang==='ja'?['模擬時刻','室内電力','窓側','奥側','昼光','照明出力']:['Local time (sim.)','Room power','Window','Interior','Daylight','Output']
+  by('walkRoom').before(document.createElement('small'))
+  by('walkRoom').previousElementSibling.textContent=words[0]
+  by('walkW').before(document.createElement('small'))
+  by('walkW').previousElementSibling.textContent=words[1]
+  const report=by('lightReadout')
+  report.innerHTML='<div><span></span><span>'+words[4]+'</span><span>'+words[5]+'</span></div>'+
+   words.slice(2,4).map(w=>'<div><b>'+w+'</b><span></span><strong></strong><i></i></div>').join('')
+  window.showWalkLight=values=>values.forEach(([lux,output],i)=>{
+   const cells=report.children[i+1].children
+   cells[1].textContent=lux+' lx'
+   cells[2].textContent=output+'%'
+   cells[3].style.setProperty('--output',output+'%')
+  })
+  desk.oncancel=e=>{e.preventDefault();finish(false)}
+ }
  function point(){
   target.focus({preventScroll:true})
-  target.scrollIntoView({block:'center'})
+  if(desk)return
+  const box=target.getBoundingClientRect()
+  const available=bar.getBoundingClientRect().top-16
+  if(box.top<16||box.bottom>available)
+   window.scrollBy({top:box.top-Math.max(16,(available-box.height)/2),behavior:'instant'})
  }
  function show(){
   target?.classList.remove('guided')
+  restoreControl?.()
   done=false
   const [selector,task]=steps[index]
   target=document.querySelector(selector)
+  if(desk){
+   if(index===2&&sunMap)by('mapMode').click()
+   const control=target.closest('label')||target.closest('#cases')||target
+   restoreControl=place(control,by('walkAction'))
+   by('walkProgress').style.width=100*(index+1)/steps.length+'%'
+   meter()
+  }
   target.classList.add('guided')
   by('step').textContent=(index+1)+' / '+steps.length
   by('task').textContent=task
@@ -62,29 +108,40 @@
  }
  function finish(end){
   index=-1;target?.classList.remove('guided');bar.hidden=true
+  if(desk){
+   restoreControl?.();restoreControl=null
+   restoreScene();desk.close();schedule()
+  }
   by('startWalk').textContent='다시 체험'
   by('tourIntro').hidden=false
   by('tourText').textContent=end?'체험 완료 · 아래에서 현재 설정을 A로 저장하고 다른 조건과 비교해 보세요.':'직접 조건을 바꿔 보세요. 가이드는 언제든 다시 시작할 수 있습니다.'
   const dest=end?by('impact'):by('startWalk')
-  dest.scrollIntoView({block:'start'});(end?by('keepA'):dest).focus({preventScroll:true})
+  if(end)dest.scrollIntoView({block:'start',behavior:'instant'})
+  else window.scrollTo({top:returnY,behavior:'instant'});
+  (end?by('keepA'):dest).focus({preventScroll:true})
  }
  by('startWalk').onclick=()=>{
+  returnY=scrollY
   if(twin){
    if(drill)by('restore').click()
    stop();choose(lookup.get(45))
    if(sunMap)by('mapMode').click()
+   view='single';home();sync()
+   restoreScene=place(cv.closest('.stage'),desk)
+   desk.prepend(cv.closest('.stage'))
+   desk.showModal()
   }else{
    if(user)by('role').click()
    by('floors').value='20';by('mode').value='smart';by('hardware').selectedIndex=0
    by('hour').value='14';by('weather').value='sun';by('outage').checked=by('unknown').checked=false
    floors();reset()
   }
-  by('tourIntro').hidden=true;bar.hidden=false;index=0;show()
+  by('tourIntro').hidden=!desk;bar.hidden=false;index=0;show()
  }
  by('locate').onclick=point
  by('quit').onclick=()=>finish(false)
  by('advance').onclick=()=>{if(done){if(++index===steps.length)finish(true);else show()}}
- document.addEventListener('keydown',e=>{if(index>=0&&e.key==='Escape')finish(false)})
+ document.addEventListener('keydown',e=>{if(!desk&&index>=0&&e.key==='Escape')finish(false)})
  const matches=e=>index>=0&&target.contains(e.target)&&e.type===(target.tagName==='BUTTON'?'click':'change')
  for(const event of ['click','change']){
   document.addEventListener(event,e=>{if(matches(e))before=record()},true)
@@ -92,7 +149,9 @@
    if(!matches(e))return
    const [,task,ok,result]=steps[index]
    done=ok()
-   by('task').textContent=done?result():task
+   const withChart=desk&&index===0&&by('lightReadout').offsetHeight
+   const answer=withChart?(document.documentElement.lang==='ko'?'창가에는 햇빛이 더 많이 들어와 조명 출력이 낮아집니다.':document.documentElement.lang==='ja'?'窓側は昼光が多いため、照明の出力が下がります。':'Daylight is stronger near the window, so those lights dim further.'):null
+   by('task').textContent=done?(answer||result()):task
    by('advance').disabled=!done
    by('locate').hidden=done
    if(done)by('advance').focus({preventScroll:true})

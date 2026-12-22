@@ -137,7 +137,7 @@
    flow.setAttribute('aria-pressed',String(moving))
    toggle(true)
    new MutationObserver(update).observe(document.querySelector('#hourlyView b'),{childList:true})
-   new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;update()}).observe(stage)
+   new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;update()}).observe(stage.children[1])
    motion.addEventListener('change',()=>setFlow(!motion.matches))
  }
  window.climateView=(data,records)=>{
