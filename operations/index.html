@@ -18,8 +18,10 @@
 <div class="layout">
 <div class="scene"><div id="trialNav" hidden><button id="returnReview"></button><small id="trialEffect"></small><div id="compareDelay" class="tabs"></div></div>
 <div class="toolbar"><div class="tabs" id="floors"></div><div class="right"><button id="rotate" aria-label="Rotate">↻</button><button id="zoom">＋</button><button id="reset">⌂</button></div></div>
-<div class="stage"><canvas id="map" role="img"></canvas><div id="legend"></div></div>
+<div class="stage"><canvas id="map" role="img" tabindex="0"></canvas>
+<div class="mapZoom"><button id="nearer">+</button><button id="farther">−</button></div><div id="legend"></div></div>
 <div id="compareTrace" hidden><div><small id="curveNow"></small><small id="curveBase"></small></div><svg viewBox="0 0 660 64" preserveAspectRatio="none" id="climatePlot" aria-hidden="true"></svg></div>
+<div id="roomReading"><b id="readRoom"></b><span id="readCount"></span><span id="readCO2"></span><span id="readACH"></span></div>
 <div class="timeline">
 <div class="time">
 <button id="play">▶</button>
@@ -55,5 +57,5 @@
 <div id="related"></div>
 <footer><span id="sceneCredit">TalTech IFC · <a href="NOTICE.md">SmartlivingEPC · CC BY 4.0</a></span>　<a href="https://github.com/aetherion-dt/building-gym/tree/main/operations">GitHub ↗</a></footer>
 </main>
-<script src="geometry.js"></script><script src="model.js"></script><script src="map.js"></script><script src="measurements.js"></script><script src="environment.js"></script><script src="energy.js"></script><script src="season-data.js"></script><script src="validation-data.js"></script><script src="seasons.js"></script><script src="monitor.js"></script><script src="idle-lighting.js"></script><script src="../campus/fleet.js"></script><script src="portfolio.js"></script><script src="review.js"></script><script src="calendar-data.js"></script><script src="evidence.js"></script><script src="app.js"></script><script src="history-view.js"></script>
+<script src="geometry.js"></script><script src="model.js"></script><script src="orbit.js"></script><script src="furniture.js"></script><script src="map.js"></script><script src="measurements.js"></script><script src="environment.js"></script><script src="energy.js"></script><script src="season-data.js"></script><script src="validation-data.js"></script><script src="seasons.js"></script><script src="monitor.js"></script><script src="idle-lighting.js"></script><script src="../campus/fleet.js"></script><script src="portfolio.js"></script><script src="review.js"></script><script src="calendar-data.js"></script><script src="evidence.js"></script><script src="app.js"></script><script src="history-view.js"></script>
 </body></html>

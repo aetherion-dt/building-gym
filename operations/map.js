@@ -3,8 +3,16 @@
 const layouts={"1":[2.5,4.93,90,1],"5":[8.489,14.617,90,1],"14":[-5.665,9.742,90,1],"27":[-18.222,0.726,90,1],"33":[-19.043,-10.29,90,1],"52":[-17.232,0.906,0,1],"60":[-19.06,-10.01,90,1],"66":[-4.604,-7.488,90,1],"68":[-19.37,-19.71,0,1],"70":[-13.093,-20.026,90,1],"72":[-4.604,-18.777,90,1],"75":[-19.6,17.15,0,0.78],"78":[-13.089,11.085,90,1],"79":[-18.42,9.955,0,1],"81":[-15.795,2.276,90,1],"90":[-18.14,-20.12,0,1],"91":[-10.534,-20.114,90,1],"94":[-8.68,7.79,90,0.78],"95":[-17.15,-12.25,0,0.64],"97":[-20.61,-21.07,90,1],"106":[-15.942,-5.908,0,1],"109":[-17.15,2.45,90,1],"113":[-16.66,11.115,90,1]}
 function floorMap(canvas,select){
  const g=canvas.getContext('2d')
- let yaw=-.39,pitch=.73,close=false,drag=null,hits=[],last,raf
+ let close=false,hits=[],last,raf
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+ const rad=Math.PI/180
+ const home={target:[0,0,0],pitch:Math.asin(.73)/rad,yaw:.39/rad,span:[70,50],distance:80,panLimit:38,perspective:false}
+ const orbit=createOrbit(canvas,home,()=>{if(last)draw(last)},(_,point)=>{
+  const [x,y]=point
+  const hit=hits.find(h=>g.isPointInPath(h.path,x*canvas.width/canvas.clientWidth,y*canvas.height/canvas.clientHeight))
+  if(hit){close=false;select(hit.id)}
+ })
+ canvas.addEventListener('pointerdown',()=>cancelAnimationFrame(raf))
  const key=(i)=>['B1','1F','2F','3F'][i]
  function draw(s){
   last=s
@@ -15,13 +23,24 @@ function floorMap(canvas,select){
   if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){canvas.width=Math.round(w*d);canvas.height=Math.round(h*d)}
   g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h)
   g.lineCap=g.lineJoin='round';hits=[]
-  const cs=Math.cos(yaw),sn=Math.sin(yaw),k=stack ? .36 : pitch,up=Math.sqrt(1-k*k)
+  const view=orbit.view()
+  const yaw=-view.yaw*rad,pitch=Math.sin(rad*view.pitch)
+  const cs=Math.cos(yaw),sn=Math.sin(yaw),k=stack ? Math.max(.20,pitch-.37) : pitch,up=Math.sqrt(1-k*k)
   const project=([x,y],z)=>[cs*x-sn*y,-k*(sn*x+cs*y)-z*up]
   const which=stack?[0,1,2,3]:[room.f],z=i=>stack?i*18:0
-  const points=close&&!stack?room.p.flatMap(v=>[project(v,-.35),project(v,2.5)]):which.flatMap(i=>levels[i].base.flatMap(a=>a.map(v=>project(v,z(i)))))
-  const bounds=[0,1].map(i=>{const a=points.map(p=>p[i]);return [Math.min(...a),Math.max(...a)]})
-  const scale=Math.min((w-(stack?75:32))/(bounds[0][1]-bounds[0][0]),(h-65)/(bounds[1][1]-bounds[1][0]+2),close?82:22)*(close&&!stack ? 1.07 : 1)
-  const map=(v,h0)=>project(v,h0).map((a,i)=>(a-(bounds[i][0]+bounds[i][1])/2)*scale+(i?(h-18)/2:w/2))
+  // Frame the default bearing once per layout, independently of the orbit angle.
+  const k0=stack ? .36 : .73,c0=Math.cos(-.39),s0=Math.sin(-.39)
+  const vertices=close&&!stack?room.p:which.flatMap(i=>levels[i].base.flat())
+  const xs=vertices.map(([x,y])=>x*c0-y*s0),ys=vertices.map(([x,y])=>x*s0+y*c0)
+  const mid=a=>(Math.min(...a)+Math.max(...a))/2
+  const width=Math.max(...xs)-Math.min(...xs)
+  const height=k0*(Math.max(...ys)-Math.min(...ys))+(stack?54:close?2.85:0)*Math.sqrt(1-k0*k0)
+  const baseScale=Math.min((w-(stack?75:32))/width,(h-65)/(height+2),close?82:22)*(close&&!stack?1.05:1)
+  const scale=baseScale*home.distance/view.distance
+  const center=[mid(xs)*c0+mid(ys)*s0+view.target[0],mid(ys)*c0-mid(xs)*s0+view.target[1]]
+  const origin=project(center,stack?27:close?1.075:0)
+  home.span=[(w-12)/baseScale,(h-14)/baseScale]
+  const map=(v,h0)=>project(v,h0).map((a,i)=>(a-origin[i])*scale+(i?(h-18)/2:w/2))
   function polygon(pts,fill,stroke,width=.7){
    const path=new Path2D()
    pts.forEach(p=>path.lineTo(...p));path.closePath()
@@ -54,48 +73,16 @@ function floorMap(canvas,select){
    if(!fit||stack)return
    const [ox,oy,rot,ratio]=fit,a=rot*Math.PI/180
    const pt=(x,y)=>[ox+ratio*(x*Math.cos(a)-y*Math.sin(a)),oy+ratio*(x*Math.sin(a)+y*Math.cos(a))]
-   const rect=(x,y,w,b)=>[pt(x-w/2,y-b/2),pt(x+w/2,y-b/2),pt(x+w/2,y+b/2),pt(x-w/2,y+b/2)]
-   const n=Math.ceil(r.size/2),length=.74*n
-   const top=rect(0,0,length,1.02)
-   const items=[]
-   const table=()=>{
-    if(glass){
-     for(const a of [-1,1])for(const b of [-1,1])block(rect(a*(length/2-.18),b*.36,.08,.08),height,.65,'#566879','#344751','#1f353e')
-    }
-    polygon(top.map(p=>map([p[0]-.12*dx,p[1]-.12*dy],height)),'#0e28352e')
-    block(top,height+.6,.13,'#f1d8ae','#9a7452','#b68a60','#a58660')
-    if(!glass)return
-    polygon(rect(0,0,length*.72,.07).map(p=>map(p,height+.74)),'#906c50')
-    for(const x of [-.32,.32])block(rect(length*x,.2,.33,.24),height+.74,.03,'#44667a','#d1d4d6','#d1d4d6')
-   }
-   for(let i=0;i<r.size;i++){
-    const side=i%2?1:-1,col=Math.floor(i/2)
-    const x=(col-(n-1)/2)*.74,y=side*.85
-    const p=pt(x,y)
-    items.push([project(p,0)[1],()=>{
-     if(glass){
-      polygon(rect(x-.05,y,.54,.53).map(p=>map(p,height)),'#27364429')
-      block(rect(x,y,.095,.095),height,.34,'#697d87','#344954','#344954')
-      block(rect(x,y,.47,.46),height+.32,.13,'#526779','#48606e','#344558')
-      block(rect(x,y+.22*side,.46,.08),height+.4,.43,'#93a7b6','#617c8f','#3d5166')
-     }else polygon(rect(x,y,.52,.46).map(p=>map(p,height+.43)),'#385365')
-     if(i>=state.people||state.lost)return
-     const [u,v]=map(p,height+1.09)
-     g.fillStyle=i%3===0?'#194c70':i%3===1?'#f7fafb':'#295555'
-     g.beginPath();g.ellipse(u,v,Math.max(1.8,scale*.245),Math.max(1.8,scale*.19),0,0,Math.PI*2);g.fill()
-     if(glass){
-      g.strokeStyle='#344653';g.lineWidth=2
-      g.beginPath();g.moveTo(...map(pt(x-.18,y),height+1.06));g.lineTo(...map(pt(x-.16,y-.33*side),height+.8));g.stroke()
-      g.beginPath();g.moveTo(...map(pt(x+.18,y),height+1.06));g.lineTo(...map(pt(x+.12,y-.32*side),height+.8));g.stroke()
-     }
-     const [hx,hy]=map(p,height+1.32)
-     g.beginPath();g.arc(hx,hy,Math.max(1.4,scale*.125),0,Math.PI*2)
-     g.fillStyle=glass?'#d5ab86':'#fffcf3';g.fill()
-     if(glass){g.strokeStyle='#433e3b';g.lineWidth=1.7;g.stroke()}
-    }])
-   }
-   items.push([project([ox,oy],0)[1],table])
-   items.sort((a,b)=>a[0]-b[0]).forEach(item=>item[1]())
+   const length=.74*Math.ceil(r.size/2)
+   const footprint=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>{
+    const [u,v]=pt(x*length/2,y*.51)
+    return map([u-.12*dx,v-.12*dy],height)
+   })
+   polygon(footprint,'#0e28352e')
+   drawMeetingTable(g,(x,y,z)=>{
+    const p=pt(x,y),h=height+z*ratio
+    return [...map(p,h),h*k-(sn*p[0]+cs*p[1])*up]
+   },r.size,state.lost?0:state.people,glass)
   }
   function sunlight(l,height,path){
    if(!strength)return
@@ -283,9 +270,7 @@ function floorMap(canvas,select){
      g.restore()
     }
    }
-   const txt='R'+r.id+'   '+unit(state)
-   g.font='bold '+(w<470?11:13)+'px system-ui'
-   badge(Math.min(w/2,g.measureText(txt).width/2+23),21,txt,true)
+
   }
   let marker
   const tables=[]
@@ -334,11 +319,12 @@ function floorMap(canvas,select){
       g.fillStyle=state.output?'#fffbdf':'#68829a';g.fillRect(x-2,y-1.5,4,3)
      }
     }else if(layer===0&&!state.lost&&!layouts[r.id]){
-     const xs=poly.map(p=>p[0]),ys=poly.map(p=>p[1])
+     const xs=r.p.map(p=>p[0]),ys=r.p.map(p=>p[1])
      let count=0
      for(let j=1;j<=100&&count<state.people;j++){
-      const x=Math.min(...xs)+(Math.max(...xs)-Math.min(...xs))*(j*.618%1)
-      const y=Math.min(...ys)+(Math.max(...ys)-Math.min(...ys))*(j*.414%1)
+      const u=Math.min(...xs)+(Math.max(...xs)-Math.min(...xs))*(j*.618%1)
+      const v=Math.min(...ys)+(Math.max(...ys)-Math.min(...ys))*(j*.414%1)
+      const [x,y]=map([u,v],height)
       if(!g.isPointInPath(path,x*d,y*d))continue
       count++;g.beginPath();g.arc(x,y,Math.min(3,scale*.29),0,Math.PI*2);g.fillStyle='#effffc';g.fill()
      }
@@ -373,10 +359,17 @@ function floorMap(canvas,select){
   if(marker){
    const {path,x:[x,y],state}=marker
    g.lineWidth=4;g.strokeStyle='#ffffffcc';g.stroke(path);g.lineWidth=2;g.strokeStyle='#113845';g.stroke(path)
-   const bx=x+(x>w/2?-1:1)*Math.min(w*.15,90),by=y<54?y+36:y-36
-   g.beginPath();g.moveTo(x,y);g.lineTo(bx,by);g.stroke()
-   g.beginPath();g.arc(x,y,4.5,0,Math.PI*2);g.fillStyle='#143746';g.fill();g.strokeStyle='white';g.stroke()
-   badge(bx,by,'R'+room.id+'   '+unit(state),true)
+   // Keep the callout and its dot off the seats at the room center.
+   const ux=x>w/2?-1:1,uy=y<64?1:-1
+   let edge=0
+   while(edge<Math.min(180,w*.30)&&g.isPointInPath(path,(x+edge*ux)*d,(y+edge*uy*.58)*d))edge+=2
+   const px=x+edge*ux,py=y+edge*uy*.58
+   if(px>=0&&px<=w&&py>=0&&py<h-18){
+    const bx=px+ux*Math.min(w*.14,76),by=Math.max(16,Math.min(h-39,py+uy*32))
+    g.beginPath();g.moveTo(px,py);g.lineTo(bx,by);g.stroke()
+    g.beginPath();g.arc(px,py,3,0,Math.PI*2);g.fillStyle='#143746';g.fill();g.strokeStyle='white';g.stroke()
+    badge(bx,by,'R'+room.id+'   '+unit(state),true)
+   }
   }
   if(!stack){
    const [u,v]=project([dx,dy],0)
@@ -396,32 +389,22 @@ function floorMap(canvas,select){
   }
  }
  function redraw(){cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{if(last)draw(last)})}
- canvas.onpointerdown=e=>{if(!e.isPrimary)return;canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,yaw,pitch];cancelAnimationFrame(raf)}
- canvas.onpointermove=e=>{
-  if(!drag||!e.isPrimary)return
-  yaw=drag[2]+(e.clientX-drag[0])*.009
-  pitch=Math.max(.36,Math.min(.99,drag[3]+(e.clientY-drag[1])*.002))
-  redraw()
- }
- canvas.onpointerup=e=>{
-  if(!e.isPrimary)return
-  if(drag&&Math.hypot(e.clientX-drag[0],e.clientY-drag[1])<6){
-   const b=canvas.getBoundingClientRect()
-   const hit=hits.find(h=>g.isPointInPath(h.path,(e.clientX-b.left)*canvas.width/b.width,(e.clientY-b.top)*canvas.height/b.height))
-   if(hit){close=false;select(hit.id)}
-  }
-  drag=null
- }
- canvas.onlostpointercapture=canvas.onpointercancel=()=>{drag=null}
  new ResizeObserver(redraw).observe(canvas)
- return {draw,focus(){close=!close;redraw();return close},reset(){yaw=-.39;pitch=.73;close=false;redraw()},rotate(){
-  cancelAnimationFrame(raf)
-  const a=yaw,start=performance.now()
-  function frame(now){
-   const p=reduced.matches?1:Math.min(1,Math.max(0,(now-start)/320))
-   yaw=a+Math.PI/4*p*p*(3-2*p);draw(last)
-   if(p<1)raf=requestAnimationFrame(frame)
+ return {draw,focus(){close=!close;orbit.reset();return close},
+  reset(){cancelAnimationFrame(raf);close=false;orbit.reset()},
+  zoom(factor){orbit.zoom(factor)},
+  rotate(){
+   cancelAnimationFrame(raf)
+   const start=performance.now()
+   let angle=0
+   function frame(now){
+    const p=reduced.matches?1:Math.min(1,Math.max(0,(now-start)/320))
+    const next=45*p*p*(3-2*p)
+    orbit.turn(angle-next,0)
+    angle=next
+    if(p<1)raf=requestAnimationFrame(frame)
+   }
+   raf=requestAnimationFrame(frame)
   }
-  raf=requestAnimationFrame(frame)
- }}
+ }
 }

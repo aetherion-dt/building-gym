@@ -96,6 +96,11 @@ function render(){
  updateMonitor(a);displayTrial()
 
  setText('area',room.area.toFixed(1)+' m² · '+tr(room.fixtures+(room.fixtures===1?' light':' lights'),'조명 '+room.fixtures+'개',room.fixtures+'灯'))
+ setText('readRoom','R'+room.id)
+ setText('readCount',s.lost?tags[0][2]:ppl(s.people))
+ setText('readCO2','CO₂ '+ppm(s.co2))
+ setText('readACH',s.ach+' ACH')
+ $('readACH').title=tr('Air changes per hour','시간당 환기 횟수','1時間当たりの換気回数')
  values(s).forEach((v,i)=>setText('m'+i,v))
  const light=Math.round(s.watts)+' W',air=s.ach+' ACH'
  setText('watt',light);setText('ach',air)
@@ -195,8 +200,12 @@ function init(){
  for(const r of rooms)$('room').add(new Option(floors[r.f]+'  /  R'+r.id,r.id))
  $('room').onchange=()=>choose(+$('room').value)
  label('room',tr('Select room','공간 선택','部屋を選択'))
- label('map',tr('TalTech floor plan. Drag to rotate or select a room.','탈린공대 도면. 드래그하여 회전하거나 방을 선택하세요.','TalTechの図面。ドラッグで回転、部屋を選択。'))
+ label('map',tr('TalTech floor plan. Drag to rotate or select a room.','탈린공대 도면. 드래그로 회전, 오른쪽 드래그로 이동, 휠로 확대하거나 방을 선택하세요.','TalTechの図面。ドラッグで回転、部屋を選択。'))
  label('rotate',tr('Rotate','회전','回転'));label('zoom',tr('Room cutaway','실내 입체도','室内の立体図'));label('reset',tr('Reset view','시점 복원','視点を戻す'))
+ label('nearer',tr('Zoom in','확대','拡大'))
+ label('farther',tr('Zoom out','축소','縮小'))
+ $('nearer').onclick=()=>map.zoom(.83)
+ $('farther').onclick=()=>map.zoom(1/.83)
  $('rotate').onclick=map.rotate
  $('zoom').onclick=()=>{stack=false;setText('zoom',map.focus()?'−':'＋');render()}
  $('reset').onclick=()=>{stack=false;map.reset();setText('zoom','＋');render()}

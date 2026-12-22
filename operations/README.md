@@ -48,7 +48,13 @@ Select a meter in [Year & accuracy](https://labs.atrn.ai/demo/building-gym/opera
 Use **Play** or drag the timeline. The clock shows simulated local time. Change the advance to one, two or six minutes per step. Color bands show lighting and electrical inputs to heating and cooling. The ring shows the instantaneous mix. The occupancy bar uses the modeled capacity and separates confirmed occupants from rooms with missing readings. **Since 08:00** shows two cumulative lines. The reference follows the setting in **Day & costs**. The difference can become negative when the selected rules consume more energy. The CO₂ sparkline follows the largest room reading over the last 90 simulated minutes. A fixed status area shows counter health and repair actions.
 
 
-Choose R52 or pick a colored space on the floor plan. Rotate by dragging, use the floor buttons to separate levels, then choose a metric to switch layers. Gray spaces provide architectural context. The building power trace sums lighting and conditioning input for all 24 modeled rooms.
+Choose R52 or pick a colored space on the floor plan. The strip under the map reports the selected room’s simulated occupancy, CO₂ concentration in ppm and air changes per hour (ACH). A missing occupancy signal is shown as unknown.
+
+The floor view uses an orthographic camera. Right-drag to pan and use the wheel or plus and minus controls to zoom. On touch screens, drag with one finger to rotate and use two fingers to pan or pinch. Press Home with the map focused to restore the camera. Furniture and occupants use illustrative geometry. A depth buffer resolves the table, chairs and seated occupants per sample during rotation.
+
+![Meeting room seats and simulated room conditions](../docs/seat-view.png)
+
+Choose a floor to see the rooms in context. Rotate by dragging, use the floor buttons to separate levels, then choose a metric to switch layers. Gray spaces provide architectural context. The building power trace sums lighting and conditioning input for all 24 modeled rooms.
 
 | Time | Experiment | What to compare |
 | --- | --- | --- |
