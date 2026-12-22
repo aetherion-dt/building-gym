@@ -1,5 +1,5 @@
 'use strict'
-let traces
+let traces,integrals,showTotals=false
 function setupMonitor(){
  setText('timeLabel',tr('Simulation time','모의 운영 시각','シミュレーション時刻'))
  label('speed',tr('Playback speed','재생 속도','再生速度'))
@@ -8,6 +8,18 @@ function setupMonitor(){
  setText('powerLabel',tr('24 rooms','24실 전력','24室の電力'))
  setText('airLabel',tr('Max CO₂','최고 CO₂','最大CO₂'))
  ;[1,2,6].forEach((n,i)=>$('speed').options[i].textContent=tr(n+' min / step',n+'분씩',n+'分ずつ'))
+ const tools=document.createElement('div')
+ tools.id='traceTools'
+ tools.innerHTML='<div class="tabs" id="traceType"></div><strong id="netNow"></strong>'
+ $('powerKey').before(tools)
+ const readout=document.createElement('div')
+ readout.id='energyRead';readout.hidden=true
+ readout.innerHTML='<span></span><span></span><b>kWh</b>'
+ $('powerKey').after(readout)
+ tabs('traceType',[tr('Power','현재 전력','電力'),tr('Since 08:00','누적 전력량','積算電力量')],i=>{
+  showTotals=!!i
+  graph();updateMonitor(run.totals[t])
+ })
  $('seatBar').innerHTML='<i></i>'.repeat(16)
  $('play').setAttribute('aria-controls','time')
 }
@@ -25,14 +37,38 @@ function graph(){
   }
   return loads
  })
+ const full=$('baseType').value==='full'
+ const baseLabel=full?tr('All day','종일 점등','終日点灯'):tr('Booking','예약 점등','予約点灯')
+ $('energyRead').children[1].dataset.label=baseLabel
+ $('netNow').title=tr('Since 08:00 compared with ','오전 8시 이후 누적 전력량 비교 기준 · ','8時からの比較対象 · ')+baseLabel
+ integrals=[[0,0]]
+ for(let i=0;i<660;i++){
+  let baseline=0
+  for(const series of run.history.values()){
+   const r=series[i]
+   baseline+=electric(full?r.allWatts:r.bookedWatts,full?r.allHVAC:r.bookedHVAC,heating,cooling).total
+  }
+  const now=traces[i].reduce((a,b)=>a+b)
+  integrals.push([integrals[i][0]+now/60000,integrals[i][1]+baseline/60000])
+ }
+ active('traceType',showTotals?1:0)
+ $('energyRead').hidden=!showTotals
+ $('powerKey').hidden=showTotals
  const max=Math.max(1,...traces.map(row=>row.reduce((x,y)=>x+y)))
  const cumulative=traces.map(()=>0)
- $('spark').innerHTML=['#d8a122','#d86842','#3384ba'].map((color,k)=>{
+ const peak=Math.max(1,...integrals[660])
+ const lines=[1,0].map(k=>{
+  const d=integrals.map((pair,i)=>(i?'L':'M')+i+','+(39-37*pair[k]/peak).toFixed(2)).join('')
+  const ink=k?'#526983':'#087565'
+  return '<path d="'+d+'" vector-effect="non-scaling-stroke" stroke-width="2.2" stroke="'+ink+'" fill="none" '+(k?'stroke-dasharray="5 4"':'')+'/>'
+ }).join('')
+ const bands=['#d8a122','#d86842','#3384ba'].map((color,k)=>{
   const coord=(v,i)=>i+','+(39-37*v/max).toFixed(1)
   const bottom=cumulative.map(coord).reverse()
   const top=traces.map((v,i)=>coord(cumulative[i]+=v[k],i))
   return '<polygon fill="'+color+'" points="'+top.concat(bottom).join(' ')+'"/>'
- }).join('')+'<rect id="future" fill="#fff" opacity=".55" y="0" height="40"/><path id="cursor" stroke="#0d283a" stroke-width="2"/>'
+ }).join('')
+ $('spark').innerHTML=(showTotals?lines:bands)+'<rect id="future" fill="#fff" opacity=".55" y="0" height="40"/><path id="cursor" stroke="#0d283a" stroke-width="2"/>'
 }
 function updateMonitor(a){
  const values=traces[t],sum=values.reduce((x,y)=>x+y)
@@ -42,6 +78,14 @@ function updateMonitor(a){
  values.forEach((n,i)=>setText('usage'+i,(n/1000).toFixed(2)))
  $('future').setAttribute('x',t);$('future').setAttribute('width',660-t)
  $('cursor').setAttribute('d','M'+t+' 0v40')
+ const [used,reference]=integrals[t]
+ const diff=Number((reference-used).toFixed(2))
+ const label=diff<0?tr('Extra','누적 초과','超過'):tr('Saved','누적 절감','削減')
+ setText('netNow',label+' '+Math.abs(diff).toFixed(2)+' kWh')
+ $('netNow').classList.toggle('extraUse',diff<0)
+ const [now,ref]=$('energyRead').children
+ now.textContent=tr('Model','운영','運用')+' '+used.toFixed(2)
+ ref.textContent=ref.dataset.label+' '+reference.toFixed(2)
  const hours=8+Math.floor(t/60)
  const period=hours>=12?tr('PM','오후','午後'):tr('AM','오전','午前')
  setText('periodName',period)

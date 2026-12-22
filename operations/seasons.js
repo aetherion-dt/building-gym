@@ -30,7 +30,7 @@ function showYear(){
  $('year').innerHTML='<article id="seasons"><div class="yearHead"><h2>'+weatherTitle+'</h2><div class="tabs" id="schedule"></div></div>'+
  '<p class="hint">'+tr('Select a month and replay one day. The replay starts with default controls.','월별 막대를 고르고 하루를 3D로 재생하세요. 재생 시 운영 조건이 기본값으로 바뀝니다.','月を選び、1日を3Dで再生します。再生時に運用設定が初期値に戻ります。')+'</p><div class="yearSum"><div><small>'+tr('Simulated electricity','모의 소비 전력량','消費電力量の試算')+' · '+selected.length+tr(' days','일','日')+'</small><b>'+fmt(sum)+unit+'</b></div><div><small>'+tr('Booking hours','예약 시간 점등','予約時点灯')+'</small><b>'+fmt(baseline)+unit+'</b></div><div><small>'+tr('Estimated reduction','예상 절감량','削減試算')+'</small><b>'+fmt(saved)+unit+' · '+(100*saved/baseline).toFixed(1)+'%</b></div></div>'+
  '<div class="yearKey">'+chips+'<span>━ '+tr('Booking hours','예약 시간 점등','予約時点灯')+'</span></div><div id="months">'+bars+'</div><div id="monthInfo"></div>'+
- '<details><summary>'+tr('Weather source and assumptions','자료 출처와 계산 조건','気象データと試算条件')+'</summary><p>'+assumptions+'</p><a href="https://www.ilmateenistus.ee/kliima/ajaloolised-ilmaandmed/">Keskkonnaagentuur · Tallinn-Harku</a> · <a href="SOURCES.md">'+tr('Methods','계산 방법','計算方法')+'</a></details></article><article id="validation"></article>'
+ '<details><summary>'+tr('Weather source and assumptions','자료 출처와 계산 조건','気象データと試算条件')+'</summary><p>'+assumptions+'</p><a href="https://www.ilmateenistus.ee/kliima/ajaloolised-ilmaandmed/">Keskkonnaagentuur · Tallinn-Harku</a> · <a href="SOURCES.md">'+tr('Methods','계산 방법','計算方法')+'</a></details></article><article id="validation"></article><article id="external"></article>'
  tabs('schedule',[tr('Mon–Fri','월~금','月〜金'),tr('All days','매일','毎日')],i=>{weekdays=!i;showYear()})
  active('schedule',weekdays?0:1)
   Array.from($('months').children).forEach((b,i)=>b.onclick=()=>select(i))
@@ -63,42 +63,118 @@ function showYear(){
    $('play').click()
   }
  }
- validateMeter()
+ validateMeter();crossCheck()
 }
+let laterOnly=false,groupIndex=0
+const maeAt=(data,key)=>data.reduce((v,row)=>v+Math.abs(row[1]-row[key]),0)/data.length
 function validateMeter(){
- const data=seasonData.meters[meterIndex]
- const n=data.length
- const error=k=>data.reduce((s,r)=>s+Math.abs(r[1]-r[k]),0)
- const mae=error(2)/n,base=error(3)/n
- const wape=error(2)/data.reduce((s,r)=>s+r[1],0)*100
- const worst=data.reduce((a,r,i)=>Math.abs(r[1]-r[2])>Math.abs(data[a][1]-data[a][2])?i:a,0)
- const top=Math.max(...data.map(r=>Math.max(r[1],r[2])))
- const lines=[1,2].map(k=>{
-  const path=data.map((r,i)=>((i===0||Date.parse(r[0])-Date.parse(data[i-1][0])>86400000)?'M':'L')+(i*900/(n-1)).toFixed(2)+' '+(110-103*r[k]/top).toFixed(1)).join('')
-  return '<path stroke="'+(k===1?'#09695f':'#b05a19')+'" stroke-width="1.8" d="'+path+'" fill="none"/>'
- }).join('')
- const status=tr('Mean absolute error','평균 절대 오차','平均絶対誤差')
- const description=tr('A separate daily energy forecast for two public TalTech meters. Neither meter has a verified link to the 24 rooms. Error here does not validate the 3D simulation.','탈린공대 공개 계량기 두 대의 하루 사용량 예측입니다. 24실과 계량기의 대응 관계가 확인되지 않아 이 오차로 3D 모델의 정확도를 판단할 수 없습니다.','TalTechの公開メーター2台の日別予測です。24室との対応が未確認のため、この誤差では3Dモデルの精度を評価できません。')
- const lower=mae<base
- const outcome=lower?tr('Lower error than last week','전주 대비 오차 감소','前週比で誤差減少'):tr('Higher error than last week','전주 대비 오차 증가','前週比で誤差増加')
- $('validation').innerHTML='<div class="yearHead"><h2>'+tr('Meter forecast check','실측 계량기 예측 검증','実測メーターでの予測検証')+'</h2><div class="tabs" id="meters"></div></div><p>'+description+'</p>'+
- '<div class="yearSum"><div><small>'+status+'</small><b>'+mae.toFixed(1)+' kWh</b></div><div><small>'+tr('Same day last week','전주 같은 요일 기준 오차','前週同曜日の誤差')+'</small><b>'+base.toFixed(1)+' kWh</b></div><div><small>WAPE · '+n+'/365 '+tr('days','일','日')+'</small><b>'+wape.toFixed(1)+'%</b></div></div>'+
- '<div class="yearHead"><strong class="'+(lower?'good':'caution')+'">'+outcome+' '+Math.abs(100*(mae/base-1)).toFixed(1)+'%</strong><button id="worst">'+tr('Largest error','최대 오차','最大誤差')+' →</button></div><div id="meterRead"></div>'+
- '<svg id="meterPlot" viewBox="0 0 900 112" aria-hidden="true" preserveAspectRatio="none">'+lines+'<path id="meterCursor" stroke="#17384d" stroke-width="2"/></svg><input id="meterSeek" type="range" min="0" max="'+(n-1)+'" aria-label="'+tr('Measured day','검증 날짜','検証日')+'"><div class="yearHead"><small>2024.07</small><small>2025.06</small></div><p>'+tr('Only dates with complete hourly checks and a baseline are scored. The slider skips missing days. Forecasts use seven similar earlier days and lagged weather.','시간별 검사를 통과하고 전주 기준값이 있는 날짜만 비교합니다. 슬라이더는 누락일을 건너뜁니다. 과거 유사일 7일과 이전 기상 기록으로 예측합니다.','全時間の検査と前週の比較値が揃った日のみ集計します。欠測日は飛ばします。過去の類似日7日と過去の気象記録から予測します。')+' <a href="SOURCES.md">SmartlivingEPC · CC BY 4.0</a></p>'
- const meaning=document.createElement('p')
- meaning.className='hint'
- meaning.textContent=tr('WAPE divides the sum of absolute errors by total measured energy. The baseline uses the same weekday one week earlier.','WAPE는 오차의 절댓값을 합산한 뒤 실측 사용량 합계로 나눈 비율입니다. 비교 기준은 일주일 전 같은 요일의 사용량입니다.','WAPEは絶対誤差の合計を実測使用量の合計で割った比率です。比較基準は前週同曜日の使用量です。')
- $('validation').append(meaning)
- tabs('meters',['A · 3328','B · 0659'],i=>{meterIndex=i;validateMeter()})
- active('meters',meterIndex)
- const read=i=>{
-  const [date,v,p]=data[i]
-  $('meterRead').innerHTML='<b>'+date+'</b><span class="good">'+tr('Observed','실측','実測')+' '+v.toFixed(1)+'</span><span class="caution">'+tr('Forecast','예측','予測')+' '+p.toFixed(1)+' kWh</span>'
-  $('meterSeek').value=i;$('meterSeek').setAttribute('aria-valuetext',date)
-  $('meterCursor').setAttribute('d','M'+i*900/(n-1)+' 0v112')
+ const data=seasonData.meters[meterIndex].filter(row=>!laterOnly||row[0]>='2025-01-01')
+ const start=laterOnly?'2025-01-01':'2024-07-01',count=laterOnly?181:365
+ const n=data.length,mae=maeAt(data,2),base=maeAt(data,3),previous=maeAt(data,4)
+ const wape=100*mae*n/data.reduce((sum,r)=>sum+r[1],0)
+ const change=(1-mae/previous)*100
+ const prior=tr('Weather match','기상 유사일','気象類似日')
+ const current=tr('Adaptive','적응형 예측','適応予測')
+ const weekly=tr('Last week','전주 같은 요일','前週同曜日')
+ const measured=tr('Measured','실측','実測')
+ const bars=[[current,mae,'#007668'],[prior,previous,'#aa5c29'],[weekly,base,'#58718a']].map(([label,val,col])=>
+  '<div class="errorRow"><span>'+label+'</span><div><i style="background:'+col+';width:'+100*val/Math.max(mae,previous,base)+'%"></i></div><b>'+val.toFixed(1)+' kWh</b></div>').join('')
+ const lim=tr('These TalTech meters have no verified link to the 24 rooms. Their readings cannot confirm simulated savings.','탈린공대 계량기와 24개 공간의 연결 관계가 확인되지 않아 모의 절감량 검증에는 사용할 수 없습니다.','TalTechのメーターと24室の対応が未確認のため、試算した削減量の検証には使えません。')
+ const note=tr('Only dates with valid hourly boundaries and a reading one week earlier are scored. The model chooses between recent demand and weekday patterns using past errors through D−2. The weather method uses seven comparable days. WAPE is total absolute error divided by measured use.','시간별 기록이 유효하고 전주 같은 요일과 비교 가능한 날만 집계합니다. 이틀 전까지의 기록으로 최근 사용량과 요일 패턴 중 과거 오차가 작은 방식을 고릅니다. 기상 유사일 방식은 과거 7일의 중앙값을 씁니다. WAPE는 절대오차 합계를 실측 사용량 합계로 나눈 비율입니다.','毎時の境界と前週の比較値が揃う日を集計。前々日までの記録から、直近の需要と曜日パターンのうち過去の誤差が小さい方を選びます。気象類似日は過去7件の中央値を使用。WAPEは絶対誤差の合計を実測値の合計で割ったものです。')
+ const items=[tr('Largest error','최대 오차','最大誤差'),tr('Most improved','가장 개선된 날','最も改善した日'),tr('Most regressed','가장 악화된 날','最も悪化した日')]
+ const description=tr('Daily mean absolute error · lower is better','하루 사용량의 평균 절대오차 · 낮을수록 정확','日別の平均絶対誤差 · 小さいほど正確')
+ const area=$('validation')
+ area.innerHTML='<div class="yearHead"><h2>'+tr('Daily demand · TalTech','일별 전력 예측 검증 · 탈린공대','日別電力の予測検証 · TalTech')+'</h2><div class="tabs" id="meters"></div></div>'+
+ '<p class="hint">'+lim+'</p><div class="yearHead rangeHead"><small>'+description+'</small><div class="tabs" id="periods"></div></div>'+
+ '<div class="errorBox"><div class="score"><small>'+tr('vs weather match','기상 유사일 대비 오차','気象類似日との誤差比較')+'</small><strong>'+Math.abs(change).toFixed(1)+'% '+(change>=0?tr('lower','감소','減少'):tr('higher','증가','増加'))+'</strong><small>WAPE '+wape.toFixed(1)+'% · '+n+'/'+count+tr(' days','일','日')+'</small></div><div>'+bars+'</div></div>'+
+ '<div class="quick">'+items.map((name,i)=>'<button id="'+['worst','bestGain','setback'][i]+'">'+name+' →</button>').join('')+'</div>'+
+ '<div id="meterRead"></div><svg id="meterPlot" viewBox="0 0 900 120" preserveAspectRatio="none" aria-hidden="true"></svg>'+
+ '<input id="meterSeek" type="range" min="0" max="'+(count-1)+'" aria-label="'+tr('Scored date','검증 날짜','検証日')+'">'+
+ '<div class="yearHead meterAxis"><small>'+start.slice(0,7)+'</small><small>'+tr('Gray · unscored','회색은 비교 제외일','灰色は対象外')+'</small><small>2025-06</small></div>'+
+ '<div id="explainDay"></div><details class="forecastNotes"><summary>'+tr('Model, missing days and limits','예측 방식과 제외 기준','予測方法・除外条件')+'</summary><p>'+note+'</p><a href="SOURCES.md">SmartlivingEPC · CC BY 4.0</a></details>'
+ function buttons(id,labels,index,select){
+  tabs(id,labels,i=>{
+   if(i!==index){select(i);validateMeter();$(id).children[i].focus({preventScroll:true})}
+  })
+  active(id,index)
  }
- $('meterSeek').oninput=e=>read(+e.target.value)
- $('meterPlot').onclick=e=>read(Math.max(0,Math.min(n-1,Math.round((n-1)*e.offsetX/e.currentTarget.clientWidth))))
- $('worst').onclick=()=>read(worst)
- read(n-1)
+ buttons('meters',['A · 3328','B · 0659'],meterIndex,i=>meterIndex=i)
+ buttons('periods',[tr('12 months','전체 12개월','全12か月'),tr('Jan–Jun 2025','2025년 상반기','2025年上半期')],Number(laterOnly),i=>laterOnly=!!i)
+ const dates=data.map(r=>(Date.parse(r[0])-Date.parse(start))/86400000)
+ const good=new Set(dates)
+ const max=Math.max(...data.flatMap(r=>[r[1],r[2]]))
+ const x=day=>day*900/(count-1)
+ const y=val=>114-107*val/max
+ let shapes=''
+ for(let day=0;day<count;day++){
+  if(!good.has(day))shapes+='<rect x="'+x(day-.5)+'" width="'+x(1)+'" height="120" fill="#dae4ea" opacity=".72"/>'
+ }
+ const colors=['#006e62','#b04c10']
+ for(const key of [1,2]){
+  const path=data.map((r,i)=>(dates[i]===dates[i-1]+1?'L':'M')+x(dates[i]).toFixed(2)+' '+y(r[key]).toFixed(2)).join('')
+  shapes+='<path d="'+path+'" fill="none" stroke="'+colors[key-1]+'" stroke-width="1.65" vector-effect="non-scaling-stroke"/>'
+  data.forEach((r,i)=>{
+   if(dates[i]!==dates[i-1]+1&&dates[i]+1!==dates[i+1])shapes+='<circle cx="'+x(dates[i])+'" cy="'+y(r[key])+'" r="2.6" fill="'+colors[key-1]+'"/>'
+  })
+ }
+ $('meterPlot').innerHTML=shapes+'<path id="meterCursor" stroke="#193e5a" stroke-width="1.4" vector-effect="non-scaling-stroke"/>'+colors.map(c=>'<ellipse rx="4" ry="4" fill="'+c+'" stroke="white"/>').join('')
+ const read=i=>{
+  const d=data[i]
+  const f=k=>d[k].toFixed(1)
+  const delta=d[2]-d[1]
+  const signed=(delta>0?'+':'')+delta.toFixed(1)
+  const chosen=d[5]?tr('Weekday pattern','요일 패턴','曜日パターン'):tr('Recent demand','최근 사용량','直近の需要')
+  $('meterRead').innerHTML='<b>'+d[0]+'</b><span class="good">● '+measured+' '+f(1)+'</span><span class="caution">● '+tr('Forecast','예측','予測')+' '+f(2)+'</span><b>Δ '+signed+' kWh</b>'
+  $('explainDay').innerHTML='<span>'+prior+' <b>'+f(4)+'</b></span><span>'+weekly+' <b>'+f(3)+'</b> kWh</span><b>'+chosen+'</b>'
+  const seek=$('meterSeek')
+  seek.value=dates[i];seek.dataset.index=i
+  seek.setAttribute('aria-valuetext',d[0]+' · '+measured+' '+f(1)+' kWh · '+tr('Forecast','예측','予測')+' '+f(2)+' kWh')
+  $('meterCursor').setAttribute('d','M'+x(dates[i])+' 0v120')
+  $('meterPlot').querySelectorAll('ellipse').forEach((dot,k)=>{
+   dot.setAttribute('cx',x(dates[i]))
+   dot.setAttribute('cy',y(d[k+1]))
+   dot.setAttribute('rx',Math.max(2,4000/($('meterPlot').clientWidth||900)))
+  })
+ }
+ const nearest=day=>dates.reduce((i,v,j)=>Math.abs(day-v)<Math.abs(day-dates[i])?j:i,0)
+ $('meterSeek').oninput=e=>read(nearest(+e.target.value))
+ $('meterSeek').onkeydown=e=>{
+  const step={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1}[e.key]
+  if(step){e.preventDefault();read(Math.min(n-1,Math.max(0,+e.target.dataset.index+step)))}
+ }
+ $('meterPlot').onclick=e=>{
+  const rect=e.currentTarget.getBoundingClientRect()
+  const day=(e.clientX-rect.left)*(count-1)/rect.width
+  read(nearest(day))
+ }
+ const biggest=score=>data.reduce((i,r,j)=>score(r)>score(data[i])?j:i,0)
+ const error=r=>Math.abs(r[2]-r[1])
+ const gain=r=>Math.abs(r[4]-r[1])-error(r)
+ $('worst').onclick=()=>read(biggest(error))
+ $('bestGain').onclick=()=>read(biggest(gain))
+ $('setback').onclick=()=>read(biggest(r=>-gain(r)))
+ read(biggest(gain))
+}
+function crossCheck(){
+ const all=buildingChecks.all
+ const labels=[tr('All buildings','전체 건물','全建物'),tr('Offices','사무실','オフィス'),tr('Education','교육시설','教育施設'),tr('Other','기타','その他'),tr('Portugal','포르투갈','ポルトガル')]
+ const title=tr('Does this work elsewhere?','다른 곳에서도 예측 오차가 줄었을까요?','他の施設でも誤差は減ったか')
+ const source=tr('Counts compare errors with the same day last week. All groups use the same rule. Each series has equal weight. At least 180 dates with a valid prior week are required.','전주 같은 요일 기준보다 오차가 줄거나 늘어난 대상 수입니다. 전주와 비교 가능한 날짜가 180일 이상인 대상만 포함해 각각 같은 비중으로 평균을 냈습니다.','前週同曜日を使う場合と比べて誤差が減った件数と増えた件数です。前週と比較できる日が180日以上の系列を等しく重み付けして集計しました。')
+ $('external').innerHTML='<div class="yearHead"><h2>'+title+'</h2><div id="groups" class="tabs"></div></div><div id="cohort" aria-live="polite"></div><small>'+source+'</small> <a href="SOURCES.md">'+tr('Data and methods','자료와 계산 방법','出典・計算方法')+'</a>'
+ const render=index=>{
+  groupIndex=index
+  active('groups',index)
+  const clients=index===4
+  const group=[all,buildingChecks.office,buildingChecks.education,buildingChecks.other,clientChecks][index]
+  const count=clients?group.clients:group.buildings
+  const dataset=clients?'UCI · 2014':'BDG2 · 2017'
+  const unit=clients?tr('clients','고객','契約者'):tr('buildings','건물','建物')
+  const rate=(group.lower/count*100).toFixed(1)
+  const heading=tr('Mean WAPE · prior week → adaptive','평균 WAPE · 전주 기준 → 적응형 예측','平均WAPE · 前週基準 → 適応予測')
+  const countDays=fmt(group.days)+tr(' paired days','건 비교','件の比較')
+  $('cohort').innerHTML='<div><small>'+dataset+' · '+unit+' '+fmt(count)+' · '+countDays+'</small>'+
+   '<div class="winBar" aria-hidden="true"><i style="width:'+rate+'%"></i></div><div class="yearHead"><b class="good">'+tr('Lower error','오차 감소','誤差減少')+' '+fmt(group.lower)+'</b><b class="caution">'+tr('Higher','증가','増加')+' '+fmt(group.higher)+'</b></div></div>'+
+   '<div><small>'+heading+'</small><strong>'+group.baseline.toFixed(2)+'% → '+group.model.toFixed(2)+'%</strong></div>'
+ }
+ tabs('groups',labels,render);render(groupIndex)
 }

@@ -145,7 +145,13 @@ assert.throws(()=>observedDay([0,[20],[]]),/Incomplete/)
 for(const [i,samples] of meters.entries()){
  const mae=k=>samples.reduce((s,r)=>s+Math.abs(r[1]-r[k]),0)/samples.length
  assert.equal(samples.length,i?267:265)
- assert.equal(mae(2).toFixed(1),i?'49.3':'131.8')
+ assert.equal(mae(2).toFixed(1),i?'45.0':'108.4')
+ const later=samples.filter(r=>r[0]>='2025-01-01')
+ assert.equal(later.length,i?89:97)
+ const score=k=>later.reduce((s,r)=>s+Math.abs(r[1]-r[k]),0)/later.length
+ assert.ok(score(2)<score(3)&&score(2)<score(4))
+ assert.ok(samples.every(r=>r[5]===0||r[5]===1&&r[6]>=3))
+ assert.equal(mae(4).toFixed(1),i?'49.3':'131.8')
  assert.equal(mae(3).toFixed(1),i?'53.9':'124.6')
 }
 console.log('Passed calendar, monthly replays, component totals and paired forecast errors')

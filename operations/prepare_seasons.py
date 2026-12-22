@@ -8,6 +8,8 @@ from zipfile import ZipFile
 import json
 import sys
 
+from forecast import forecast
+
 ONE = timedelta(days=1)
 LOCAL = ZoneInfo("Europe/Tallinn")
 
@@ -75,6 +77,10 @@ def backtest(series, data):
         assert all(k < d-ONE for k in nearest)
         return round(median(series[k] for k in nearest), 4)
 
+    start = date(2024, 1, 1)
+    first = (date(2024, 7, 1)-start).days
+    load = [series.get(start+i*ONE) for i in range(first+365)]
+    predictions = forecast(load, start, first, len(load))
     rows = []
     for i in range(365):
         day = date(2024, 7, 1) + i*ONE
@@ -83,7 +89,7 @@ def backtest(series, data):
             continue
         predicted = estimate(day)
         if predicted is not None:
-            rows.append([day.isoformat(), series[day], predicted, base])
+            rows.append([day.isoformat(), series[day], predictions[first+i][0], base, predicted, *predictions[first+i][1:]])
     return rows
 
 

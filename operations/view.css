@@ -346,3 +346,73 @@ footer{font-size:12px;color:var(--muted);padding:20px 0;margin-top:16px;border-t
 #year .hint{font-size:12px;line-height:1.6;margin:7px 0}
 #speed,#time,#play{touch-action:manipulation}
 @media(max-width:350px){#powerKey{grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:2px}#powerKey:after{display:block}#powerKey .dot{width:6px;height:6px;margin-right:2px}}
+#validation,#external{font-variant-numeric:tabular-nums}
+.rangeHead{margin-top:9px}
+.errorBox,#cohort{display:grid;grid-template-columns:minmax(200px,1fr) 2.3fr;gap:18px 28px;align-items:center;background:#f1f7f7;border-radius:13px;padding:17px 20px;margin:12px 0}
+.score strong,#cohort strong{color:#00695f;display:block;font-size:clamp(21px,2vw,28px);letter-spacing:-.03em;line-height:1.35}
+.errorRow{display:grid;grid-template-columns:110px 1fr 94px;align-items:center;gap:12px;font-size:13px;font-weight:580;line-height:2.05}
+.errorRow b{text-align:right}
+.errorRow div,.winBar{height:11px;border-radius:3px;background:#dfe7ec;overflow:hidden}
+.errorRow i,.winBar i{display:block;height:100%;border-radius:inherit}
+.quick{display:flex;gap:6px;flex-wrap:wrap}
+.quick button{font-size:12px;padding:6px 9px;min-height:34px}
+.quick button:hover{background:#eff6f6}
+#meterRead{display:grid;grid-template-columns:repeat(4,1fr);font-size:14px;margin:13px 0 7px}
+#meterRead b:last-child{text-align:right}
+#explainDay{display:flex;align-items:center;gap:4px 20px;color:#455d72;flex-wrap:wrap;font-size:13px;margin:6px 0;background:#f3f7fa;padding:10px 12px;border-radius:9px}
+#explainDay>b{margin-left:auto;color:#244557}
+#meterPlot{height:155px;touch-action:pan-y}
+#meterSeek{height:25px}
+#cohort{grid-template-columns:minmax(0,1.45fr) minmax(260px,1fr);gap:18px 42px}
+.winBar{margin:10px 0;background:#cc6a37;height:15px}
+.winBar i{background:#087367}
+#cohort b,#external a{font-size:13px}
+#external small{line-height:1.6}
+#groups button,#periods button{padding:5px 10px;font-size:12px}
+#groups{flex-wrap:wrap}
+@media(max-width:760px){
+ .errorBox,#cohort{grid-template-columns:minmax(0,1fr);gap:10px;padding:10px 12px}
+ .score{display:grid;grid-template-columns:1fr auto;align-items:center}
+ .score strong{grid-area:1/2/3/3;font-size:18px}
+ .errorRow{grid-template-columns:88px 1fr 74px;gap:5px;font-size:12px}
+ #cohort strong{font-size:21px}
+ #meterRead{grid-template-columns:1fr 1fr;font-size:12px;gap:5px}
+ #meterRead span:nth-child(2){grid-row:2}
+ #meterRead b:last-child{grid-area:1/2}
+ #meterRead span:nth-child(3){text-align:right}
+ #meterPlot{height:122px}
+ .quick{gap:4px}
+ .quick button{padding:4px 6px;font-size:11px;flex:auto}
+ #explainDay{font-size:12px;gap:4px 10px}
+ #groups button{font-size:11px;padding:4px 7px;flex:auto}
+ #groups{width:100%}
+ #cohort .yearHead{gap:5px}
+ #cohort b{font-size:12px}
+ #periods{width:100%}
+ #periods button{flex:1}
+ #validation .meterAxis small{font-size:11px}
+}
+@media(prefers-reduced-motion:no-preference){.winBar i,.errorRow i{animation:showComparison .34s ease-out;transform-origin:0 50%}@keyframes showComparison{from{opacity:.45}}}
+#traceTools,#energyRead{display:flex;align-items:center;gap:6px;justify-content:space-between;font-variant-numeric:tabular-nums}
+#traceTools{margin:2px 0 5px;min-height:36px}
+#traceTools button{font-size:12px;padding:4px 10px;min-height:29px}
+#traceTools strong{font-size:13px;color:#086759}
+#traceTools strong.extraUse{color:#9c461f}
+#energyRead,#powerKey{min-height:20px;align-items:center;line-height:1.15}
+#energyRead{font-size:12px;font-weight:650}
+#energyRead span:first-child{color:#186e62}
+#energyRead span:nth-child(2){color:#526983}
+#energyRead span:nth-child(2):before{content:"┄ "}
+#energyRead span:first-child:before{content:"━ "}
+#energyRead span{white-space:nowrap}
+@media(max-width:540px){
+ #traceTools strong{font-size:11px;text-align:right}
+ #traceTools button{font-size:11px;padding:3px 6px}
+ #energyRead{font-size:11px}
+}
+@media(max-width:365px){
+ #traceTools strong{font-size:10px}
+ #traceTools button{font-size:10px;padding:3px 4px}
+ #traceTools .tabs{flex-shrink:0}
+ #energyRead{font-size:10px;gap:3px}
+}

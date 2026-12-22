@@ -12,7 +12,11 @@ Select a month and date to replay measured 2025 weather in a 24-room simulation.
 
 [![Monthly electricity and a separate meter forecast comparison](docs/seasonal.png)](https://labs.atrn.ai/demo/building-gym/operations/?lang=en&role=year)
 
-On 261 weekdays the model uses 27,400 kWh for lighting and conditioning against a booking-hours reference of 30,083 kWh. Full-precision totals give an 8.9% reduction under those assumptions. The meter forecast improves on the prior-week baseline for one meter and has a larger error on the other. Neither meter has a verified mapping to the 24 rooms.
+On 261 weekdays the model uses 27,400 kWh for lighting and conditioning against a booking-hours reference of 30,083 kWh. Full-precision totals give an 8.9% reduction under those assumptions. Neither meter has a verified mapping to the 24 rooms.
+
+[Explore forecast errors](https://labs.atrn.ai/demo/building-gym/operations/?lang=en&role=year#validation) by date and meter. Select the largest error or the day with the biggest improvement or regression. Daily mean absolute error fell from 131.8 to 108.4 kWh on meter A and from 49.3 to 45.0 kWh on B compared with the weather match. Separate 2017 building and 2014 customer comparisons use a prior-week baseline. See [coverage, attribution and limitations](operations/SOURCES.md).
+
+[![Predicted demand, measured consumption and missing days](docs/forecast.png)](https://labs.atrn.ai/demo/building-gym/operations/?lang=en&role=year#validation)
 
 [Explore 24 simulated rooms](https://labs.atrn.ai/demo/building-gym/operations/) · [Energy and investment](https://labs.atrn.ai/demo/building-gym/operations/?role=owner) · [Model, tests and limits](operations/README.md)
 

@@ -17,9 +17,13 @@ Open [Year & accuracy](https://labs.atrn.ai/demo/building-gym/operations/?lang=e
 
 The simulation covers 08:00–19:00, with a fresh 21 °C start each day. Weekdays include holidays. Night loads, standby use, equipment outside the model and overnight thermal carryover are excluded. The model cannot establish whole-building savings. See [sources, forecast method and reproduction steps](SOURCES.md).
 
+## Check daily forecasts
+
+Select a meter in [Year & accuracy](https://labs.atrn.ai/demo/building-gym/operations/?lang=en&role=year#validation). Compare the adaptive estimate with weather matches and the previous week, then check January to June separately. Gray bands mark unscored dates. Select a day on the plot or use the arrow keys. A positive difference means the estimate exceeded measured use. The group panel below compares building and customer records against the previous week.
+
 ## Trace one room through a workday
 
-Use **Play** or drag the timeline. The clock shows simulated local time. Change the advance to one, two or six minutes per step. Color bands show lighting and electrical inputs to heating and cooling. The ring shows the instantaneous mix. The occupancy bar uses the modeled capacity and flags an unknown count with a question mark. The CO₂ sparkline follows the largest room reading over the last 90 simulated minutes. A fixed status area shows counter health and repair actions.
+Use **Play** or drag the timeline. The clock shows simulated local time. Change the advance to one, two or six minutes per step. Color bands show lighting and electrical inputs to heating and cooling. The ring shows the instantaneous mix. The occupancy bar uses the modeled capacity and separates confirmed occupants from rooms with missing readings. **Since 08:00** shows two cumulative lines. The reference follows the setting in **Day & costs**. The difference can become negative when the selected rules consume more energy. The CO₂ sparkline follows the largest room reading over the last 90 simulated minutes. A fixed status area shows counter health and repair actions.
 
 
 Choose R52 or pick a colored space on the floor plan. Rotate by dragging, use the floor buttons to separate levels, then choose a metric to switch layers. Gray spaces provide architectural context. The building power trace sums lighting and conditioning input for all 24 modeled rooms.
@@ -52,6 +56,8 @@ Totals use unrounded one-minute values. The 17.64 kWh decrease includes an incre
 1. Select **Room temperature**, then zoom in. Drag the floor plan to inspect the furniture, glazing and sun direction. Scrub the comparison chart to move both traces to the same minute.
 2. Switch off heating and cooling. The traces should coincide. Turn it back on and compare a sunny and a cloudy day. Select **Load Tallinn forecast** for a forecast-driven scenario.
 3. Open **TalTech sensor replay**. Inspect the peak on 22 March or choose a different interval. Apply its temperature and CO₂ to the selected room at 08:00. Both traces start from the same sample. All other rooms retain the default initial conditions. Clear the example to reset.
+
+The hourly change compares two quarter-hour averages exactly one hour apart, including across midnight when available. Daily range shows the observation between that day’s recorded minimum and maximum. Gaps stay missing. Humidity changes use percentage points.
 
 In **A week at a glance**, select any two-hour cell to jump to the highest observed quarter-hour mean. Color intensity uses the selected variable’s weekly range. Stripes indicate incomplete sampling. A cell with no samples is unavailable.
 
