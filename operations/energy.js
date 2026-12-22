@@ -167,7 +167,10 @@ function differenceView(report,keys,names){
  }
  const note=document.createElement('small')
  note.textContent=tr('Start times. Ties open the first hour. A dash means no change in that direction. Opens the largest same-direction room difference in W for the leading component.','시작 시각 기준 · 동률은 첫 구간으로 이동합니다. — 는 해당 방향의 변화 없음입니다. 주된 항목의 같은 방향 전력차(W)가 가장 큰 방과 시각을 엽니다.','開始時刻を表示。同率は最初の区間に移動。— は該当方向の変化なし。主な項目で同方向の電力差（W）が最大の部屋と時刻を開きます。')
- rank.append(note)
+ const link=document.createElement('a')
+ link.href='../lighting/twin.html?lang='+lang+'#energy'
+ link.textContent=tr('Compare lighting and HVAC in 115 rooms →','115개 공간의 조명·냉난방 비교 →','115室の照明と空調を比較 →')
+ rank.append(note,link)
  $('balance').querySelector('.sums').append(rank)
  const caption=document.createElement('small')
  caption.translate=false

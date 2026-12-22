@@ -8,9 +8,25 @@
 
 [Compare daylight dimming across 115 spaces](https://labs.atrn.ai/demo/building-gym/lighting/twin.html?lang=en#daylight). Rank rooms by kWh saved to find large loads or by percentage to compare rooms of different sizes. Select a floor, pick a room on the model and drag across the hourly bars to see electricity use before and after dimming.
 
-![Floor view, room ranking and hourly lighting comparison](daylight-map.png)
+The 3D room shows simulated fixtures in gold, windows in cyan and projected light on the floor. Select a fixture to read its output, watts and modeled daylight in lux. Toggle the baseline, then play the day. Switch to the floor view for nearby rooms or to the savings map for a building-wide ranking. Light pools illustrate relative output. They do not give floor illuminance.
+
+![Virtual fixtures, room ranking and hourly lighting comparison](daylight-map.png)
 
 Each virtual fixture represents 30 W at full output. The simulation compares the same occupied shift with and without daylight dimming, using the selected sky and blinds. It excludes manual overrides and sensor readings. Each hourly sample represents one hour. Percentages use the undimmed baseline, and totals use unrounded values. The floor geometry comes from TalTech. Savings are simulated.
+
+### How much electricity does dimming save after HVAC responds?
+
+[Open the paired comparison](https://labs.atrn.ai/demo/building-gym/lighting/twin.html?lang=en#energy). Choose a room, a floor or the building. The 3D view shows the selected space. The table covers the chosen scope for 24 hours. Each bar compares one hour. Negative changes in the table mean lower consumption.
+
+![Lighting, heating and cooling in the paired simulation](lighting-hvac.png)
+
+The 115 spaces use TalTech geometry and 399 virtual luminaires at an assumed height of 2.6 m. Each occupied shift uses a modeled person per 12 m², rounded with a minimum of one per space. The reference drives each light at 83% for a 500 lx target. Daylight reduces output to a minimum of 10% while occupied. Both policies turn lights and conditioning off outside the shift.
+
+The [heat balance](paired-load.js) starts both cases at 22 °C, uses a one-minute step and treats electrical lighting power as indoor heat. Heating and cooling use COPs of 3 and 3.5. Outdoor air exchange is 3 changes per hour on shift and 0.5 off shift. The solar gain term uses a daylight proxy. Cold and warm presets change outdoor temperature only. With a valid MET Norway forecast, the automatic setting uses the same forecast hours as the lighting twin.
+
+In the default example the modeled daily lighting saving is 17.37 kWh. Heating demand rises and cooling demand falls. Net savings are 13.16 kWh in the cold preset and 21.32 kWh in the warm preset. Fixture locations, occupancy and savings are simulated. The model excludes equipment cycling losses and interactions between rooms.
+
+Run `node daylight-study.test.cjs` and `node paired-load.test.cjs` from this directory to check hourly totals, shift boundaries and agreement with the operations heat model.
 
 ![TalTech geometry with simulated lighting](twin.png)
 

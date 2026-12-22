@@ -128,3 +128,125 @@ html[data-theme=dark] #daylightPanel{
  #daylightPanel .dlResults{gap:5px}
  #daylightPanel #dlChart{min-height:36px;max-height:70px}
 }
+#daylightPanel [hidden]{display:none!important}
+#daylightPanel .dlToolbar{display:grid;grid-template-columns:minmax(85px,.8fr) minmax(110px,1fr) minmax(120px,1.15fr)}
+#daylightPanel .dlToolbar select,#daylightPanel #dlScope,#daylightPanel #dlClimate{width:100%}
+#daylightPanel :is(.dlTabs,.dlPair){display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#daylightPanel .dlTabs{background:var(--wash);border-radius:10px;padding:3px;gap:2px}
+#daylightPanel :is(.dlTabs button,#dlPlay,#dlCompare){
+ font:650 14px/1.15 system-ui;border-radius:8px;min-height:38px;margin:0;padding:5px 10px;
+ color:var(--text);border:1px solid var(--hair);background:var(--paper);white-space:nowrap
+}
+#daylightPanel .dlTabs button{border:0;color:var(--muted);background:transparent}
+#daylightPanel .dlTabs button[aria-pressed=true],#daylightPanel #dlCompare[aria-pressed=true],#daylightPanel #dlPlay[aria-pressed=true]{background:#006d67;color:#fff;border-color:#006d67}
+#daylightPanel .dlResults{gap:10px;padding:15px 18px;min-width:0;overflow:auto}
+#daylightPanel .dlResults>*{flex-shrink:0}
+#daylightPanel .dlResults :is(#dlLightPanel,#dlNet){display:grid;gap:10px}
+#daylightPanel #dlSelection{padding-top:9px}
+#daylightPanel #dlLamps,#daylightPanel .dlTime,#daylightPanel #dlBalance{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#daylightPanel #dlStatus{font-weight:650;font-size:14px}
+#daylightPanel #dlLamps{padding:6px 15px 10px}
+#daylightPanel .dlScale{min-height:54px}
+#daylightPanel #dlChart button.extra:after{background:linear-gradient(to top,#c76326 var(--bar),var(--hair) var(--bar))}
+#daylightPanel #dlChart{max-height:126px;min-height:54px}
+#daylightPanel #dlBalance strong{font-size:20px;color:var(--lake)}
+#daylightPanel #dlAmounts{display:grid;grid-template-columns:.88fr 1fr 1fr 1fr;align-items:center;text-align:right;font-size:14px;line-height:1.35}
+#daylightPanel #dlAmounts>*{padding:5px 0}
+#daylightPanel #dlAmounts>:nth-child(4n+1){text-align:left}
+#daylightPanel #dlAmounts>:nth-child(-n+4){color:var(--muted);font-size:12px}
+#daylightPanel #dlAmounts>:nth-child(n+17){border-top:1px solid var(--hair);font-weight:bold}
+#daylightPanel #dlAmounts>:nth-child(4n+8){color:var(--lake)}
+#daylightPanel #dlAmounts b.added{color:#c05926}
+#daylightPanel #dlExplain{color:var(--muted);font-size:12px}
+#daylightPanel #dlCompare:after{content:" ⇄";font-size:14px}
+#daylightPanel .dlHours{margin-top:-4px}
+#daylightPanel .dlTime{justify-content:flex-start;gap:10px}
+#daylightPanel #dlHourValue{font-variant-numeric:tabular-nums;font-size:13px}
+#daylightPanel #dlNote{line-height:1.35;min-height:2.7em;font-size:12px}
+#daylightPanel #dlLamps #dlCompare{flex:none}
+#daylightPanel #dlStage .stage canvas{border-radius:0}
+@media(max-width:920px) and (orientation:portrait),(max-height:680px),(max-width:640px){
+ #daylightPanel .dlResults{padding:8px 12px max(8px,env(safe-area-inset-bottom));gap:6px}
+ #daylightPanel .dlResults :is(#dlLightPanel,#dlNet){gap:5px}
+ #daylightPanel #dlRanks{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #daylightPanel #dlRanks button{display:flex;flex-direction:column;align-items:start;justify-content:center;min-height:44px;gap:1px;font-size:12px;letter-spacing:-.01em;padding:5px 6px 10px}
+ #daylightPanel #dlRanks button span{display:none}
+ #daylightPanel #dlSelection{padding-top:3px}
+ #daylightPanel #dlSelection span{font-size:12px}
+ #daylightPanel #dlSelection strong{font-size:14px}
+ #daylightPanel .dlToolbar{grid-template-columns: .86fr 1.1fr 1.32fr;padding:5px 10px;gap:4px}
+ #daylightPanel .dlToolbar select,#daylightPanel #dlNet select,#daylightPanel #dlMetric{font-size:13px;min-height:36px;padding:2px 4px}
+ #daylightPanel #dlLamps{padding:3px 10px 5px}
+ #daylightPanel #dlLamps #dlStatus{font-size:12px}
+ #daylightPanel :is(.dlTabs button,#dlPlay,#dlCompare){font-size:13px;min-height:34px;padding:4px 8px}
+ #daylightPanel .dlScale{min-height:42px}
+ #daylightPanel #dlChart{min-height:39px;max-height:55px}
+ #daylightPanel #dlAmounts{font-size:13px}
+ #daylightPanel #dlAmounts>*{padding:2px 0}
+ #daylightPanel #dlBalance strong{font-size:16px}
+ #daylightPanel #dlNote{min-height:0}
+ #daylightPanel .dlHours{margin-top:-1px}
+}
+@media(max-width:920px) and (orientation:portrait),(max-width:640px) and (min-height:520px){
+ #daylightPanel .dlResults{max-height:min(54dvh,412px);border-left:0}
+}
+@media(max-width:420px){
+ #daylightPanel .dlToolbar{grid-template-columns:.9fr 1.2fr 1.3fr}
+ #daylightPanel .dlHeading b,#daylightPanel #dlStatus{font-size:13px}
+ #daylightPanel header{padding:6px 12px}
+ #daylightPanel header small{font-size:11px}
+ #daylightPanel #dlHourValue{font-size:12px}
+ #daylightPanel #dlLamps #dlStatus{font-size:11px;letter-spacing:-.01em}
+}
+@media(max-height:710px) and (max-width:500px),(max-height:465px){
+ #daylightPanel .dlResults{padding:5px 9px;gap:4px}
+ #daylightPanel #dlNote,#daylightPanel #dlSelection span{display:none}
+ #daylightPanel #dlRanks button{font-size:11px;padding:3px 5px 9px}
+ #daylightPanel .dlResults :is(#dlLightPanel,#dlNet){gap:3px}
+ #daylightPanel #dlAmounts{font-size:12px}
+ #daylightPanel #dlAmounts>*{padding-block:1px}
+ #daylightPanel #dlChart{min-height:34px;max-height:46px}
+ #daylightPanel #dlExplain{font-size:11px}
+ #daylightPanel #dlHourValue{font-size:11px}
+ #daylightPanel :is(.dlTabs button,#dlPlay,#dlCompare){min-height:32px;font-size:12px}
+}
+@media(max-width:350px){
+ #daylightPanel #dlLamps{padding-inline:7px}
+ #daylightPanel .dlToolbar select{font-size:12px}
+ #daylightPanel #dlLamps #dlStatus{font-size:10px}
+ #daylightPanel #dlClose{padding:3px}
+}
+
+#daylightPanel .dlTabs :is(#dlLight,#dlHVAC)[aria-pressed=true]{
+ background:#006d67;color:white;border-color:#006d67
+}
+#daylightPanel .dlTabs :is(#dlLight,#dlHVAC)[aria-pressed=false]{background:transparent;border-color:transparent;color:var(--text)}
+#daylightPanel .dlTabs :is(#dlLight,#dlHVAC):focus-visible,#daylightPanel #dlClose:focus-visible{outline:2px solid var(--cue);outline-offset:1px}
+#daylightPanel #dlChart button[aria-pressed=true]{outline-color:var(--cue)}
+#daylightPanel #dlStage .stage{min-width:0}
+#daylightPanel .dlToolbar select{white-space:nowrap;text-overflow:ellipsis}
+@media(max-height:670px) and (orientation:portrait){
+ #daylightPanel .dlResults{max-height:48dvh}
+ #daylightPanel header{padding:3px 10px}
+ #daylightPanel .dlToolbar{padding:3px 9px}
+ #daylightPanel #dlLamps{padding-block:1px}
+ #daylightPanel #dlPlay{min-height:30px}
+ #daylightPanel #dlAmounts>*{padding:0}
+ #daylightPanel #dlStage .stage [data-orbit]{min-height:32px}
+ #daylightPanel #dlAmounts{line-height:1.22}
+ #daylightPanel .dlHours{font-size:10px}
+}
+@media(max-width:365px){
+ #daylightPanel .dlToolbar{grid-template-columns: .75fr .9fr 1.35fr}
+ #daylightPanel .dlToolbar select{font-size:12px}
+ #daylightPanel #dlBasis{font-size:10px}
+}
+
+@media(max-height:600px) and (orientation:portrait){
+ #daylightPanel .dlResults{max-height:calc(100dvh - 273px);padding-block:3px;gap:3px}
+ #daylightPanel .dlTabs{padding:2px}
+ #daylightPanel #dlChart{min-height:30px}
+ #daylightPanel .dlPair select{min-height:32px;height:32px;padding-block:3px}
+ #daylightPanel #dlStage .stage{min-height:0}
+ #daylightPanel #dlRoom{padding-inline:5px}
+}

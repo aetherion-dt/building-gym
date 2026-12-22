@@ -24,3 +24,28 @@ test('Reject incomplete records instead of treating them as savings',()=>{
  }
  assert.equal(daylightOrder(daylightLedger(rooms,[],()=>0,()=>0),-1,'rate').length,0)
 })
+
+test('reconcile room totals and hourly electricity across a night shift',()=>{
+ const {studyInputs,combinedLoad}=require('./daylight-study.js')
+ const pairedLoad=require('./paired-load.js')
+ const hours=Array.from({length:24},(_,i)=>{
+  const h=(12+i)%24
+  return {h,temp:2,on:h>=20||h<6}
+ })
+ const rows=studyInputs([{area:24},{area:36}],{
+  hours,light:()=>[0,120],output:lux=>lux===0?83:63
+ },pairedLoad)
+ const totals=combinedLoad(rows)
+ const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-9)
+ close(totals.lights.base,2*2*24.9*10/1000)
+ close(totals.lights.saved,2*6*10/1000)
+ assert.ok(totals.heat.saved<0)
+ close(combinedLoad(rows,14).total.base,0)
+ close(combinedLoad(rows,0).lights.saved,.012)
+ for(const k of Object.keys(totals)){
+  for(const field of ['base','active','saved']){
+   close(totals[k][field],hours.reduce((sum,t)=>sum+combinedLoad(rows,t.h)[k][field],0))
+  }
+ }
+ close(totals.total.saved,totals.lights.saved+totals.heat.saved+totals.cool.saved)
+})

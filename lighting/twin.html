@@ -142,12 +142,13 @@ function present(r,h,assumption){
  if(mode==='off'||mode==='on'||mode==='lost')return mode
  return duty(h)&&(r.id*13+h*7)%11>=3?'on':'off'
 }
+function daylightOutput(l){return Math.min(100,Math.max(10,Math.round((500-l)/6)))}
 function outputAt(r,h,daylight,manual=true,assumption){
  if(drill&&frozen[r.id])return frozen[r.id]
  if(manual&&edits[r.id]!=null)return r.pts.map(()=>edits[r.id])
  const occ=present(r,h,assumption)
  if(occ!=='on')return r.pts.map(()=>occ==='lost'?80:+$('minimum').value)
- return (daylight?solar(r,h):r.pts.map(()=>0)).map(l=>Math.min(100,Math.max(10,Math.round((500-l)/6))))
+ return (daylight?solar(r,h):r.pts.map(()=>0)).map(daylightOutput)
 }
 const avg=a=>a.reduce((v,b)=>v+b,0)/a.length
 function auto(r){return Math.round(avg(outputAt(r,hr(),$('harvest').checked,false)))}
@@ -256,6 +257,7 @@ function draw(){
  const mode=study?'single':view,room=study?study.room:current
  w=cv.clientWidth;h=cv.clientHeight;if(!w)return
  let ratio=Math.min(2,devicePixelRatio||1);cv.width=w*ratio;cv.height=h*ratio;g.scale(ratio,ratio)
+ if(study?.draw(g,w,h)){paths=[];return}
  const {azimuth,elevation,scale:zoom,dx,dy}=camera.read()
  const top=mode==='plan',angle=top?0:-.56+azimuth
  const sin=Math.sin(angle),cos=Math.cos(angle),k=top?1:Math.sin(Math.max(.22,Math.min(1.36,Math.asin(.52)+elevation)))
@@ -351,6 +353,7 @@ function cameraLanguage(){
 }
 function pickRoom(px,py){
  if($('tourDesk').open)return
+ if(window.daylightStudy?.room&&window.daylightStudy.inspect(px,py))return
  const hit=[...paths].reverse().find(([q])=>g.isPointInPath(q,px*cv.width/w,py*cv.height/h))
  if(!hit)return
  if(window.daylightStudy?.room){window.daylightStudy.pick(hit[1]);return}
@@ -360,7 +363,7 @@ function pickRoom(px,py){
 const camera=window.attachOrbit(cv,{lang:cameraLanguage(),container:cv.closest('.stage'),onChange:schedule,onPick:pickRoom})
 cv.addEventListener('click',e=>{if(!window.daylightStudy?.room&&view==='plan')pickRoom(e.offsetX,e.offsetY)})
 onresize=schedule;new ResizeObserver(schedule).observe(cv);choose(current)
-</script><script src="guide.js"></script><script src="scene.js"></script><script src="weather.js"></script><script src="daylight-study.js"></script>
+</script><script src="guide.js"></script><script src="scene.js"></script><script src="weather.js"></script><script src="paired-load.js"></script><script src="fixture-view.js"></script><script src="daylight-study.js"></script>
 <script>
 if(new URLSearchParams(location.search).has("compact") && parent!==window) {
  const link=document.createElement('link');link.rel='stylesheet';link.href='focus.css';document.head.append(link)

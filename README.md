@@ -6,6 +6,10 @@ Compare power and indoor temperatures across weather-matched hours at two roofto
 
 ![Paired hourly power and temperature at a restaurant](docs/field-hours.png)
 
+[What happens to heating and cooling when the lights dim?](https://labs.atrn.ai/demo/building-gym/lighting/twin.html?lang=en#energy) Compare two simulated days in the same 115 spaces. Switch from cold to warm outdoor temperatures and watch how much of the lighting saving survives the change in heating demand.
+
+![TalTech room model with virtual fixtures and a daily electricity balance](lighting/lighting-hvac.png)
+
 [Compare daylight dimming across 115 spaces](https://labs.atrn.ai/demo/building-gym/lighting/twin.html?lang=en#daylight) · [Assumptions and controls](lighting/README.md)
 
 [Offline solar replay](lighting/solar-replay/) · Compare missing irradiance samples and three lighting recovery rates.

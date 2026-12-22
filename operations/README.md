@@ -2,6 +2,8 @@
 
 [Open the workday](https://labs.atrn.ai/demo/building-gym/operations/) · [Review the investment](https://labs.atrn.ai/demo/building-gym/operations/?role=owner) · [Data attribution](NOTICE.md)
 
+[Isolate the effect of daylight dimming](https://labs.atrn.ai/demo/building-gym/lighting/twin.html?lang=en#energy) in a separate 115-space model. It uses the same one-minute heat balance as the operations demo. Its areas, shift, occupancy and equipment assumptions belong to the [lighting twin](../lighting/README.md). Compare the two policies within each model and keep their totals separate.
+
 [Check weekends and holidays](https://labs.atrn.ai/demo/building-gym/operations/?role=year#calendarReview) · Choose a group, compare pooled and per-meter errors and inspect TalTech readings by date. Portugal in 2013 is a counterexample where pooled holiday error increased.
 
 ![Weekend and holiday forecast checks](../docs/calendar.png)

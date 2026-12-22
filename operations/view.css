@@ -523,3 +523,5 @@ header nav #home{white-space:nowrap}
 .deltaReason button{min-height:44px;font-size:12px;width:100%;padding:5px}
 @media(max-width:480px){.rankGrid{font-size:12px}.rankGrid strong{font-size:14px}.rankGrid button{padding-inline:0}}
 .hourRank .offsetSummary{background:var(--night-inset,#f1f6f7);border-radius:8px;padding:8px 10px;margin:8px 0;font-size:13px}
+
+.hourRank>a{display:inline-block;padding:10px 0;color:inherit;text-underline-offset:4px;font-weight:650}
