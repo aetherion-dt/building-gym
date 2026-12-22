@@ -10,6 +10,14 @@
 
 Open `index.html` in a browser or serve the repository root with a static web server. English, Korean and Japanese are available. Run `node model.test.cjs` for deterministic checks.
 
+## Which hour changed the most?
+
+[Open the owner view](https://labs.atrn.ai/demo/building-gym/operations/?lang=en&role=owner) and select **Net** under **Most saved**. With the default settings, the 24 simulated rooms use 2.664 kWh less electricity between 16:00 and 17:00 than the baseline. The floor view pauses at 16:10 in R109. This is the largest instantaneous reduction in the leading component during that hour. The room value is in watts and the hourly total covers all rooms.
+
+![Hourly changes for lighting, heating and cooling compared with the baseline](../docs/hourly-changes.png)
+
+At 10:00, lighting demand falls while heating demand rises. **Largest offset** shows the net change after adding all three components. Select a different baseline to recalculate both columns. The table evaluates eleven complete hours from 08:00 to 19:00. It excludes field meter data. Run `node energy.test.cjs` to check ties, component totals and room selection.
+
 ## Compare buildings
 
 [Review night electricity](https://labs.atrn.ai/demo/building-gym/operations/?role=portfolio) in four recorded weeks. Pick a threshold, open an office and select a night to compare electricity against its historical weekday median. The filtered CSV includes the review reason, coverage and suggested next check. See [source and limits](SOURCES.md#office-load-review).
