@@ -1,5 +1,7 @@
 # Wireless lighting simulation
 
+[Explore window-side lighting in 3D](https://labs.atrn.ai/demo/building-gym/lighting/studio.html?site=sg). The view opens when the selected building and its first power estimate are ready. If initialization fails, check WebGL and retry without changing the selected site.
+
 [Offline solar replay](solar-replay/) · Compare missing irradiance samples and three lighting recovery rates.
 
 [Daylight twin](https://labs.atrn.ai/demo/building-gym/lighting/twin.html) · [Fleet simulator](https://labs.atrn.ai/demo/building-gym/lighting/) · [Data and attribution](NOTICE.md)
