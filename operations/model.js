@@ -64,13 +64,15 @@ function stepAir(ppm,count,volume,ach){
  const k=ach/60
  return ppm+(count*300/volume-k*(ppm-420))*(-Math.expm1(-k))/k
 }
-function day(policy){
+function day(policy,lightDelay=null){
+ if(lightDelay!==null&&(!Number.isInteger(lightDelay)||lightDelay<1))throw RangeError('Invalid delay')
  const history=new Map()
  const sky=Array.from({length:lengthMinutes+1},(_,i)=>skyAt(i,policy))
  const totals=Array.from({length:lengthMinutes+1},()=>({watts:0,scheduled:0,people:0,unknown:0,returned:0,peak:0,kept:0}))
  const full=rooms.reduce((n,r)=>n+r.fixtures*30,0)
  for(const r of rooms){
   const seed=policy.seed?.room===r.id?policy.seed:null
+  let litVacancy=0
   let temperature=seed?.temperature??21,freeTemp=temperature
   let bookedTemp=temperature,allDayTemp=temperature
   let co2=seed?.co2??510,baseCO2=co2,empty=0,ever=false,returned=false
@@ -89,7 +91,11 @@ function day(policy){
    if(policy.release&&scheduled&&!ever&&empty>=10&&m>=10)returned=true
    const reserved=scheduled&&!returned
    const daylight=exposure(r,sky[t])
-   const output=!policy.smart||lost?100:people===0?(reserved?30:0):Math.max(15,85-Math.round(daylight*100))
+   let output=!policy.smart||lost?100:people===0?(reserved?30:0):Math.max(15,85-Math.round(daylight*100))
+   // Count consecutive minutes under the original policy. Missing counts
+   // reset the timer, as does normal switch-off. Keep it across the hour.
+   litVacancy=people===0&&!lost&&output>0?litVacancy+1:0
+   if(lightDelay!==null&&litVacancy>lightDelay)output=0
    const watts=r.fixtures*30*output/100
    const ach=!policy.vent ? .5:lost||co2>=920?6:people?3:.5
    const thermal=heatStep(r,temperature,sky[t].temp,ach,occupants,watts,daylight,policy.conditioning)
@@ -169,4 +175,49 @@ function observedDay(row){
   !sun.every(v=>Number.isFinite(v)&&v>=0&&v<=60))throw Error('Incomplete archive day')
  return {observed:true,day:new Date(start*1000).toISOString().slice(0,10),
   points:temp.map((v,i)=>({temp:v,ms:(start+i*3600)*1000,cover:100*(1-sun[Math.min(10,i)]/60)}))}
+}
+
+// Continuous intervals in a simulated workday. Unknown counts break a run.
+function lightingWindows(run,wait){
+ if(!Number.isInteger(wait)||wait<1)throw new RangeError('Positive whole minutes required')
+ let offline=0,unknownMinutes=0
+ const events=[]
+ for(const [room,readings] of run.history){
+  let current=null
+  const finish=()=>{
+   if(current&&current.end-current.start>=wait)events.push(current)
+   current=null
+  }
+  for(let i=0;i<lengthMinutes;i++){
+   const r=readings[i]
+   if(r.lost||r.people==null){
+    offline+=r.watts/60;unknownMinutes++
+    finish();continue
+   }
+   if(r.people!==0||r.watts<=0){finish();continue}
+   if(!current)current={room,start:i,end:i,wh:0,after:0,held:0}
+   current.end=i+1
+   current.wh+=r.watts/60
+   if(i>=current.start+wait)current.after+=r.watts/60
+   if(r.reserved)current.held++
+  }
+  finish()
+ }
+ events.sort((a,b)=>Math.round((b.wh-a.wh)*1e6)||a.start-b.start||a.room-b.room)
+ return {events,offline,unknownMinutes,wattHours:events.reduce((s,e)=>s+e.wh,0)}
+}
+
+function trialLighting(run,policy,wait,heating,cooling){
+ const result=lightingWindows(run,wait)
+ const comparison=day(policy,wait)
+ let lights=0,hvac=0
+ for(const [room,series] of run.history){
+  const after=comparison.history.get(room)
+  for(let i=0;i<lengthMinutes;i++){
+   const a=series[i],b=after[i]
+   lights+=(a.watts-b.watts)/60
+   hvac+=(electric(0,b.hvac,heating,cooling).total-electric(0,a.hvac,heating,cooling).total)/60
+  }
+ }
+ return {...result,lights,hvac,net:lights-hvac}
 }

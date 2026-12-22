@@ -17,9 +17,17 @@ Open [Year & accuracy](https://labs.atrn.ai/demo/building-gym/operations/?lang=e
 
 The simulation covers 08:00–19:00, with a fresh 21 °C start each day. Weekdays include holidays. Night loads, standby use, equipment outside the model and overnight thermal carryover are excluded. The model cannot establish whole-building savings. See [sources, forecast method and reproduction steps](SOURCES.md).
 
+## Find lighting left on in empty rooms
+
+[Open the review](https://labs.atrn.ai/demo/building-gym/operations/?lang=en&role=owner#idlePanel). Choose 5, 10, 15 or 20 minutes. The list ranks continuous lit intervals with confirmed zero occupants by lighting consumption. The meter for each interval shows its position between 08:00 and 19:00. Click a row to inspect the original room, then compare delayed switch-off at the same minute. Return to the review to discard the trial.
+
+A new timer starts on the first lit minute with zero occupants. A normal switch-off, missing count or arrival resets it. It continues across booking boundaries. For a 10-minute delay, only minutes after the first ten are removed. A ten-minute interval alone yields no reduction. The alternative reruns the full day in all rooms with unchanged weather, occupancy, ventilation and bookings. Net reduction subtracts the change in HVAC electricity from the lighting reduction. A late change can affect subsequent heating or cooling, up to the 19:00 cutoff.
+
+With initial conditions, 75 qualifying intervals use 801.15 Wh. Of this, 664.50 Wh occurs during the wait and 136.65 Wh after it. HVAC demand decreases by about 12.01 Wh, producing a modeled net reduction of 148.66 Wh. The 133 Wh used during the R52 counter outage is excluded. This simulation sends no commands to equipment.
+
 ## Check daily forecasts
 
-Select a meter in [Year & accuracy](https://labs.atrn.ai/demo/building-gym/operations/?lang=en&role=year#validation). Compare the adaptive estimate with weather matches and the previous week, then check January to June separately. Gray bands mark unscored dates. Select a day on the plot or use the arrow keys. A positive difference means the estimate exceeded measured use. The group panel below compares building and customer records against the previous week.
+Select a meter in [Year & accuracy](https://labs.atrn.ai/demo/building-gym/operations/?lang=en&role=year#validation). Compare the adaptive estimate with weather matches and the previous week, then check January–June or April–June separately. Gray bands mark unscored dates. Select a day on the plot or use the arrow keys. A positive difference means the estimate exceeded measured use. The group panel below compares building and customer records against the previous week.
 
 ## Trace one room through a workday
 
@@ -56,6 +64,8 @@ Totals use unrounded one-minute values. The 17.64 kWh decrease includes an incre
 1. Select **Room temperature**, then zoom in. Drag the floor plan to inspect the furniture, glazing and sun direction. Scrub the comparison chart to move both traces to the same minute.
 2. Switch off heating and cooling. The traces should coincide. Turn it back on and compare a sunny and a cloudy day. Select **Load Tallinn forecast** for a forecast-driven scenario.
 3. Open **TalTech sensor replay**. Inspect the peak on 22 March or choose a different interval. Apply its temperature and CO₂ to the selected room at 08:00. Both traces start from the same sample. All other rooms retain the default initial conditions. Clear the example to reset.
+
+**Largest 1 h change** jumps to the end of the largest absolute net change within the selected date and highlights the hour. All five consecutive quarter-hour means must exist. The earliest tie wins. No jump is offered for flat or incomplete series. This does not diagnose a fault.
 
 The hourly change compares two quarter-hour averages exactly one hour apart, including across midnight when available. Daily range shows the observation between that day’s recorded minimum and maximum. Gaps stay missing. Humidity changes use percentage points.
 

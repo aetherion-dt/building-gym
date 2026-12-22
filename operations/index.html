@@ -11,10 +11,10 @@
 <div id="guide" hidden></div>
 <div class="heading"><div><small>TALTECH　 /　 IFC　 <span id="sim"></span></small><h1></h1></div><div class="tabs" id="role"></div></div>
 <section id="desk">
-<div id="tour"></div><p id="prompt"></p>
+<div class="tourActions"><div id="tour"></div><button id="openReview"></button></div><p id="prompt"></p>
 <div id="weatherBox"><b id="skyName"></b><span id="weatherValues"></span><small id="metStatus" role="status"></small><button id="met"></button><details><summary>MET Norway · CC BY 4.0</summary><span id="weatherNote"></span> <a href="https://api.met.no/weatherapi/locationforecast/2.0/documentation">Locationforecast</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></details></div>
 <div class="layout">
-<div class="scene">
+<div class="scene"><div id="trialNav" hidden><button id="returnReview"></button><small id="trialEffect"></small><div id="compareDelay" class="tabs"></div></div>
 <div class="toolbar"><div class="tabs" id="floors"></div><div class="right"><button id="rotate" aria-label="Rotate">↻</button><button id="zoom">＋</button><button id="reset">⌂</button></div></div>
 <div class="stage"><canvas id="map" role="img"></canvas><div id="legend"></div></div>
 <div id="compareTrace" hidden><div><small id="curveNow"></small><small id="curveBase"></small></div><svg viewBox="0 0 660 64" preserveAspectRatio="none" id="climatePlot" aria-hidden="true"></svg></div>
@@ -44,7 +44,7 @@
 <div id="week" data-week="operations" translate="no"></div></section>
 <section id="year" hidden></section>
 <section id="owner" hidden><button id="toYear"></button>
-<p id="costSky"></p><div id="balance"></div><div id="compare"></div>
+<p id="costSky"></p><div id="balance"></div><article id="idlePanel" tabindex="-1"></article><div id="compare"></div>
 <div class="layout"><article id="profit"></article><aside id="inputs"></aside></div>
 <div id="limits"></div>
 </section>
@@ -52,5 +52,5 @@
 <div id="related"></div>
 <footer>TalTech IFC · <a href="NOTICE.md">SmartlivingEPC · CC BY 4.0</a>　<a href="https://github.com/aetherion-dt/building-gym/tree/main/operations">GitHub ↗</a></footer>
 </main>
-<script src="geometry.js"></script><script src="model.js"></script><script src="map.js"></script><script src="measurements.js"></script><script src="environment.js"></script><script src="energy.js"></script><script src="season-data.js"></script><script src="validation-data.js"></script><script src="seasons.js"></script><script src="monitor.js"></script><script src="app.js"></script><script src="history-view.js"></script>
+<script src="geometry.js"></script><script src="model.js"></script><script src="map.js"></script><script src="measurements.js"></script><script src="environment.js"></script><script src="energy.js"></script><script src="season-data.js"></script><script src="validation-data.js"></script><script src="seasons.js"></script><script src="monitor.js"></script><script src="idle-lighting.js"></script><script src="app.js"></script><script src="history-view.js"></script>
 </body></html>

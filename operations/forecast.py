@@ -9,12 +9,17 @@ def candidates(values, i, weekday):
     recent = [values[i-j] for j in range(2, 9)
               if values[i-j] is not None and ((weekday-j) % 7 < 5) == (weekday < 5)][:3]
     last = next(values[i-j] for j in range(2, 8) if values[i-j] is not None)
-    level = (base + middle + 2*sum(recent)/len(recent) + last)/5
-    return level, (base + middle)/2
+    # A two-week window offers more observations of the same day type,
+    # particularly for weekends and the first days following a data gap.
+    peers = [values[i-j] for j in range(2, 16)
+             if values[i-j] is not None and ((weekday-j) % 7 < 5) == (weekday < 5)][:3]
+    level = (base + middle + sum(recent)/len(recent) + sum(peers)/len(peers)
+             + (last + peers[0])/2)/5
+    return level, (base + middle)/2, median(peers)
 
 
 def forecast(values, start, first, stop):
-    """Map target index to (kWh, weekday model flag, prior paired weeks).
+    """Map target index to (kWh, strategy code, prior paired weeks).
 
     start is the date of index zero. No reading from D-1 onward is needed
     to issue a prediction at D. Gaps are preserved in the calendar.
@@ -35,6 +40,12 @@ def forecast(values, start, first, stop):
         def loss(k):
             return sum(abs(values[h]-history[h][k]) for h in past)
 
-        weekly = len(past) >= 3 and loss(1) < loss(0)
-        predictions[i] = (round(pair[int(weekly)], 4), int(weekly), len(past))
+        if len(past) < 3:
+            # Too few comparisons for switching. Shrink toward both medians.
+            estimate = (2*pair[0] + pair[1] + pair[2])/4
+            strategy = 2
+        else:
+            strategy = int(loss(1) < 0.8*loss(0))
+            estimate = pair[strategy]
+        predictions[i] = (round(estimate, 4), strategy, len(past))
     return predictions

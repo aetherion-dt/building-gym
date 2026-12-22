@@ -65,11 +65,11 @@ function showYear(){
  }
  validateMeter();crossCheck()
 }
-let laterOnly=false,groupIndex=0
+let laterOnly=0,groupIndex=0
 const maeAt=(data,key)=>data.reduce((v,row)=>v+Math.abs(row[1]-row[key]),0)/data.length
 function validateMeter(){
- const data=seasonData.meters[meterIndex].filter(row=>!laterOnly||row[0]>='2025-01-01')
- const start=laterOnly?'2025-01-01':'2024-07-01',count=laterOnly?181:365
+ const start=['2024-07-01','2025-01-01','2025-04-01'][laterOnly],count=[365,181,91][laterOnly]
+ const data=seasonData.meters[meterIndex].filter(row=>row[0]>=start)
  const n=data.length,mae=maeAt(data,2),base=maeAt(data,3),previous=maeAt(data,4)
  const wape=100*mae*n/data.reduce((sum,r)=>sum+r[1],0)
  const change=(1-mae/previous)*100
@@ -80,7 +80,7 @@ function validateMeter(){
  const bars=[[current,mae,'#007668'],[prior,previous,'#aa5c29'],[weekly,base,'#58718a']].map(([label,val,col])=>
   '<div class="errorRow"><span>'+label+'</span><div><i style="background:'+col+';width:'+100*val/Math.max(mae,previous,base)+'%"></i></div><b>'+val.toFixed(1)+' kWh</b></div>').join('')
  const lim=tr('These TalTech meters have no verified link to the 24 rooms. Their readings cannot confirm simulated savings.','탈린공대 계량기와 24개 공간의 연결 관계가 확인되지 않아 모의 절감량 검증에는 사용할 수 없습니다.','TalTechのメーターと24室の対応が未確認のため、試算した削減量の検証には使えません。')
- const note=tr('Only dates with valid hourly boundaries and a reading one week earlier are scored. The model chooses between recent demand and weekday patterns using past errors through D−2. The weather method uses seven comparable days. WAPE is total absolute error divided by measured use.','시간별 기록이 유효하고 전주 같은 요일과 비교 가능한 날만 집계합니다. 이틀 전까지의 기록으로 최근 사용량과 요일 패턴 중 과거 오차가 작은 방식을 고릅니다. 기상 유사일 방식은 과거 7일의 중앙값을 씁니다. WAPE는 절대오차 합계를 실측 사용량 합계로 나눈 비율입니다.','毎時の境界と前週の比較値が揃う日を集計。前々日までの記録から、直近の需要と曜日パターンのうち過去の誤差が小さい方を選びます。気象類似日は過去7件の中央値を使用。WAPEは絶対誤差の合計を実測値の合計で割ったものです。')
+ const note=tr('Forecasts use data through two days earlier. The weekday estimate must beat recent demand by over 20% on prior errors. Fewer than three comparisons in eight weeks trigger a blend. The weather match uses seven days. WAPE is absolute error summed over paired days divided by measured use.', '이틀 전까지의 기록만 사용합니다. 지난 8주간 같은 요일의 오차가 최근 사용량 방식보다 20% 넘게 작을 때만 요일 패턴을 씁니다. 비교 가능한 주가 3개 미만이면 두 방식과 유사 요일 중앙값을 섞습니다. 기상 방식은 유사일 7개의 중앙값을 씁니다. WAPE는 비교일의 절대오차 합계를 실측 사용량 합계로 나눈 비율입니다.', '前々日までの記録で予測します。過去8週間の同曜日で直近需要より誤差が20%を超えて小さい場合に曜日パターンを採用します。比較できる週が3未満なら両者と類似日の中央値を組み合わせます。気象方式は類似日7件の中央値。WAPEは絶対誤差の合計を実測値の合計で割ったものです。')
  const items=[tr('Largest error','최대 오차','最大誤差'),tr('Most improved','가장 개선된 날','最も改善した日'),tr('Most regressed','가장 악화된 날','最も悪化した日')]
  const description=tr('Daily mean absolute error · lower is better','하루 사용량의 평균 절대오차 · 낮을수록 정확','日別の平均絶対誤差 · 小さいほど正確')
  const area=$('validation')
@@ -99,7 +99,8 @@ function validateMeter(){
   active(id,index)
  }
  buttons('meters',['A · 3328','B · 0659'],meterIndex,i=>meterIndex=i)
- buttons('periods',[tr('12 months','전체 12개월','全12か月'),tr('Jan–Jun 2025','2025년 상반기','2025年上半期')],Number(laterOnly),i=>laterOnly=!!i)
+ buttons('periods',[tr('12 months','12개월','12か月'),tr('Jan–Jun 25','25년 1~6월','25年1〜6月'),tr('Apr–Jun 25','25년 4~6월','25年4〜6月')],laterOnly,i=>laterOnly=i)
+ $('validation').querySelector('.score strong').classList.toggle('regressed',change<0)
  const dates=data.map(r=>(Date.parse(r[0])-Date.parse(start))/86400000)
  const good=new Set(dates)
  const max=Math.max(...data.flatMap(r=>[r[1],r[2]]))
@@ -123,9 +124,10 @@ function validateMeter(){
   const f=k=>d[k].toFixed(1)
   const delta=d[2]-d[1]
   const signed=(delta>0?'+':'')+delta.toFixed(1)
-  const chosen=d[5]?tr('Weekday pattern','요일 패턴','曜日パターン'):tr('Recent demand','최근 사용량','直近の需要')
+  const chosen=[tr('Recent demand','최근 사용량','直近の需要'),tr('Weekday pattern','요일 패턴','曜日パターン'),tr('Limited history · blend','이력 부족 · 혼합','履歴不足 · 混合')][d[5]]
+  const support=tr('Weeks compared','비교한 주','比較週数')+' '+d[6]+'/8'
   $('meterRead').innerHTML='<b>'+d[0]+'</b><span class="good">● '+measured+' '+f(1)+'</span><span class="caution">● '+tr('Forecast','예측','予測')+' '+f(2)+'</span><b>Δ '+signed+' kWh</b>'
-  $('explainDay').innerHTML='<span>'+prior+' <b>'+f(4)+'</b></span><span>'+weekly+' <b>'+f(3)+'</b> kWh</span><b>'+chosen+'</b>'
+  $('explainDay').innerHTML='<span>'+prior+' <b>'+f(4)+'</b></span><span>'+weekly+' <b>'+f(3)+'</b> kWh</span><b>'+chosen+' · '+support+'</b>'
   const seek=$('meterSeek')
   seek.value=dates[i];seek.dataset.index=i
   seek.setAttribute('aria-valuetext',d[0]+' · '+measured+' '+f(1)+' kWh · '+tr('Forecast','예측','予測')+' '+f(2)+' kWh')
@@ -170,10 +172,12 @@ function crossCheck(){
   const dataset=clients?'UCI · 2014':'BDG2 · 2017'
   const unit=clients?tr('clients','고객','契約者'):tr('buildings','건물','建物')
   const rate=(group.lower/count*100).toFixed(1)
+  const ties=count-group.lower-group.higher
+  const tieText=ties?'<b>'+tr('Tied','동일','同じ')+' '+ties+'</b>':''
   const heading=tr('Mean WAPE · prior week → adaptive','평균 WAPE · 전주 기준 → 적응형 예측','平均WAPE · 前週基準 → 適応予測')
   const countDays=fmt(group.days)+tr(' paired days','건 비교','件の比較')
   $('cohort').innerHTML='<div><small>'+dataset+' · '+unit+' '+fmt(count)+' · '+countDays+'</small>'+
-   '<div class="winBar" aria-hidden="true"><i style="width:'+rate+'%"></i></div><div class="yearHead"><b class="good">'+tr('Lower error','오차 감소','誤差減少')+' '+fmt(group.lower)+'</b><b class="caution">'+tr('Higher','증가','増加')+' '+fmt(group.higher)+'</b></div></div>'+
+   '<div class="winBar" aria-hidden="true"><i style="width:'+rate+'%"></i>'+(ties?'<i style="background:#91a4b5;width:'+100*ties/count+'%"></i>':'')+'</div><div class="yearHead"><b class="good">'+tr('Lower error','오차 감소','誤差減少')+' '+fmt(group.lower)+'</b><b class="caution">'+tr('Higher','증가','増加')+' '+fmt(group.higher)+'</b>'+tieText+'</div></div>'+
    '<div><small>'+heading+'</small><strong>'+group.baseline.toFixed(2)+'% → '+group.model.toFixed(2)+'%</strong></div>'
  }
  tabs('groups',labels,render);render(groupIndex)

@@ -30,31 +30,38 @@ For the weather comparison, take past days of the same weekday/weekend type 2–
 
 The weather match uses the median of seven similar days. It can retain a past demand level too long. On 27 and 29 November and 2 December 2024 the forecast for meter A was 1,397.072 kWh on all three days. Measurements were 967.408, 896.000 and 940.432 kWh. For 29 November, four of seven matches came from 11–15 November when usage was high. The new estimate was 979.951 kWh. The meter does not identify what caused demand to fall.
 
-The adaptive rule uses past consumption only. For target day D, all inputs end by D−2. Require D−7 for comparison. Define W as the median of available readings 7, 14 and 21 days earlier, L as the latest valid load 2–7 days back and R as the mean of up to three most recent available loads 2–8 days back of the same type (weekday or weekend).
+The adaptive forecast uses daily consumption only. All inputs for D end by D−2. The prior week value D−7 is required. W is the median of valid loads 7, 14 and 21 days earlier. Two windows end at D−2 and start at D−8 and D−15 respectively. For each window take the latest three available days of the same type as D (weekday or weekend), or fewer if necessary.
 
-- Recent demand is the sum of D−7 usage, W, twice R and L divided by five.
-- Weekday pattern is the average of D−7 usage and W.
-- Reconstruct both predictions independently for each of the last eight matching weekdays. Pick the weekday pattern only with at least three paired results and a smaller sum of absolute errors. Otherwise choose recent demand. Missing dates retain their calendar positions. One forecast is issued at a time and earlier outcomes become available as time advances.
+- Recent demand averages five inputs with equal weights. These are the previous week's value, W, the two window means and the average of the newest valid loads from D−2 through D−7 (any type) and the longer window (same type).
+- Weekday demand averages D−7 and W. Reconstruct both estimates for the previous eight matching weekdays. Require at least three complete comparisons and at least a 20% margin (strictly lower than 0.8 times the recent-demand absolute error sum) to switch to weekday demand.
+- With fewer than three comparisons, use 50% recent demand, 25% weekday demand and 25% of the longer window sample median. The comparison count is shown beside the chosen estimate. Missing dates retain their calendar positions. The forecast at D never uses the current day's usage.
+- In season-data.js each scored row contains the date, measured kWh, new forecast, prior week value, weather forecast, strategy (0 recent, 1 weekday, 2 limited history) and count of prior weekly comparisons. All forecasts are historical simulations.
 
-The display reports average absolute error (MAE) in kWh/day. WAPE divides total absolute error by total measured consumption on the same dates. These measurements do not establish energy savings. Meter A still had an absolute error of 560.856 kWh on 3 October 2024, larger than the weather model's 432.000 kWh.
+Average absolute error (MAE) is in kWh/day. WAPE divides total absolute error by total measured consumption for those same dates. Both metrics exclude invalid reads and dates without a comparison. These meter records do not establish savings in the 24 simulated rooms.
 
 | Meter | Period | Days | Adaptive MAE | Weather MAE | Prior week MAE | Adaptive WAPE |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| A · 33281c95-d69f-4611-a0c7-38790e115426 | Jul 2024–Jun 2025 | 265 | 108.4 | 131.8 | 124.6 | 11.0% |
-| B · 065931eb-3930-492c-ac91-85a0936fcf82 | Jul 2024–Jun 2025 | 267 | 45.0 | 49.3 | 53.9 | 36.9% |
-| A | Jan–Jun 2025 | 97 | 118.5 | 130.2 | 130.9 | 12.2% |
-| B | Jan–Jun 2025 | 89 | 55.4 | 60.4 | 64.7 | 42.2% |
+| A · 33281c95-d69f-4611-a0c7-38790e115426 | Jul 2024–Jun 2025 | 265 | 106.4 | 131.8 | 124.6 | 10.8% |
+| B · 065931eb-3930-492c-ac91-85a0936fcf82 | Jul 2024–Jun 2025 | 267 | 44.8 | 49.3 | 53.9 | 36.7% |
+| A | Jan–Jun 2025 | 97 | 116.0 | 130.2 | 130.9 | 11.9% |
+| B | Jan–Jun 2025 | 89 | 55.0 | 60.4 | 64.7 | 41.8% |
+| A | Apr–Jun 2025 | 56 | 83.9 | 76.8 | 93.9 | 9.2% |
+| B | Apr–Jun 2025 | 44 | 96.8 | 102.0 | 114.3 | 40.6% |
 
-Candidate design used July–December 2024 scores and aggregate July–December 2016 BDG2 results. The 2025 slice was excluded from candidate ranking, although historical weather-model diagnostics were available for the full period. The later slice overlaps the full-period rows. Selection and missing coverage can affect results. Portugal provides a separate dataset with no model selection on those clients.
+The shorter periods overlap. TalTech dates, including spring, and aggregate 2016 BDG2 results informed model selection. Treat the seasonal results as diagnostics. The [earlier rule](https://github.com/aetherion-dt/building-gym/blob/2309506/operations/forecast.py) scored 108.4 and 45.0 kWh/day across the full period. In April–June it scored 86.7 and 98.3. The weather approach still beats the revision on meter A for this quarter. Only one matching week was usable on both 19 and 20 April. No equipment event is established by these differences.
 
 ### External electricity checks
 
 Each series has equal weight in the mean WAPE. Compare the same valid dates against consumption seven calendar days earlier. Require at least 180 paired dates in the scoring year. The share of meters with lower error describes wins against this one baseline. It is not a prediction accuracy percentage. Differences between sites, time spans and sampling conventions limit transfer. No raw external meter files are bundled.
 
-| Archive | Included | Paired days | Mean WAPE, prior week → adaptive | Lower / higher |
+| Archive | Included | Paired days | Mean WAPE, prior week → adaptive | Lower / higher / tied |
 | --- | ---: | ---: | ---: | ---: |
-| BDG2 · 2017 | 1,467 of 1,578 buildings | 503,897 | 15.91% → 13.39% | 1,456 / 11 |
-| UCI Portugal · 2014 | 368 of 370 clients | 133,497 | 8.01% → 6.76% | 366 / 2 |
+| BDG2 · 2017 | 1,467 of 1,578 buildings | 503,897 | 15.91% → 13.18% | 1,458 / 8 / 1 |
+| UCI Portugal · 2014 | 368 of 370 clients | 133,497 | 8.01% → 6.68% | 365 / 3 |
+
+The earlier adaptive rule averaged 13.39% on BDG2 and 6.76% in Portugal. Relative to that rule, 1,108 buildings improved, 358 worsened and one tied. In Portugal, 265 customers improved and 103 worsened. This is a stricter comparison than the prior-week baseline above.
+
+As a separate time check, the frozen revision was applied to the previously unscored 2012 calendar year of the same Portuguese archive. Use 2011 history, 366 targets and the same minimum of 180 paired days. On 116,670 days from 324 clients the previous rule averaged 6.618% and the revised one 6.556%. Of those clients, 207 improved and 117 worsened. This tests another period, without implying all customers are independent or new.
 
 **BDG2**. Miller, C., Kathirgamanathan, A., Picchetti, B. et al. [The Building Data Genome Project 2](https://doi.org/10.1038/s41597-020-00712-x), Scientific Data 7, 368 (2020). Use the [project's raw electricity and metadata](https://github.com/buds-lab/building-data-genome-project-2), including 2016 history. Sum 24 positive finite hourly kWh values per source calendar day. Treat zero hours as invalid, which can exclude genuine shutdowns. Group by primary use, across 18 sites. The BDG2 summary in validation-data.js is an aggregated adaptation under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 

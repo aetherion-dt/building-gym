@@ -27,7 +27,7 @@ class Audit(TestCase):
     def test_sparse_history(self):
         series = [None]*100
         series[92] = 21
-        self.assertEqual(forecast(series, date(2020, 1, 1), 98, 100), {99: (21, 0, 0)})
+        self.assertEqual(forecast(series, date(2020, 1, 1), 98, 100), {99: (21, 2, 0)})
         with self.assertRaises(ValueError):
             forecast(series, date(2020, 1, 1), 23, 40)
 

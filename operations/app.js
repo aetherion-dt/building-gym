@@ -59,8 +59,9 @@ function choose(id){
  stop();room=rooms.find(r=>r.id===id);stack=false
  setText('zoom','＋');map.reset();render()
 }
-function recompute(){run=day(policy);graph();render()}
+function recompute(){endTrial();run=day(policy);graph();render()}
 function mode(i){
+ if(i!==0)endTrial()
  stop();$('week').dispatchEvent(new Event('pauseArchive'));owner=i===1;annual=i===2;$('desk').hidden=i!==0;$('owner').hidden=!owner;$('year').hidden=!annual;active('role',i)
  document.title=document.querySelector('h1').textContent=annual?tr('Seasonal energy and forecast accuracy','계절별 전력과 예측 오차','季節別の電力と予測誤差'):owner?tr('Energy and investment','에너지와 투자 분석','エネルギーと投資分析'):tr('Building operations in 3D','통합 3D 빌딩 운영실','3Dビル統合管理室')
  if(annual)showYear();else if(owner)investment();else {
@@ -68,6 +69,7 @@ function mode(i){
   graph();render()
  }
  if(location.protocol!=='file:'){
+  if((i!==1&&url.hash==='#idlePanel')||(i!==2&&['#validation','#external'].includes(url.hash)))url.hash=''
   url.searchParams.set('role',annual?'year':owner?'owner':'desk')
   history.replaceState(null,'',url)
  }
@@ -83,7 +85,7 @@ function render(){
  active('floors',stack?4:room.f);active('metrics',layer)
  active('tour',room.id===52?preset.findIndex(p=>p[0]===t):-1)
  time.value=t;time.setAttribute('aria-valuetext',clock(t))
- updateMonitor(a)
+ updateMonitor(a);displayTrial()
 
  setText('area',room.area.toFixed(1)+' m² · '+tr(room.fixtures+(room.fixtures===1?' light':' lights'),'조명 '+room.fixtures+'개',room.fixtures+'灯'))
  values(s).forEach((v,i)=>setText('m'+i,v))
@@ -128,13 +130,14 @@ function render(){
 }
 function investment(){
  const invalid=fields.some(([id])=>!$(id).validity.valid)
+ $('idlePanel').hidden=invalid
  if(invalid){$('balance').replaceChildren();$('profit').textContent=tr('Enter a valid value in each field.','입력 범위를 확인하세요.','入力範囲を確認してください。');$('compare').replaceChildren();return}
  const [cost,price,days,service,,,rate]=fields.map(([id])=>+$(id).value)
  const report=consumption()
  const baseline=report.daily.reference.total
  const used=report.daily.active.total
  const saved=baseline-used
- showEnergy()
+ showEnergy();showReview()
  const {gross,net,cash,npv,payback}=economics(saved,cost,price,days,service,rate)
  const metrics=[
  [tr('Annual electricity savings','연간 전력 절감량','年間電力削減量'),fmt(saved*days)+' kWh'],
@@ -171,7 +174,7 @@ function init(){
  }
  tabs('role',roles,mode)
  tabs('tour',preset.map(([n,,s])=>'<span>'+clock(n)+'</span>'+s),i=>{
-  const [n,j]=preset[i]
+  endTrial();const [n,j]=preset[i]
   layer=j;t=n
   if(i===3&&policy.repair!=null){task=0;policy.repair=null;run=day(policy);graph()}
   choose(52)
@@ -199,7 +202,7 @@ function init(){
   if(task){choose(52);policy.repair=t;task=0;recompute()}else{task=t;choose(52)}
  }
  label('time',tr('Time of day','운영 시각','時刻'))
- setupMonitor()
+ setupMonitor();setupReview()
  setText('steady',tr('R52 · Both counters online','R52 · 재실 센서 2대 정상','R52 · 在室センサー2台正常'))
  setText('toYear',tr('Compare 12 months of recorded weather →','12개월 실측 날씨로 비교하기 →','12か月の気象記録で比較 →'))
  $('toYear').onclick=()=>mode(2)

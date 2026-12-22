@@ -145,13 +145,59 @@ assert.throws(()=>observedDay([0,[20],[]]),/Incomplete/)
 for(const [i,samples] of meters.entries()){
  const mae=k=>samples.reduce((s,r)=>s+Math.abs(r[1]-r[k]),0)/samples.length
  assert.equal(samples.length,i?267:265)
- assert.equal(mae(2).toFixed(1),i?'45.0':'108.4')
+ assert.equal(mae(2).toFixed(1),i?'44.8':'106.4')
  const later=samples.filter(r=>r[0]>='2025-01-01')
  assert.equal(later.length,i?89:97)
  const score=k=>later.reduce((s,r)=>s+Math.abs(r[1]-r[k]),0)/later.length
  assert.ok(score(2)<score(3)&&score(2)<score(4))
- assert.ok(samples.every(r=>r[5]===0||r[5]===1&&r[6]>=3))
+ assert.ok(samples.every(r=>r[6]<3?r[5]===2:[0,1].includes(r[5])))
+ const spring=samples.filter(r=>r[0]>='2025-04-01')
+ assert.equal(spring.length,i?44:56)
+ assert.equal((spring.reduce((sum,r)=>sum+Math.abs(r[1]-r[2]),0)/spring.length).toFixed(1),i?'96.8':'83.9')
  assert.equal(mae(4).toFixed(1),i?'49.3':'131.8')
  assert.equal(mae(3).toFixed(1),i?'53.9':'124.6')
 }
 console.log('Passed calendar, monthly replays, component totals and paired forecast errors')
+
+const {lightingWindows,trialLighting}=vm.runInNewContext(src+'\n;({lightingWindows,trialLighting})')
+for(const smart of [true,false]){
+ const policy={...defaults(),smart}
+ const before=day(policy)
+ for(const wait of [5,10,15,20]){
+  const after=day(policy,wait)
+  const trial=trialLighting(before,policy,wait,3,3.5)
+  const {events,wattHours,lights,net,offline}=trial
+  near(events.reduce((sum,e)=>sum+e.after,0),lights)
+  near(offline,133)
+  const ledger=energyLedger(after)
+  near(net,(energyLedger(before).daily.active.total-ledger.daily.active.total)*1000)
+  if(wait===10){
+   assert.equal(events.length,smart?75:147)
+   near(wattHours,smart?801.15:28630)
+   near(lights,smart?136.65:24345)
+   if(smart){
+    assert.deepEqual([events[0].room,events[0].start,events[0].end],[106,352,370])
+    assert.ok(after.history.get(106)[361].watts>0)
+    assert.equal(after.history.get(106)[362].watts,0)
+   }
+  }
+  let total=0
+  for(const [id,history] of before.history){
+   let count=0
+   for(let i=0;i<660;i++){
+    const current=history[i],revised=after.history.get(id)[i]
+    count=current.people===0&&current.watts>0&&!current.lost?count+1:0
+    assert.equal(revised.watts,count>wait?0:current.watts)
+    if(current.lost)assert.equal(revised.output,100)
+    assert.equal(current.ach,revised.ach)
+    assert.equal(current.co2,revised.co2)
+    assert.equal(current.reserved,revised.reserved)
+    total+=(current.watts-revised.watts)/60
+   }
+  }
+  near(total,lights)
+ }
+}
+assert.throws(()=>day(defaults(),0))
+assert.throws(()=>lightingWindows(run,-1))
+console.log('Passed vacancy windows, outage resets, closed intervals and thermal replay')
