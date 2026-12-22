@@ -73,6 +73,11 @@ footer{color:#475e71;font-size:14px;margin-top:16px}
 <label>PRESENCE SIGNAL<select id="sensor"><option value="online">Online</option><option value="morning">Lost 05–11 daily</option><option value="offline">Offline</option></select></label><label>TEMP SIGNAL<select id="temperature"><option value="online">Online</option><option value="morning">Lost 05–11 daily</option><option value="offline">Offline</option></select></label><label>SEED<input id="seed" type="number" min="0" max="4294967295" required value="42"></label>
 <label>THERMAL LIMIT · kW<input id="limit" type="number" required min="0" max="20" step=".5" value="6"></label></div>
 <footer>Always on targets 21–23 °C. Occupancy widens the range to 16–29 °C while empty. Discomfort counts occupied hours ending outside 20–24 °C. Try winter at 2 kW to see insufficient heating capacity.</footer></main>
+<link rel="stylesheet" href="common/spatial.css">
+<link rel="stylesheet" href="climate-view.css">
+<script src="common/orbit.js"></script>
+<script src="common/spatial.js"></script>
+<script src="climate-view.js"></script>
 <script src="gym.js"></script><script>
 const $=id=>document.getElementById(id)
 const trials=[['summer',6,'online'],['winter',2,'online'],['summer',6,'offline']]
@@ -90,6 +95,7 @@ function draw(){
  const valid=['seed','limit'].every(id=>$(id).checkValidity())
  if(!valid){
    window.hourlyView?.(null)
+   window.climateView?.(null)
    $('status').textContent='Enter an integer seed from 0 to 4294967295 and a limit from 0 to 20 in half steps.'
    for(const id of ['base','aware','chart']) $(id).innerHTML=''
    return
@@ -135,6 +141,7 @@ function draw(){
    s+='<polyline fill="none" stroke="'+color+'" stroke-width="'+(r===a?'3.5" stroke-dasharray="7 4':'2.2')+'" points="'+r.trace.map((i,j)=>x(j+.5)+','+y(i.temp)).join(' ')+'"/>'
  svg.innerHTML=s
  window.hourlyView?.([a.trace,b.trace],inputs,x,y)
+ window.climateView?.([a.trace,b.trace],inputs)
 }
 window.onresize=window.oninput=draw
 draw()

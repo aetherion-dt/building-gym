@@ -1,9 +1,9 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; connect-src 'none'"><title>BLE 조명 수신망 · Aetherion</title>
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; connect-src 'none'"><title>BLE 조명 수신망 · Aetherion</title><link rel="stylesheet" href="../common/spatial.css"><script src="../common/orbit.js"></script>
 <link rel="stylesheet" href="ble.css">
 <main><section><header><b>탈린공대 · 조명 수신망</b><select id="room" aria-label="공간"></select></header>
 <div id="view"><canvas aria-label="가상 기기에서 천장 조명을 거쳐 게이트웨이로 전달되는 BLE 관측"></canvas>
 <div class="key"><i></i>수신　<i></i>대기　<i></i>지연</div>
-<div class="tools"><button id="spin">회전 ↻</button><button id="pause">정지 Ⅱ</button></div></div>
+<div class="tools"><button id="pause">정지 Ⅱ</button></div></div>
 <div class="caption">실제 BIM · 가상 조명 배치　/　조명을 눌러 신호 확인</div></section>
 <aside><h1>조명이 센서가 되는 과정</h1>
 <div id="steps"><button data-mode="normal">입실</button><button data-mode="left">기기 방치</button><button data-mode="stale">수신 장애</button><button data-mode="empty">퇴실</button></div>

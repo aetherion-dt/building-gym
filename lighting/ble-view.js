@@ -1,6 +1,6 @@
 'use strict'
 const el=id=>document.getElementById(id),cv=document.querySelector('canvas'),g=cv.getContext('2d')
-let room,ids,mode='normal',pos=0,index=0,frame,packet,record=null,angle=-.54,disabled=new Set(),hits=[],drag,paused=matchMedia('(prefers-reduced-motion: reduce)').matches
+let room,ids,mode='normal',pos=0,index=0,frame,packet,record=null,disabled=new Set(),hits=[],paused=matchMedia('(prefers-reduced-motion: reduce)').matches
 const guides={normal:'파란 기기에서 가까운 천장 조명이 신호를 듣고, 집계값을 게이트웨이에 보냅니다. 기기를 옮겨 보세요.',left:'인원 센서는 0명이지만 기기 신호가 남았습니다. 자동 소등과 예약 해제를 보류합니다.',stale:'일부 조명이 30초 넘게 보고하지 않았습니다. 다른 수신기가 조용해도 공실로 확정하지 않습니다.',empty:'모든 수신기가 정상이고 인원과 신호가 모두 0이면 조도를 낮추도록 제안합니다.'}
 const colors={heard:'#008577',quiet:'#8197a7',missing:'#db631d',stale:'#db631d',conflict:'#db631d'}
 function point(){const p=room.pts[pos];return [p[0]+.4,p[1]-.35]}
@@ -39,12 +39,15 @@ function draw(ms){
  if(w<1||h<1)return
  if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}
  g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h)
- const c=Math.cos(angle),s=Math.sin(angle)
- const raw=([x,y],z)=>[x*c-y*s,.54*(x*s+y*c)-z*.84]
- const corners=room.p.flatMap(p=>[raw(p,0),raw(p,4)])
- const bounds=i=>[Math.min(...corners.map(p=>p[i])),Math.max(...corners.map(p=>p[i]))]
- const [a,b]=bounds(0),[l,r]=bounds(1),k=Math.min((w-48)/(b-a),(h-84)/(r-l))
- const project=(p,z)=>{let [x,y]=raw(p,z);return [w/2+(x-(a+b)/2)*k,h/2-5+(y-(l+r)/2)*k]}
+ const {azimuth,elevation,scale,dx,dy}=camera.read()
+ const angle=-.54-azimuth,c=Math.cos(angle),s=Math.sin(angle)
+ const pitch=Math.max(.22,Math.min(1.36,Math.asin(.54)+elevation))
+ const xs=room.p.map(p=>p[0]),ys=room.p.map(p=>p[1])
+ const cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2
+ const radius=Math.max(...room.p.map(([x,y])=>Math.hypot(x-cx,y-cy)))
+ const k=scale*Math.min((w-48)/(2*radius),(h-84)/(1.08*radius+4*.84))
+ const project=([x,y],z)=>[w/2+dx+((x-cx)*c-(y-cy)*s)*k,
+   h/2+dy+(((x-cx)*s+(y-cy)*c)*Math.sin(pitch)-(z-1.6)*Math.cos(pitch))*k]
  function polygon(ps,fill,stroke){g.beginPath();ps.forEach(p=>g.lineTo(...p));g.closePath();g.fillStyle=fill;g.fill();g.strokeStyle=stroke;g.lineWidth=1;g.stroke()}
  function dot([x,y],r,color){g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fillStyle=color;g.fill()}
  function line(p,q,color,width=1){g.beginPath();g.moveTo(...p);g.lineTo(...q);g.lineWidth=width;g.strokeStyle=color;g.stroke()}
@@ -79,23 +82,25 @@ function draw(ms){
 }
 function tick(t){if(!paused&&!document.hidden&&frame.heard)draw(t);requestAnimationFrame(tick)}
 for(const [i,r] of bleRooms.entries())el('room').add(new Option(r.floor+' · R'+r.id,i))
-el('room').onchange=()=>scene(mode)
+el('room').onchange=()=>{camera.reset();scene(mode)}
 el('steps').onclick=e=>{if(e.target.dataset.mode)scene(e.target.dataset.mode)}
 el('move').onclick=()=>{pos=(pos+Math.ceil(ids.length*.35))%ids.length;index=pos;update()}
 el('lamp').onchange=e=>{index=e.target.selectedIndex;update()}
-el('spin').onclick=()=>{angle+=.45;update()}
+
 el('pause').onclick=()=>{paused=!paused;update()}
 el('fault').onclick=()=>{const id=ids[index];if(disabled.has(id))disabled.delete(id);else disabled.add(id);update()}
-cv.onpointerdown=e=>{drag=[e.clientX,e.clientY,angle];cv.setPointerCapture(e.pointerId)}
-cv.onpointermove=e=>{if(drag){angle=drag[2]+(e.clientX-drag[0])*.009;draw(performance.now())}}
-cv.onpointerup=e=>{
- if(drag&&Math.hypot(e.clientX-drag[0],e.clientY-drag[1])<7){
-  const box=cv.getBoundingClientRect(),dist=hits.map(([x,y])=>Math.hypot(x-e.clientX+box.left,y-e.clientY+box.top))
-  if(Math.min(...dist)<24){index=dist.indexOf(Math.min(...dist));update()}
- }
- drag=null
+function cameraLanguage(){
+ const query=w=>new URLSearchParams(w.location.search).get('lang')||w.labLocale?.lang
+ try{return query(window)||query(parent)||document.documentElement.lang}
+ catch{return query(window)||document.documentElement.lang}
 }
-cv.onpointercancel=()=>drag=null
+const camera=window.attachOrbit(cv,{
+ lang:cameraLanguage(),after:el('view'),onChange:()=>draw(performance.now()),
+ onPick(px,py){
+   const dist=hits.map(([x,y])=>Math.hypot(x-px,y-py))
+   if(Math.min(...dist)<24){index=dist.indexOf(Math.min(...dist));update()}
+ }
+})
 el('input').onchange=async e=>{
  const file=e.target.files[0];if(!file)return
  try{

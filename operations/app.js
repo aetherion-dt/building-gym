@@ -7,6 +7,8 @@ const lang=[url.searchParams.get('lang'),stored,...(navigator.languages||[]),nav
 const tr=(en,ko,ja)=>({en,ko,ja})[lang]
 document.documentElement.lang=lang
 $('lang').value=lang
+const openSourceName=tr('Aetherion Open Source','에테리온 오픈소스','エテリオンのオープンソース')
+$('home').textContent='← '+openSourceName
 $('home').href='https://labs.atrn.ai/'+(lang==='en'?'':lang+'/')
 const fmt=n=>Math.round(n).toLocaleString(lang)
 const money=n=>(n<0?'−':'')+'₩'+fmt(Math.abs(n))
@@ -71,7 +73,8 @@ function mode(i){
  document.querySelector('.heading small').hidden=portfolio
  if(i!==0)endTrial()
  stop();$('week').dispatchEvent(new Event('pauseArchive'));owner=i===1;annual=i===2;$('desk').hidden=i!==0;$('owner').hidden=!owner;$('year').hidden=!annual;active('role',i)
- document.title=document.querySelector('h1').textContent=portfolio?tr("Energy and fault review","건물별 에너지·장애 점검","建物別の電力・障害点検"):annual?tr('Seasonal energy and forecast accuracy','계절별 전력과 예측 오차','季節別の電力と予測誤差'):owner?tr('Energy and investment','에너지와 투자 분석','エネルギーと投資分析'):tr('Building operations in 3D','통합 3D 빌딩 운영실','3Dビル統合管理室')
+ document.querySelector('h1').textContent=portfolio?tr("Energy and fault review","건물별 에너지·장애 점검","建物別の電力・障害点検"):annual?tr('Seasonal energy and forecast accuracy','계절별 전력과 예측 오차','季節別の電力と予測誤差'):owner?tr('Energy and investment','에너지와 투자 분석','エネルギーと投資分析'):tr('Building operations in 3D','통합 3D 빌딩 운영실','3Dビル統合管理室')
+ document.title=document.querySelector('h1').textContent+' · '+openSourceName
  if(portfolio)startReview();else if(annual)showYear();else if(owner)investment();else {
   for(const [id,,value] of fields)if((id==='heatingCOP'||id==='coolingCOP')&&!$(id).validity.valid)$(id).value=value
   graph();render()

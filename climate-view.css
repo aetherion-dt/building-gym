@@ -1,0 +1,18 @@
+#climatePanel{--cv-bg:#f1f6f7;--cv-ink:#193544;--cv-accent:#00685e;color:var(--cv-ink);font:500 14px/1.4 system-ui;font-variant-numeric:tabular-nums}
+html[data-theme=dark] #climatePanel{--cv-bg:#203846;--cv-ink:#e7f5ff;--cv-accent:#68ddca}
+#climatePanel nav{display:flex;gap:6px;margin:6px 0 10px}
+#climatePanel nav button{background:var(--cv-bg);color:inherit;border:1px solid transparent;padding:6px 14px;border-radius:9px;min-height:44px;cursor:pointer;font:inherit;font-weight:700}
+#climatePanel nav [aria-pressed=true]{border-color:var(--cv-accent);color:var(--cv-accent)}
+.cvReadings{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.cvReadings div{background:var(--cv-bg);border-left:4px solid #c27430;border-radius:6px;padding:8px 12px}
+.cvReadings div+div{border-color:#129882}
+.cvReadings strong{display:block;font-size:clamp(15px,2vw,20px)}
+#climatePanel p{margin:5px 0;font-size:13px}
+.plot.cvSpatial #chart{position:absolute;visibility:hidden;pointer-events:none;width:100%;left:0}
+.plot.cvSpatial{position:relative}
+.plot.cvSpatial .legend,#climatePanel[hidden],#climatePanel>div[hidden]{display:none}
+@media(max-width:540px){.cvReadings div{padding:6px;font-size:12px}.cvReadings strong{font-size:14px}#climatePanel p{font-size:12px}}
+@media print{#climatePanel{display:none}.plot.cvSpatial #chart{position:static;visibility:visible}.plot.cvSpatial .legend{display:flex}}
+#climatePanel nav{flex-wrap:wrap}
+#climatePanel nav button[hidden]{display:none}
+@media(max-width:540px){#climatePanel nav button{padding:5px 7px;font-size:12px}}

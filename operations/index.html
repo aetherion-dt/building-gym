@@ -1,14 +1,14 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Building operations in 3D · Aetherion Labs</title>
+<title>Building operations in 3D · Aetherion Open Source</title>
 <meta name="description" content="Explore how room presence, booking release, wireless lighting and ventilation interact across a 24-room simulated workday on a TalTech IFC floor plan. Compare lighting, heating and cooling electricity, hourly load and five-year returns.">
 <link rel="canonical" href="https://labs.atrn.ai/demo/building-gym/operations/">
 <link rel="stylesheet" href="view.css">
 <link rel="stylesheet" href="review.css">
 <link rel="stylesheet" href="evidence.css">
 </head><body>
-<header><nav><a id="home" href="/">← Labs</a><span>/</span><a href="https://labs.atrn.ai/demo/building-gym/">Building Gym</a></nav><div class="right"><select id="lang" aria-label="Language"><option value="en">English</option><option value="ko">한국어</option><option value="ja">日本語</option></select><button id="opsTheme">☾</button><button id="help"></button></div></header>
+<header><nav><a id="home" href="/">← Aetherion Open Source</a><span>/</span><a href="https://labs.atrn.ai/demo/building-gym/">Building Gym</a></nav><div class="right"><select id="lang" aria-label="Language"><option value="en">English</option><option value="ko">한국어</option><option value="ja">日本語</option></select><button id="opsTheme">☾</button><button id="help"></button></div></header>
 <main>
 <div id="guide" hidden></div>
 <div class="heading"><div><small>TALTECH　 /　 IFC　 <span id="sim"></span></small><h1></h1></div><div class="tabs" id="role"></div></div>
@@ -17,9 +17,9 @@
 <div id="weatherBox"><b id="skyName"></b><span id="weatherValues"></span><small id="metStatus" role="status"></small><button id="met"></button><details><summary>MET Norway · CC BY 4.0</summary><span id="weatherNote"></span> <a href="https://api.met.no/weatherapi/locationforecast/2.0/documentation">Locationforecast</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></details></div>
 <div class="layout">
 <div class="scene"><div id="trialNav" hidden><button id="returnReview"></button><small id="trialEffect"></small><div id="compareDelay" class="tabs"></div></div>
-<div class="toolbar"><div class="tabs" id="floors"></div><div class="right"><button id="rotate" aria-label="Rotate">↻</button><button id="zoom">＋</button><button id="reset">⌂</button></div></div>
+<div class="toolbar"><div class="tabs" id="floors"></div><div class="right"><button id="rotate" data-orbit="turn" aria-label="Rotate">↻</button><button id="zoom">＋</button><button id="reset" data-orbit="home">⌂</button></div></div>
 <div class="stage"><canvas id="map" role="img" tabindex="0"></canvas>
-<div class="mapZoom"><button id="nearer">+</button><button id="farther">−</button></div><div id="legend"></div></div>
+<div class="mapZoom"><button id="nearer" data-orbit="in">+</button><button id="farther" data-orbit="out">−</button></div><div id="legend"></div></div>
 <div id="compareTrace" hidden><div><small id="curveNow"></small><small id="curveBase"></small></div><svg viewBox="0 0 660 64" preserveAspectRatio="none" id="climatePlot" aria-hidden="true"></svg></div>
 <div id="roomReading"><b id="readRoom"></b><span id="readCount"></span><span id="readCO2"></span><span id="readACH"></span></div>
 <div class="timeline">
