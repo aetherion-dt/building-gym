@@ -40,7 +40,7 @@ async function loadWeather(){
   policy.forecast=forecast
  }catch{weatherError=true}
  finally{
-  clearTimeout(timeout);loading=false
+  clearTimeout(timeout);loading=false; if($("openDate"))$("openDate").disabled=false
   stop();recompute()
   if(owner)investment()
  }
@@ -52,15 +52,16 @@ function showSky(){
  $('cloud').disabled=!!f||loading
  $('cloud').closest('label').hidden=!!f
  const simulated=tr('Example weather','예시 날씨','仮想天気')
- const expiry=f&&Date.now()-f.updated>12*3600000
- const desc=f?tr('Forecast','예보','予報')+' · '+f.day:simulated
+ const archive=f?.observed
+ const expiry=f&&!archive&&Date.now()-f.updated>12*3600000
+ const desc=archive?tr('Record','실측','実測')+' · '+f.day:f?tr('Forecast','예보','予報')+' · '+f.day:simulated
  setText('met',loading?tr('Connecting…','수신 중…','受信中…'):f?tr('Use example','예시로 복원','仮想に戻す'):tr('Load Tallinn forecast','탈린 예보 적용','タリンの予報を適用'))
- const updated=f?new Date(f.updated).toISOString().slice(5,16).replace('T',' ')+' UTC':''
+ const updated=f&&!archive?new Date(f.updated).toISOString().slice(5,16).replace('T',' ')+' UTC':''
  setText('skyName',desc)
- const summary=sky.temp.toFixed(1)+' °C · '+tr('Clouds ','운량 ','雲量 ')+Math.round(sky.cover)+'% · '+tr('Sun ','태양 고도 ','太陽高度 ')+Math.round(sky.altitude)+'°'
+ const summary=sky.temp.toFixed(1)+' °C · '+(archive?tr('Sunshine ','일조 ','日照 ')+Math.round(60-.6*sky.cover)+tr(' min/h','분/시','分/時'):tr('Clouds ','운량 ','雲量 ')+Math.round(sky.cover)+'%')+' · '+tr('Sun ','태양 고도 ','太陽高度 ')+Math.round(sky.altitude)+'°'
  setText('weatherValues',summary)
- setText('metStatus',weatherError?tr('Forecast unavailable. Example retained.','수신 또는 검증 실패 · 예시 날씨 유지','予報取得失敗・仮想天気を維持'):f?(expiry?tr('Older forecast · ','이전 예보 · ','過去の予報 · '):tr('Issued ','발표 ','発表 '))+updated:tr('Illustrative sun path','가정한 태양 경로','仮想の太陽経路'))
- $('skyName').classList.toggle('fed',!!f&&!expiry)
+ setText('metStatus',archive?'Tallinn-Harku · UTC+2/+3':weatherError?tr('Forecast unavailable. Example retained.','수신 또는 검증 실패 · 예시 날씨 유지','予報取得失敗・仮想天気を維持'):f?(expiry?tr('Older forecast · ','이전 예보 · ','過去の予報 · '):tr('Issued ','발표 ','発表 '))+updated:tr('Illustrative sun path','가정한 태양 경로','仮想の太陽経路'))
+ $('skyName').classList.toggle('fed',!!f&&!expiry&&!archive)
  $('metStatus').classList.toggle('error',weatherError||!!expiry)
  setText('costSky',desc+' · '+tr('One workday repeated for the year','같은 하루를 연간 운영일에 반복한 가정','同じ1日を年間稼働日数分繰り返した試算'))
  const seed=policy.seed

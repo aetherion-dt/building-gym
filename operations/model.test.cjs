@@ -114,3 +114,38 @@ near(energyLedger(run,'schedule',6,3.5).daily.active.heat,report.daily.active.he
 assert.throws(()=>energyLedger(run,'full',0,2),/Invalid COP/)
 assert.throws(()=>energyLedger(run,'schedule',4,NaN),/Invalid COP/)
 console.log('Passed thermal and electrical units, baselines, peak, COP and hourly reconciliation')
+
+const seasonal=fs.readFileSync(path.join(__dirname,'season-data.js'),'utf8')
+const {records,meters,observedDay}=vm.runInNewContext(src+'\n'+seasonal+'\n;({...seasonData, observedDay})')
+assert.equal(records.length,365)
+let days=0,annual=0,booking=0
+for(const [i,row] of records.entries()){
+ const forecast=observedDay(row)
+ const at=new Date(Date.UTC(2025,0,i+1))
+ assert.equal(forecast.day,at.toISOString().slice(0,10))
+ assert.ok([5,6].includes(new Date(row[0]*1000).getUTCHours()))
+ if(at.getUTCDay()>0&&at.getUTCDay()<6){
+  days++
+  annual+=row[3].slice(0,3).reduce((a,b)=>a+b)
+  booking+=row[3].slice(3).reduce((a,b)=>a+b)
+ }
+ if(at.getUTCDate()===1){
+  const replay=energyLedger(day({...defaults(),forecast}))
+  const components=['lights','heat','cool']
+  components.forEach((k,j)=>{
+   assert.equal(row[3][j],Math.round(replay.daily.active[k]*1000))
+   assert.equal(row[3][j+3],Math.round(replay.daily.reference[k]*1000))
+  })
+ }
+}
+assert.equal(days,261)
+assert.equal(annual,27400226)
+assert.equal(booking,30082566)
+assert.throws(()=>observedDay([0,[20],[]]),/Incomplete/)
+for(const [i,samples] of meters.entries()){
+ const mae=k=>samples.reduce((s,r)=>s+Math.abs(r[1]-r[k]),0)/samples.length
+ assert.equal(samples.length,i?267:265)
+ assert.equal(mae(2).toFixed(1),i?'49.3':'131.8')
+ assert.equal(mae(3).toFixed(1),i?'53.9':'124.6')
+}
+console.log('Passed calendar, monthly replays, component totals and paired forecast errors')

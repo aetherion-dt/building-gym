@@ -13,7 +13,8 @@ const money=n=>(n<0?'−':'')+'₩'+fmt(Math.abs(n))
 const ppm=x=>Math.round(x)+' ppm'
 const time=$('time')
 const captions=[tr('Occupancy','재실','在室'),tr('Lighting','조명','照明'),tr('Air · CO₂','공기질 · CO₂','空気質 · CO₂'),tr('Booking','회의실 예약','会議室予約'),tr('Room temperature','실내 온도','室温')]
-const roles=[tr('Operations','관리자','管理者'),tr('Energy & investment','에너지·투자 분석','エネルギー・投資分析')]
+const roles=[tr('Operations','운영실','運用'),tr('Day & costs','하루·투자','日別・費用'),tr('Year & accuracy','연간·예측','年間・予測')]
+let annual=false
 const floors=['B1','1F','2F','3F',tr('All','전체','全階')]
 const preset=[
  [90,0,tr('Meeting','회의 중','会議中')],
@@ -51,7 +52,7 @@ function active(id,i){[...$(id).children].forEach((b,j)=>b.setAttribute('aria-pr
 function label(id,s){$(id).title=s;$(id).setAttribute('aria-label',s)}
 function setText(id,s){if($(id).textContent!==s)$(id).textContent=s}
 function stop(){
- clearInterval(handle);handle=null;setText('play','▶');label('play',tr('Play day','하루 재생','1日を再生'))
+ clearInterval(handle);handle=null;playState();setText('play','▶');label('play',tr('Play day','하루 재생','1日を再生'))
 }
 function seek(n){stop();t=n;render()}
 function choose(id){
@@ -60,22 +61,16 @@ function choose(id){
 }
 function recompute(){run=day(policy);graph();render()}
 function mode(i){
- stop();$('week').dispatchEvent(new Event('pauseArchive'));owner=!!i;$('desk').hidden=owner;$('owner').hidden=!owner;active('role',i)
- document.title=document.querySelector('h1').textContent=owner?tr('Energy and investment','에너지와 투자 분석','エネルギーと投資分析'):tr('Building operations in 3D','통합 3D 빌딩 운영실','3Dビル統合管理室')
- if(owner)investment();else {
+ stop();$('week').dispatchEvent(new Event('pauseArchive'));owner=i===1;annual=i===2;$('desk').hidden=i!==0;$('owner').hidden=!owner;$('year').hidden=!annual;active('role',i)
+ document.title=document.querySelector('h1').textContent=annual?tr('Seasonal energy and forecast accuracy','계절별 전력과 예측 오차','季節別の電力と予測誤差'):owner?tr('Energy and investment','에너지와 투자 분석','エネルギーと投資分析'):tr('Building operations in 3D','통합 3D 빌딩 운영실','3Dビル統合管理室')
+ if(annual)showYear();else if(owner)investment();else {
   for(const [id,,value] of fields)if((id==='heatingCOP'||id==='coolingCOP')&&!$(id).validity.valid)$(id).value=value
   graph();render()
  }
  if(location.protocol!=='file:'){
-  url.searchParams.set('role',owner?'owner':'desk')
+  url.searchParams.set('role',annual?'year':owner?'owner':'desk')
   history.replaceState(null,'',url)
  }
-}
-function graph(){
- const {power}=consumption(),maximum=Math.max(1,...power)
- const points=power.concat(power[lengthMinutes-1])
- const path=points.map((a,i)=>(i?'L':'M')+i+' '+(38-a/maximum*35).toFixed(1)).join('')
- $('spark').innerHTML='<path d="'+path+'V40H0Z" fill="#d2ece7"/><path d="'+path+'" fill="none" stroke="#208779" stroke-width="2"/><path id="cursor" stroke="#0c504b" stroke-width="2"/>'
 }
 function render(){
  const s=run.history.get(room.id)[t],a=run.totals[t]
@@ -88,8 +83,8 @@ function render(){
  active('floors',stack?4:room.f);active('metrics',layer)
  active('tour',room.id===52?preset.findIndex(p=>p[0]===t):-1)
  time.value=t;time.setAttribute('aria-valuetext',clock(t))
- setText('at',clock(t));$('cursor').setAttribute('d','M'+t+' 0v40')
- setText('power',tr('Lights + HVAC','조명 + 냉난방','照明＋空調')+' · '+(consumption().power[Math.min(t,659)]/1000).toFixed(2)+' kW')
+ updateMonitor(a)
+
  setText('area',room.area.toFixed(1)+' m² · '+tr(room.fixtures+(room.fixtures===1?' light':' lights'),'조명 '+room.fixtures+'개',room.fixtures+'灯'))
  values(s).forEach((v,i)=>setText('m'+i,v))
  const light=Math.round(s.watts)+' W',air=s.ach+' ACH'
@@ -119,7 +114,7 @@ function render(){
  if(task&&t<task)task=0
  const fault=run.history.get(52)[t].lost
  const repaired=policy.repair!==null&&t>=policy.repair
- $('incident').hidden=!fault&&!repaired
+ $('steady').hidden=fault||repaired; $('incident').hidden=!fault&&!repaired
  $('incident').classList.toggle('done',repaired)
  $('fix').hidden=repaired
  $('incident').querySelector('span').textContent=repaired?tr('R52 · Signal restored ','R52 · 신호 복구 완료 ','R52 · 復旧済み ')+clock(policy.repair):task?tr('R52 · Check assigned ','R52 · 점검 배정 ','R52 · 点検依頼 ')+clock(task):tr('R52 · Sensor outage','R52 · 센서 이상','R52 · センサー異常')
@@ -172,7 +167,7 @@ function init(){
    const values=fields.map(([id])=>$(id).value)
    sessionStorage.setItem('operations-view',JSON.stringify({t,layer,id:room.id,stack,base:$('baseType').value,values,policy,task}))
   }catch{}
-  url.searchParams.set('lang',l);url.searchParams.set('role',owner?'owner':'desk');location.assign(url.href)
+  url.searchParams.set('lang',l);url.searchParams.set('role',annual?'year':owner?'owner':'desk');location.assign(url.href)
  }
  tabs('role',roles,mode)
  tabs('tour',preset.map(([n,,s])=>'<span>'+clock(n)+'</span>'+s),i=>{
@@ -204,7 +199,10 @@ function init(){
   if(task){choose(52);policy.repair=t;task=0;recompute()}else{task=t;choose(52)}
  }
  label('time',tr('Time of day','운영 시각','時刻'))
- setText('playNote',tr('24 rooms','24실','24室'))
+ setupMonitor()
+ setText('steady',tr('R52 · Both counters online','R52 · 재실 센서 2대 정상','R52 · 在室センサー2台正常'))
+ setText('toYear',tr('Compare 12 months of recorded weather →','12개월 실측 날씨로 비교하기 →','12か月の気象記録で比較 →'))
+ $('toYear').onclick=()=>mode(2)
  time.oninput=()=>seek(+time.value)
  ;[0,180,360,540,660].forEach(n=>{
   const b=document.createElement('button');b.textContent=clock(n);b.onclick=()=>seek(n);document.querySelector('.ticks').append(b)
@@ -213,7 +211,7 @@ function init(){
   if(handle)return stop()
   if(t===660)t=0
   setText('play','Ⅱ');label('play',tr('Pause','일시 정지','一時停止'))
-  handle=setInterval(()=>{t=Math.min(660,t+2);render();if(t===660)stop()},150)
+  handle=setInterval(()=>{t=Math.min(660,t+Number($('speed').value));render();if(t===660)stop()},170);playState()
  }
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
  $('inputs').innerHTML='<h2>'+tr('Cost and efficiency','비용·효율 가정','費用と効率の前提')+'</h2>'+'<label>'+tr('Baseline','비교 기준','比較基準')+'<select id="baseType"><option value="schedule">'+tr('Booking hours','예약 시간 점등','予約時点灯')+'</option><option value="full">'+tr('All day','종일 점등','終日点灯')+'</option></select></label>'+fields.map(([id,k,v,min,max])=>'<label><span>'+k+'</span><input required type="number" min="'+min+'" max="'+max+'" step="'+(id==='days'?1:'any')+'" value="'+v+'" id="'+id+'"></label>').join('')+'<button id="default">'+tr('Reset assumptions','기본값 복원','初期値に戻す')+'</button>'
@@ -239,12 +237,15 @@ function init(){
    if(Number.isInteger(prev.policy?.repair)&&prev.policy.repair>=362&&prev.policy.repair<400)policy.repair=prev.policy.repair
    if(Number.isInteger(prev.task)&&prev.task>=362&&prev.task<400)task=prev.task
    policy.seed=archiveSeed(prev.policy?.seed)
-   if(prev.policy?.forecast)policy.forecast=storedForecast()
+   if(prev.policy?.forecast){
+    const record=seasonData.records.find(row=>observedDay(row).day===prev.policy.forecast.day)
+    policy.forecast=prev.policy.forecast.observed&&record?observedDay(record):storedForecast()
+   }
    run=day(policy)
    if(prev.base==='full')$('baseType').value='full'
    fields.forEach(([id],i)=>{if(typeof prev.values?.[i]==='string')$(id).value=prev.values[i]})
   }
  }catch{}
- setupEnvironment();showSky();graph();mode(url.searchParams.get('role')==='owner'?1:0)
+ setupEnvironment();showSky();graph();mode(url.searchParams.get('role')==='year'?2:url.searchParams.get('role')==='owner'?1:0)
 }
 init()

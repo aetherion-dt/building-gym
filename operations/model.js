@@ -46,7 +46,7 @@ function skyAt(t,policy){
  const angle=(date.getUTCHours()+date.getUTCMinutes()/60+24.67/15+correction/60-12)*15*rad
  const vertical=Math.sin(lat)*Math.sin(decl)+Math.cos(lat)*Math.cos(decl)*Math.cos(angle)
  const east=-Math.cos(decl)*Math.sin(angle),north=Math.cos(lat)*Math.sin(decl)-Math.sin(lat)*Math.cos(decl)*Math.cos(angle)
- return {temp:a.temp+(b.temp-a.temp)*u,cover:a.cover+(b.cover-a.cover)*u,altitude:Math.asin(vertical)/rad,az:(Math.atan2(east,north)/rad+360)%360,light:Math.max(0,vertical)}
+ return {temp:a.temp+(b.temp-a.temp)*u,cover:f.observed?a.cover:a.cover+(b.cover-a.cover)*u,altitude:Math.asin(vertical)/rad,az:(Math.atan2(east,north)/rad+360)%360,light:Math.max(0,vertical)}
 }
 function exposure(r,sky){
  const gain=r.rays.flat().reduce((v,[d,a,w])=>v+w*(.25+Math.max(0,Math.cos((sky.az-a)*Math.PI/180)))*Math.exp(-d/5),0)
@@ -158,4 +158,15 @@ function energyLedger(run,reference='schedule',heating=3,cooling=3.5){
   }
  }
  return {daily,hours,peakHour,power,heating,cooling}
+}
+
+// Each hourly sunshine sum belongs to the preceding interval. Its complement
+// supplies a dimming proxy, never a measured cloud fraction.
+function observedDay(row){
+ const [start,temp,sun]=row
+ if(temp.length!==12||sun.length!==11||!Number.isInteger(start)||
+  !temp.every(v=>Number.isFinite(v)&&Math.abs(v)<=60)||
+  !sun.every(v=>Number.isFinite(v)&&v>=0&&v<=60))throw Error('Incomplete archive day')
+ return {observed:true,day:new Date(start*1000).toISOString().slice(0,10),
+  points:temp.map((v,i)=>({temp:v,ms:(start+i*3600)*1000,cover:100*(1-sun[Math.min(10,i)]/60)}))}
 }

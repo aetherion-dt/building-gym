@@ -18,7 +18,18 @@
 <div class="toolbar"><div class="tabs" id="floors"></div><div class="right"><button id="rotate" aria-label="Rotate">↻</button><button id="zoom">＋</button><button id="reset">⌂</button></div></div>
 <div class="stage"><canvas id="map" role="img"></canvas><div id="legend"></div></div>
 <div id="compareTrace" hidden><div><small id="curveNow"></small><small id="curveBase"></small></div><svg viewBox="0 0 660 64" preserveAspectRatio="none" id="climatePlot" aria-hidden="true"></svg></div>
-<div class="timeline"><div class="time"><button id="play">▶</button><strong id="at"></strong><small id="playNote"></small><span id="power"></span></div>
+<div class="timeline">
+<div class="time">
+<button id="play">▶</button>
+<div class="readTime"><small id="timeLabel"></small><div><b id="periodName"></b> <strong id="at"></strong></div></div>
+<div class="runState"><b id="pace"></b><select id="speed"><option value="1"></option><option value="2" selected></option><option value="6"></option></select></div>
+</div>
+<div id="instruments">
+<div class="dial"><i id="ring"></i><small id="powerLabel"></small><b id="power"></b></div>
+<div><small id="presenceLabel"></small><b id="presence"></b><div id="seatBar"></div></div>
+<div><small id="airLabel"></small><b id="airMax"></b><svg id="airSpark" viewBox="0 0 100 18" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+</div>
+<div id="powerKey"></div>
 <div class="rail"><svg id="spark" viewBox="0 0 660 40" preserveAspectRatio="none" aria-hidden="true"></svg><input id="time" type="range" min="0" max="660" step="1" value="90"></div>
 <div class="ticks"></div></div>
 </div>
@@ -26,12 +37,13 @@
 <div class="roomHead"><select id="room"></select><span id="area"></span></div>
 <div id="seedInfo" hidden><span id="seedLabel"></span><button id="removeSeed"></button></div><div id="metrics"></div>
 <div id="explain"></div>
-<div id="incident" hidden><span></span><button id="fix"></button></div>
-<div id="rules"></div><div id="loadNow"><b id="roomElectric"></b><small id="wattsSplit"></small></div><button id="delta"></button>
+<div id="signalBox"><div id="steady"></div><div id="incident" hidden><span></span><button id="fix"></button></div>
+</div><div id="rules"></div><div id="loadNow"><b id="roomElectric"></b><small id="wattsSplit"></small></div><button id="delta"></button>
 </aside>
 </div>
 <div id="week" data-week="operations" translate="no"></div></section>
-<section id="owner" hidden>
+<section id="year" hidden></section>
+<section id="owner" hidden><button id="toYear"></button>
 <p id="costSky"></p><div id="balance"></div><div id="compare"></div>
 <div class="layout"><article id="profit"></article><aside id="inputs"></aside></div>
 <div id="limits"></div>
@@ -40,5 +52,5 @@
 <div id="related"></div>
 <footer>TalTech IFC · <a href="NOTICE.md">SmartlivingEPC · CC BY 4.0</a>　<a href="https://github.com/aetherion-dt/building-gym/tree/main/operations">GitHub ↗</a></footer>
 </main>
-<script src="geometry.js"></script><script src="model.js"></script><script src="map.js"></script><script src="measurements.js"></script><script src="environment.js"></script><script src="energy.js"></script><script src="app.js"></script><script src="history-view.js"></script>
+<script src="geometry.js"></script><script src="model.js"></script><script src="map.js"></script><script src="measurements.js"></script><script src="environment.js"></script><script src="energy.js"></script><script src="season-data.js"></script><script src="seasons.js"></script><script src="monitor.js"></script><script src="app.js"></script><script src="history-view.js"></script>
 </body></html>

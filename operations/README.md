@@ -4,7 +4,23 @@
 
 Open `index.html` in a browser or serve this folder with a static web server. English, Korean and Japanese are available. Run `node model.test.cjs` for deterministic checks.
 
+## Explore a year
+
+Open [Year & accuracy](https://labs.atrn.ai/demo/building-gym/operations/?lang=en&role=year), choose weekdays or all dates, and select a month. The default day for each month has the highest combined consumption in that selection. Choose any included date to replay it. Replay resets the operating rules and COP assumptions to the defaults. The measured inputs are outdoor temperature and sunshine duration. Indoor conditions, electric demand and interventions are modeled. Costs in **Day & costs** still extrapolate a single workday.
+
+| 2025 model, kWh | Lighting | Heating | Cooling | Total |
+| --- | ---: | ---: | ---: | ---: |
+| 261 weekdays, booking hours | 6,655.50 | 21,176.32 | 2,250.74 | 30,082.57 |
+| 261 weekdays, adaptive | 3,565.74 | 21,815.82 | 2,018.66 | 27,400.23 |
+| 365 days, booking hours | 9,307.50 | 29,609.72 | 3,056.03 | 41,973.26 |
+| 365 days, adaptive | 4,980.38 | 30,512.59 | 2,737.27 | 38,230.24 |
+
+The simulation covers 08:00–19:00, with a fresh 21 °C start each day. Weekdays include holidays. Night loads, standby use, equipment outside the model and overnight thermal carryover are excluded. The model cannot establish whole-building savings. See [sources, forecast method and reproduction steps](SOURCES.md).
+
 ## Trace one room through a workday
+
+Use **Play** or drag the timeline. The clock shows simulated local time. Change the advance to one, two or six minutes per step. Color bands show lighting and electrical inputs to heating and cooling. The ring shows the instantaneous mix. The occupancy bar uses the modeled capacity and flags an unknown count with a question mark. The CO₂ sparkline follows the largest room reading over the last 90 simulated minutes. A fixed status area shows counter health and repair actions.
+
 
 Choose R52 or pick a colored space on the floor plan. Rotate by dragging, use the floor buttons to separate levels, then choose a metric to switch layers. Gray spaces provide architectural context. The building power trace sums lighting and conditioning input for all 24 modeled rooms.
 
@@ -18,7 +34,7 @@ Choose R52 or pick a colored space on the floor plan. Rotate by dragging, use th
 
 ## Compare electricity use
 
-[Energy & investment](https://labs.atrn.ai/demo/building-gym/operations/?lang=en&role=owner) shows 11 one-hour intervals. Each stacked bar adds the electricity used by lights, heating and cooling. The dark marker is the selected baseline. Select a bar to compare that hour, or choose **Peak** to find the day’s largest one-minute mean demand. The room link opens a cutaway of the largest contributor at that minute. Doors and glazing are matched to the nearest outline segments. Dashed lines indicate simulated equipment activity. The display does not model air velocity or infer real equipment positions.
+[Day & costs](https://labs.atrn.ai/demo/building-gym/operations/?lang=en&role=owner) shows 11 one-hour intervals. Each stacked bar adds the electricity used by lights, heating and cooling. The dark marker is the selected baseline. Select a bar to compare that hour, or choose **Peak** to find the day’s largest one-minute mean demand. The room link opens a cutaway of the largest contributor at that minute. Doors and glazing are matched to the nearest outline segments. Dashed lines indicate simulated equipment activity. The display does not model air velocity or infer real equipment positions.
 
 The calculation repeats the thermal simulation with three lighting schedules. Each case applies the same outdoor conditions, initial temperature, ventilation, people and thermostat. Changing light output changes internal heat gain. Electric heating and cooling inputs are calculated separately in each room before summation. The illustrative coefficients of performance (COP) are 3.0 for heating and 3.5 for cooling. Change them in the cost panel to test sensitivity.
 
@@ -36,6 +52,8 @@ Totals use unrounded one-minute values. The 17.64 kWh decrease includes an incre
 1. Select **Room temperature**, then zoom in. Drag the floor plan to inspect the furniture, glazing and sun direction. Scrub the comparison chart to move both traces to the same minute.
 2. Switch off heating and cooling. The traces should coincide. Turn it back on and compare a sunny and a cloudy day. Select **Load Tallinn forecast** for a forecast-driven scenario.
 3. Open **TalTech sensor replay**. Inspect the peak on 22 March or choose a different interval. Apply its temperature and CO₂ to the selected room at 08:00. Both traces start from the same sample. All other rooms retain the default initial conditions. Clear the example to reset.
+
+In **A week at a glance**, select any two-hour cell to jump to the highest observed quarter-hour mean. Color intensity uses the selected variable’s weekly range. Stripes indicate incomplete sampling. A cell with no samples is unavailable.
 
 Choose **Compare dates** in the sensor replay and set a reference day. The mean difference uses only 15-minute intervals where both dates have a reading. **Largest gap** jumps to the greatest absolute difference. A missing pair is excluded. The chart uses a dashed line or hollow points for the reference. Differences in relative humidity are in percentage points.
 

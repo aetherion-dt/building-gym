@@ -6,17 +6,25 @@
 
 ### 3D building operations
 
+[Seasonal electricity and forecast validation](https://labs.atrn.ai/demo/building-gym/operations/?lang=en&role=year) · [Weather and meter sources](operations/SOURCES.md)
+
+Select a month and date to replay measured 2025 weather in a 24-room simulation. The clock, demand mix, occupancy and CO₂ trace advance together. Play through 14:02 to see how the controller handles a missing occupancy signal. The counters and controls are simulated.
+
+[![Monthly electricity and a separate meter forecast comparison](docs/seasonal.png)](https://labs.atrn.ai/demo/building-gym/operations/?lang=en&role=year)
+
+On 261 weekdays the model uses 27,400 kWh for lighting and conditioning against a booking-hours reference of 30,083 kWh. Full-precision totals give an 8.9% reduction under those assumptions. The meter forecast improves on the prior-week baseline for one meter and has a larger error on the other. Neither meter has a verified mapping to the 24 rooms.
+
 [Explore 24 simulated rooms](https://labs.atrn.ai/demo/building-gym/operations/) · [Energy and investment](https://labs.atrn.ai/demo/building-gym/operations/?role=owner) · [Model, tests and limits](operations/README.md)
 
 Select **Room temperature** to compare a 22 °C controller with heating and cooling switched off. **Load Tallinn forecast** brings hourly outdoor temperature and cloud cover into the lighting and room models. Open [TalTech sensor replay](https://labs.atrn.ai/demo/building-gym/operations/#week) to test a recorded temperature and CO₂ pair as a starting condition in one room. [Measurement sources and coverage](operations/SOURCES.md).
 
 Switch between occupancy, room bookings, lighting and CO₂ on one TalTech IFC model. Follow a missed booking or a sensor outage, then compare hourly lighting, heating and cooling electricity and five-year net present value against two baselines. The control scenarios and costs are simulated.
 
-In **Energy & investment**, select an hourly bar. Follow the room link to inspect the largest contributor at the peak minute. In the cutaway, change the metric and rotate to see the windows, seats and lighting. The cost model uses illustrative heat pump efficiencies and a flat electricity price.
+In **Day & costs**, select an hourly bar. Follow the room link to inspect the largest contributor at the peak minute. In the cutaway, change the metric and rotate to see the windows, seats and lighting. The cost model uses illustrative heat pump efficiencies and a flat electricity price.
 
 [![Hourly demand and daily lighting, heating and cooling electricity](docs/energy.png)](https://labs.atrn.ai/demo/building-gym/operations/?lang=en&role=owner)
 
-[![TalTech room cutaway with simulated occupancy and electricity](docs/operations.png)](https://labs.atrn.ai/demo/building-gym/operations/)
+[![TalTech floor with a playback clock, occupancy and power breakdown](docs/operations.png)](https://labs.atrn.ai/demo/building-gym/operations/)
 
 [SmartlivingEPC geometry and image credit · CC BY 4.0](operations/NOTICE.md)
 

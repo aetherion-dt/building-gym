@@ -172,3 +172,177 @@ footer{font-size:12px;color:var(--muted);padding:20px 0;margin-top:16px;border-t
 @media(max-width:420px){.toolbar .right{gap:3px}.toolbar .tabs{gap:0}.toolbar .tabs button{padding:4px 5px}#zoom{padding:0 4px;font-size:13px;gap:1px}}
 @media(max-width:360px){.toolbar .tabs button{padding:4px}#zoom:after{font-size:10px}}
 #zoom{font-size:0;gap:0}
+#prompt{min-height:2.9em;line-height:1.43}
+#explain{height:6.4em;overflow:auto;line-height:1.45}
+#signalBox{display:flex;align-items:center;height:62px;min-height:62px}
+#signalBox>*{width:100%;margin:0}
+#steady{font-size:13px;color:#52697a;background:#eff5f5;padding:9px 11px;border-radius:8px}
+#steady::before,#pace:before{content:"";border-radius:50%;display:inline-block;width:7px;height:7px;background:#9bb0b7;margin-right:6px}
+#steady::before,.time:has([aria-pressed=true]) #pace:before{background:#108776}
+#incident{padding:6px 8px;gap:4px;line-height:1.35}
+#metrics button{height:76px;line-height:1.25}
+#metrics button:last-child{height:60px}
+#metrics button:last-child small{max-width:65%}
+#metrics b{white-space:nowrap}
+#metrics em{font-size:11px}
+#desk .scene{align-self:start}
+#weatherValues{min-width:22em}
+#weatherBox{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto;font-size:13px;gap:8px}
+#weatherBox details[open]{grid-column:1/-1}
+#weatherBox details:not([open]){grid-column:auto}
+#weatherValues{min-width:0}
+#compareTrace>div{min-height:32px;font-variant-numeric:tabular-nums}
+.timeline{padding:12px 17px 6px}
+.time{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;margin-bottom:10px}
+#play{width:44px;height:44px;font-size:17px}
+.readTime{line-height:1.16}
+.readTime>div{white-space:nowrap}
+#timeLabel,#pace{font-size:12px;color:#456374;font-weight:600}
+#periodName{font-size:15px;color:#006b62}
+.time #at{font-size:30px;letter-spacing:-.04em;line-height:1.13}
+.runState{display:flex;align-items:center;gap:10px}
+#speed{font-size:12px;min-height:34px;padding:4px}
+#instruments{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:12px;margin:6px 0 8px;align-items:center;padding:9px 12px;background:#f2f7f8;border-radius:10px}
+#instruments>div{min-width:0;position:relative}
+#instruments small,#instruments b{display:block;line-height:1.4;white-space:nowrap}
+#instruments b{font-size:16px}
+#instruments small{font-size:12px;color:#546779;font-weight:520}
+.dial{padding-left:48px}
+#ring{position:absolute;width:39px;aspect-ratio:1;left:0;top:50%;transform:translateY(-50%);border-radius:50%}
+#ring:after{content:"";background:#f2f7f8;position:absolute;inset:7px;border-radius:50%}
+#seatBar,#airSpark{position:absolute;right:0;bottom:4px;width:42%;height:18px}
+#seatBar{display:flex;gap:2px}
+#seatBar i{flex:1;background:#c4d5db}
+#seatBar .filled{background:#20817b}
+#powerKey{display:flex;justify-content:space-between;gap:4px;font-size:12px;color:#496074;flex-wrap:nowrap}
+#powerKey b{color:#183448}
+#powerKey:after{content:'kW';font-weight:700}
+#spark{background:repeating-linear-gradient(#e0e8eb 0 1px,transparent 1px 50%);border-radius:4px}
+#desk .rail{height:54px;margin-top:5px}
+#desk .rail input{cursor:ew-resize}
+#desk .rail input::-webkit-slider-thumb{height:18px;width:18px;background:white;border:4px solid #006b62}
+@media(min-width:1050px){#prompt{min-height:1.5em}#desk .stage{height:clamp(310px,39vh,468px)}}
+@media(max-width:1120px){
+ #weatherBox{grid-template-columns:1fr auto auto}
+ #weatherValues{grid-column:1/3;grid-row:2}
+ #met{grid-column:3;grid-row:1}
+ #weatherBox details:not([open]){grid-column:3}
+}
+@media(max-width:1000px){
+ #explain{height:7.6em}
+ #instruments{gap:8px;padding:7px 9px}
+ #seatBar,#airSpark{position:static;width:90%;height:12px;display:flex;margin-top:2px}
+ #seatBar{gap:1px}
+ #instruments b{font-size:14px}
+ #instruments small{font-size:11px}
+ .dial{padding-left:36px}
+ #ring{width:30px}#ring:after{inset:6px}
+ #powerKey{font-size:11px}
+ #metrics em{display:block;margin:3px 0 0}
+ #metrics button{height:80px}
+ #metrics button:last-child{height:62px}
+}
+@media(max-width:760px){
+ #weatherBox{grid-template-columns:1fr auto;grid-template-rows:auto auto auto;font-size:12px}
+ #met{grid-column:2;grid-row:1}
+ #metStatus{grid-column:1;grid-row:2}
+ #weatherBox details:not([open]){grid-column:2;grid-row:2}
+ #weatherValues{grid-column:span 2;grid-row:3}
+ .time{grid-template-columns:40px 1fr auto;gap:8px;margin-bottom:6px}
+ #play{width:40px;height:40px}
+ #at{font-size:26px!important}
+ #timeLabel,#pace{font-size:11px}
+ .runState{display:grid;gap:1px;justify-items:end}
+ #speed{min-height:29px}
+ .timeline{padding:8px 10px 4px}
+ #desk .rail{height:40px}
+ #instruments{padding:6px;gap:5px}
+ #metrics button{height:70px}
+ #explain{height:6.7em}
+ #role button{padding:3px 4px;font-size:12px}
+ #compareTrace>div{min-height:37px;row-gap:0}
+}
+@media(max-width:400px){
+ #prompt{height:3em;overflow:auto}
+ #instruments b{font-size:12px}
+ #powerKey{font-size:10px}
+ .dial{padding-left:27px}
+ #ring{width:22px}#ring:after{inset:4px}
+ #seatBar,#airSpark{height:9px}
+}
+@media(max-width:350px){
+ #powerKey:after{display:none}
+ .time #at{font-size:23px!important}
+ #periodName{font-size:12px}
+ #instruments{gap:2px}
+ #instruments b{font-size:11px}
+ #metrics button{height:74px}
+}
+#timeLabel{display:block}
+.time #at{font-variant-numeric:tabular-nums}
+#year article{margin:10px auto 14px;padding:20px 24px}
+#year h2{margin:0;font-size:18px}
+.yearHead,.yearKey,#meterRead,#monthInfo,.dateReplay{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px}
+#monthInfo,.yearHead{justify-content:space-between}
+.yearSum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;background:#f0f6f6;padding:16px;border-radius:11px;margin:14px auto}
+.yearSum b{display:block;font-size:clamp(16px,1.6vw,23px);letter-spacing:-.03em}
+.yearSum div:last-child b,.good{color:#086c60}
+.yearKey{color:#415b70;font-size:13px;margin:8px 0}
+.yearKey span:last-child{margin-left:auto}
+#months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px}
+#months button{padding:4px 0;font-size:13px;border:none;background:#f6f9fb}
+#months button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #097665;background:#e1f1ef}
+#months .tower{height:132px}
+#monthInfo{background:#f6f9fb;border-radius:10px;padding:12px 15px;margin:10px 0}
+#monthInfo .yearKey{margin:2px 0}#monthInfo .yearKey span{margin:0}
+.dateReplay small{flex-basis:100%;text-align:right}
+.dateReplay{justify-content:flex-end;gap:6px}
+#year summary{padding:6px 0}
+#openDate,#toYear{background:#09695f;color:white}
+#meterPlot,#meterSeek{display:block;width:100%;cursor:pointer;accent-color:#09695f}
+#meterPlot{height:132px;background:repeating-linear-gradient(#d7e2ea 0 1px,transparent 1px 33%)}
+#meterSeek{margin:0;height:24px}
+#meterRead{margin:12px 0;font-size:14px;font-weight:600}
+#year p{color:#456073;line-height:1.65}
+.caution{color:#ad5111}
+#year a{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:820px){
+ #year article{padding:14px}
+ .yearSum{gap:7px;padding:10px}
+ .yearSum b{font-size:16px}
+ #months button small{font-size:10px}
+ #months .tower{height:100px}
+ #monthInfo{padding:10px}
+ .dateReplay{justify-content:flex-start}
+ .dateReplay small{text-align:left}
+ #meterRead{font-size:12px;gap:7px}
+}
+@media(max-width:600px){
+ #year h2{font-size:16px}
+ #year p{font-size:13px}
+ #months{grid-template-columns:repeat(6,minmax(0,1fr))}
+ #months .tower{height:70px}
+ .yearSum{grid-template-columns:1fr}
+ .yearSum>div{display:flex;justify-content:space-between;gap:4px;flex-wrap:wrap;align-items:center}
+ .yearSum b{font-size:15px}
+ .yearKey{font-size:12px;gap:6px 12px}
+ #year select,#year button{font-size:12px}
+ #meterRead b{width:100%}
+ #role button{font-size:11px;line-height:1.25}
+ #timeLabel{max-width:142px;line-height:1.15}
+}
+@media(min-width:1001px) and (min-height:780px){#desk .scene{position:sticky;top:8px}}
+@media(min-width:761px) and (max-height:950px){#desk .stage{height:clamp(245px,32vh,310px)}}
+@media(max-width:760px){#weatherBox{margin:4px 0 7px}#timeLabel{white-space:nowrap;font-size:10px}}
+@media(max-width:370px){#timeLabel{white-space:normal}}
+#powerKey{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto}
+#powerKey span{white-space:nowrap}
+#powerKey span:nth-child(2){text-align:center}
+#powerKey span:nth-child(3){text-align:right}
+#instruments{font-variant-numeric:tabular-nums}
+#timeLabel{color:#285b63;letter-spacing:.01em}
+#monthInfo .yearKey span:last-child{margin-left:0}
+#meterSeek:focus-visible{outline-offset:2px}
+#year .hint{font-size:12px;line-height:1.6;margin:7px 0}
+#speed,#time,#play{touch-action:manipulation}
+@media(max-width:350px){#powerKey{grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:2px}#powerKey:after{display:block}#powerKey .dot{width:6px;height:6px;margin-right:2px}}
