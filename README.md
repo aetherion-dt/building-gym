@@ -6,6 +6,8 @@ Compare power and indoor temperatures across weather-matched hours at two roofto
 
 ![Paired hourly power and temperature at a restaurant](docs/field-hours.png)
 
+[Compare daylight dimming across 115 spaces](https://labs.atrn.ai/demo/building-gym/lighting/twin.html?lang=en#daylight) · [Assumptions and controls](lighting/README.md)
+
 [Offline solar replay](lighting/solar-replay/) · Compare missing irradiance samples and three lighting recovery rates.
 
 [**Try the demo ↗**](https://labs.atrn.ai/demo/building-gym/) · [English guide](https://labs.atrn.ai/building-gym/) · [한국어](https://labs.atrn.ai/ko/building-gym/) · [日本語](https://labs.atrn.ai/ja/building-gym/)

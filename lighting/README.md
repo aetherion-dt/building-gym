@@ -6,6 +6,12 @@
 
 [Daylight twin](https://labs.atrn.ai/demo/building-gym/lighting/twin.html) · [Fleet simulator](https://labs.atrn.ai/demo/building-gym/lighting/) · [Data and attribution](NOTICE.md)
 
+[Compare daylight dimming across 115 spaces](https://labs.atrn.ai/demo/building-gym/lighting/twin.html?lang=en#daylight). Rank rooms by kWh saved to find large loads or by percentage to compare rooms of different sizes. Select a floor, pick a room on the model and drag across the hourly bars to see electricity use before and after dimming.
+
+![Floor view, room ranking and hourly lighting comparison](daylight-map.png)
+
+Each virtual fixture represents 30 W at full output. The simulation compares the same occupied shift with and without daylight dimming, using the selected sky and blinds. It excludes manual overrides and sensor readings. Each hourly sample represents one hour. Percentages use the undimmed baseline, and totals use unrounded values. The floor geometry comes from TalTech. Savings are simulated.
+
 ![TalTech geometry with simulated lighting](twin.png)
 
 Use 안내 따라 체험하기 for a guided walkthrough of either demo. The twin also plays four times of day on the same east-facing room. Save a setting as A under 절감 효과 보기 and change a condition to compare daily energy within the same room or fleet size. The comparison stays in memory until reload.

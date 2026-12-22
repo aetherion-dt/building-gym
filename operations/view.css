@@ -503,3 +503,23 @@ header nav #home{white-space:nowrap}
  header nav span{display:none}
  header nav a:nth-child(3){padding-inline-start:16px}
 }
+
+.hourRank,.deltaReason{border-top:1px solid var(--line);margin-top:12px;padding-top:10px;overflow-wrap:anywhere}
+.hourRank h3,.deltaReason p{margin:0 0 4px}
+.rankGrid{display:grid;grid-template-columns: .82fr 1fr 1fr;gap:5px;align-items:stretch;margin:10px 0;font-size:13px}
+.rankGrid>*{min-width:0;align-self:center;text-align:center}
+.rankGrid b:nth-child(3n+1){text-align:left}
+.rankGrid button{padding:5px 1px;min-height:48px;align-self:stretch}
+.rankGrid small{display:block;font-size:11px}
+.rankGrid strong{font-size:15px}
+.rankGrid .moreUse{border-top:3px solid #e1864d}
+.rankGrid .lessUse{border-top:3px solid #18a48d}
+.splitDelta{display:block;margin:6px 0 2px}
+.splitDelta span{display:flex;height:28px;flex-direction:column-reverse;margin:0 14%}
+.splitDelta span+span{flex-direction:column;border-top:1px solid currentColor}
+.splitDelta i{display:block;flex:none}
+.diffCaption{display:block;margin-bottom:6px}
+.deltaReason{font-size:13px}
+.deltaReason button{min-height:44px;font-size:12px;width:100%;padding:5px}
+@media(max-width:480px){.rankGrid{font-size:12px}.rankGrid strong{font-size:14px}.rankGrid button{padding-inline:0}}
+.hourRank .offsetSummary{background:var(--night-inset,#f1f6f7);border-radius:8px;padding:8px 10px;margin:8px 0;font-size:13px}

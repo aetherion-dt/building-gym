@@ -1,4 +1,4 @@
-<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Aetherion · TalTech 조명 디지털 트윈</title><link rel="stylesheet" href="../common/spatial.css"><link rel="stylesheet" href="walk.css"><script src="../common/orbit.js"></script><link rel="canonical" href="https://labs.atrn.ai/demo/building-gym/lighting/twin.html"><meta name="description" content="자연광과 재실 조건에 따른 무선 조명 제어 및 에너지 절감 시뮬레이션">
+<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Aetherion · TalTech 조명 디지털 트윈</title><link rel="stylesheet" href="../common/spatial.css"><link rel="stylesheet" href="walk.css"><link rel="stylesheet" href="daylight-study.css"><script src="../common/orbit.js"></script><link rel="canonical" href="https://labs.atrn.ai/demo/building-gym/lighting/twin.html"><meta name="description" content="자연광과 재실 조건에 따른 무선 조명 제어 및 에너지 절감 시뮬레이션">
 <style>
 *{box-sizing:border-box}body{margin:0;color:#163343;background:#f9faf8;font:15px/1.5 system-ui;font-variant-numeric:tabular-nums;word-break:keep-all}main{max-width:1600px;margin:auto;padding:0 2.4%}header,nav,.row,.tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap}header,.row{justify-content:space-between}header{padding:14px 0;border-bottom:1px solid #c6d1d5}header b{font-size:18px;letter-spacing:-.04em}h1{font-size:clamp(22px,2vw,32px);letter-spacing:-.045em;margin:13px 0 1px}p{margin:5px 0 13px;color:#455f69}small,summary,a{color:#476470}button,select{color:#244652;font:inherit;cursor:pointer;padding:8px 12px;border:1px solid #c7d2d5;background:white;border-radius:5px}button:hover{border-color:#14666a}button[aria-pressed=true],#apply{background:#104f50;color:white;border-color:#104f50}button:disabled{opacity:.45;cursor:default}.tools{padding:10px 0}.layout{display:grid;grid-template-columns:minmax(0,1fr) 315px;border:1px solid #ccd6d9;background:white}.stage{background:radial-gradient(ellipse at 47% 33%,#fff 0%,#edf2f3 60%,#dee7eb);position:relative;isolation:isolate}canvas{width:100%;height:clamp(580px,74vh,990px);display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}.overlay{position:absolute;left:16px;top:16px;pointer-events:none;font-size:13px;color:#385563}.overlay b{display:block;color:#183745;font-size:19px}.view{position:absolute;bottom:12px;left:12px}.view button{padding:5px 10px;font-size:18px}.hint{position:absolute;right:14px;bottom:17px;font-size:12px;color:#435966;pointer-events:none}.layers{position:absolute;right:12px;top:16px;display:grid;gap:4px}.layers button{font-size:13px;padding:8px}aside{padding:17px;border-left:1px solid #cad6da}h2{font-size:17px;margin:0 0 9px}aside section{border-top:1px solid #d7dede;margin:16px 0 0;padding:14px 0 0}input{accent-color:#126761;vertical-align:middle;min-width:0;width:100%;margin:10px 0}output{font-size:23px;font-weight:700;color:#135b59}#room{width:100%}#effect{padding:11px;background:#f6f3e6;margin:10px 0;font-size:14px}#scene button{flex:auto;padding:8px}#apply{flex:1}.facts{display:grid;grid-template-columns:1fr 1fr;gap:5px}.facts b{display:block;font-size:20px}#readings{display:grid;grid-template-columns:1fr 1fr;gap:8px}#readings strong{display:block;font-size:16px}.foot{font-size:13px;padding:15px 0 28px;line-height:1.7}#log{max-height:115px;overflow:auto;font-size:13px;list-style:none;padding:0}summary{cursor:pointer}#legend{display:flex;gap:10px;align-items:center;padding:10px;flex-wrap:wrap;font-size:13px}i{display:inline-block;width:10px;height:10px;margin-right:4px;border:1px solid #0001}.mark{color:#075b58}#select{font-size:12px}
 @media(max-width:930px){.layout{display:block}aside{border:none;border-top:1px solid #ccd6d9}canvas{height:520px}.tools button{padding:6px 9px}.hint{display:none}.overlay{left:9px;top:9px}.layers{top:9px;right:6px}.layers button{padding:6px}header{font-size:12px}.overlay b{font-size:16px}}@media(max-width:510px){body{font-size:14px}canvas{height:415px}.overlay{font-size:11px}header b{font-size:16px}.view{bottom:6px;left:6px}.view button{padding:3px 9px}#legend{gap:6px;font-size:12px}}
@@ -27,7 +27,7 @@
  <button id="locate">위치 보기</button><button id="advance">다음</button>
 </div>
 </dialog>
-<div class="row twinView"><div><h1>Ehituse Mäemaja</h1><p>탈린공대 업무·실험동　 /　지하 1층 – 지상 3층</p></div><nav id="views"><button data-view="stack">층 분해</button><button data-view="single">층 입체도</button><button data-view="plan">평면도</button></nav></div>
+<div class="row twinView"><div><h1>Ehituse Mäemaja</h1><p>탈린공대 업무·실험동　 /　지하 1층 – 지상 3층</p></div><nav id="views"><button data-view="stack">층 분해</button><button data-view="single">층 입체도</button><button data-view="plan">평면도</button><button id="daylightOpen" aria-haspopup="dialog" translate="no">공간별 절감 지도</button></nav></div>
 <style>
 #sunPanel{margin:14px 0;background:#eef4f3;padding:14px;border-radius:12px;color:#153b40}
 #sunGrid{display:grid;grid-template-columns:196px minmax(0,1fr);gap:16px;align-items:center}
@@ -136,16 +136,16 @@ function solar(r,h){
  })
 }
 function duty(h){return $('shift').value==='day'?h>=8&&h<18:$('shift').value==='flex'?h>=10&&h<20:h>=20||h<6}
-function present(r,h){
- let mode=r.id===current.id?$('presence').value:'auto'
+function present(r,h,assumption){
+ const mode=assumption??(r.id===current.id?$('presence').value:'auto')
  if(mode==='linked'&&linkData){let a=linkData.counts;if(a.some(n=>n>0))return 'on';return a.includes(null)?'lost':'off'}
  if(mode==='off'||mode==='on'||mode==='lost')return mode
  return duty(h)&&(r.id*13+h*7)%11>=3?'on':'off'
 }
-function outputAt(r,h,daylight,manual=true){
+function outputAt(r,h,daylight,manual=true,assumption){
  if(drill&&frozen[r.id])return frozen[r.id]
  if(manual&&edits[r.id]!=null)return r.pts.map(()=>edits[r.id])
- const occ=present(r,h)
+ const occ=present(r,h,assumption)
  if(occ!=='on')return r.pts.map(()=>occ==='lost'?80:+$('minimum').value)
  return (daylight?solar(r,h):r.pts.map(()=>0)).map(l=>Math.min(100,Math.max(10,Math.round((500-l)/6))))
 }
@@ -182,7 +182,7 @@ function alarm(on){
  if(on&&drill)return
  stop()
  if(on){frozen=Object.fromEntries(all.map(r=>[r.id,outputAt(r,hr(),$('harvest').checked)]))}
- drill=on;$('alarm').checked=on;$('restore').hidden=$('emergency').hidden=!on
+ drill=on;$('daylightOpen').disabled=on;$('alarm').checked=on;$('restore').hidden=$('emergency').hidden=!on
  document.querySelectorAll('.forms select,#level,#apply,#undo,#reset,#hour,#harvest,#cycle,[data-power],#forecast,#cases button,#modeAuto').forEach(x=>x.disabled=on)
  if(!on){frozen={};renew()}else choose(current)
 }
@@ -252,12 +252,14 @@ function bulb(n){
  let key=n*10000+kelvin();if(!bulbs.has(key)){let c=document.createElement('canvas');c.width=c.height=96;let b=c.getContext('2d'),glow=b.createRadialGradient(48,48,0,48,48,48);glow.addColorStop(0,'rgba(255,255,241,'+(.28+.007*n)+')');glow.addColorStop(.55,(kelvin()>4200?'rgba(162,220,255,':'rgba(255,192,79,')+n*.006+')');glow.addColorStop(1,'#ffd16400');b.fillStyle=glow;b.fillRect(0,0,96,96);bulbs.set(key,c)}return bulbs.get(key)
 }
 function draw(){
+ const study=window.daylightStudy?.room?window.daylightStudy:null
+ const mode=study?'single':view,room=study?study.room:current
  w=cv.clientWidth;h=cv.clientHeight;if(!w)return
  let ratio=Math.min(2,devicePixelRatio||1);cv.width=w*ratio;cv.height=h*ratio;g.scale(ratio,ratio)
  const {azimuth,elevation,scale:zoom,dx,dy}=camera.read()
- const top=view==='plan',angle=top?0:-.56+azimuth
+ const top=mode==='plan',angle=top?0:-.56+azimuth
  const sin=Math.sin(angle),cos=Math.cos(angle),k=top?1:Math.sin(Math.max(.22,Math.min(1.36,Math.asin(.52)+elevation)))
- const ls=view==='stack'?[0,1,2,3]:[current.f],gap=view==='stack'?14:0
+ const ls=mode==='stack'?[0,1,2,3]:[room.f],gap=mode==='stack'?14:0
  const vertices=ls.flatMap(i=>levels[i].base.flat())
  const xs=vertices.map(p=>p[0]),ys=vertices.map(p=>p[1])
  const cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2,cz=gap*1.5
@@ -266,8 +268,8 @@ function draw(){
  const c=top?1:Math.cos(-.56),s=top?0:Math.sin(-.56)
  const bw=2*Math.max(...vertices.map(([x,y])=>Math.abs(c*(x-cx)-s*(y-cy))))
  const bh=2*Math.max(...vertices.map(([x,y])=>Math.abs(s*(x-cx)+c*(y-cy))))*(top?1:.52)+gap*3*Math.sqrt(1-.52**2)
- const m=Math.min((w-(w<520?45:90))/bw,Math.max(35,h-94)/(bh+2))*zoom
- function P(x,y,z){const a=raw(x,y,z);return [w/2+dx+a[0]*m,h/2+11+dy+a[1]*m]}
+ const m=Math.min((w-(w<520?45:90))/bw,Math.max(35,h-(study?34:94))/(bh+2))*zoom
+ function P(x,y,z){const a=raw(x,y,z);return [w/2+dx+a[0]*m,h/2+(study?0:11)+dy+a[1]*m]}
  function path(p,z){let a=new Path2D();p.forEach(([x,y],i)=>a[i?'lineTo':'moveTo'](...P(x,y,z)));a.closePath();return a}
  function face(v,c,s,line=.65){g.fillStyle=c;g.fill(v);if(s){g.strokeStyle=s;g.lineWidth=line;g.stroke(v)}}
  function prism(p,z,d,c,side,edge){
@@ -282,8 +284,12 @@ function draw(){
  g.restore()
  l.base.forEach(p=>prism(p,z-.62,.62,'#e6edf0','#8096a3','#536f80'))
  for(let r of l.rooms){
- let sel=current.id===r.id,n=sel?draft:level(r),shape=path(r.p,z+.04)
- paths.push([shape,r.id]);g.save();g.clip(shape)
+ let sel=room.id===r.id,n=sel?draft:level(r),shape=path(r.p,z+.04)
+ paths.push([shape,r.id]);if(study){
+   face(shape,sel?'#ffe19f':study.color(r.id),sel?'#914b05':'#c3d1dc',sel?2.4:.65)
+   continue
+  }
+  g.save();g.clip(shape)
  let lux=solar(r,hr())
  face(shape,sunMap?'#243f5a':color(n));let values=outputAt(r,hr(),$('harvest').checked),j=0;let manual=sel&&draft!==level(r)
  for(let [x,y] of r.pts){
@@ -300,26 +306,29 @@ function draw(){
  g.restore();if(sel){g.strokeStyle='#006c60';g.lineWidth=3;g.stroke(shape)}
  }
  let walls=[...l.wall,...l.col].sort((a,b)=>raw(...a[0],0)[1]-raw(...b[0],0)[1])
- walls.forEach(p=>prism(p,z,view==='stack'?.78:1.1,'#fcffff','#718c9d','#39596c'))
+ walls.forEach(p=>prism(p,z,mode==='stack'?.78:1.1,'#fcffff','#718c9d','#39596c'))
  l.win.forEach(p=>prism(p,z+.1,.57,'#bde5f3','#83b7ce','#47829b'))
  l.door.forEach(p=>face(path(p,z+.08),'#ae865c'))
- if(view==='stack'){
+ if(mode==='stack'){
  let a=l.base.flatMap(p=>p.map(v=>P(...v,z))).sort((u,v)=>u[0]-v[0])[0]
  g.fillStyle='#204454';g.font='bold 12px system-ui';g.fillText(names[i],Math.max(3,a[0]-24),a[1])}
  }
- if(view==='plan'&&zoom<=1.1&&w>475){
- const light=solar(current,hr()),power=outputAt(current,hr(),$('harvest').checked)
- current.pts.forEach(([x,y],i)=>{
+ if(mode==='plan'&&zoom<=1.1&&w>475){
+ const light=solar(room,hr()),power=outputAt(room,hr(),$('harvest').checked)
+ room.pts.forEach(([x,y],i)=>{
  let [u,v]=P(x,y,0)
- g.textAlign='center';g.font='bold 10px system-ui';g.fillStyle=sunMap?'#fff':'#142c3b';g.fillText(sunMap?light[i]:(draft===level(current)?power[i]:draft)+'%',u,v-4);g.textAlign='start'
+ g.textAlign='center';g.font='bold 10px system-ui';g.fillStyle=sunMap?'#fff':'#142c3b';g.fillText(sunMap?light[i]:(draft===level(room)?power[i]:draft)+'%',u,v-4);g.textAlign='start'
  })
  }
- let [x,y]=P(...current.mid,current.f*gap+.2);g.fillStyle='#004e48';g.beginPath();g.arc(x,y,4,0,7);g.fill()
+ let [x,y]=P(...room.mid,room.f*gap+.2);g.fillStyle='#004e48';g.beginPath();g.arc(x,y,4,0,7);g.fill()
+ const caption=study?study.caption():names[room.f]+' · '+room.id+'　 '+draft+'%'
+ g.font='bold 12px system-ui'
+ const labelWidth=Math.ceil(g.measureText(caption).width)+16
  const rail=$('layers')
- const limit=w-113-(rail.offsetWidth&&y-57<rail.offsetTop+rail.offsetHeight?w-rail.offsetLeft+6:0)
+ const limit=w-labelWidth-5-(rail.offsetWidth&&y-57<rail.offsetTop+rail.offsetHeight?w-rail.offsetLeft+6:0)
  const tx=Math.max(5,Math.min(limit,x+18)),ty=Math.max(48,Math.min(h-11,y-40))
- g.beginPath();g.moveTo(x,y);g.lineTo(tx+8,ty);g.strokeStyle='#005549';g.lineWidth=1.5;g.stroke();g.fillRect(tx,ty-17,108,25)
- g.fillStyle='white';g.font='bold 12px system-ui';g.fillText(names[current.f]+' · '+current.id+'　 '+draft+'%',tx+8,ty)
+ g.beginPath();g.moveTo(x,y);g.lineTo(tx+8,ty);g.strokeStyle='#005549';g.lineWidth=1.5;g.stroke();g.fillRect(tx,ty-17,labelWidth,25)
+ g.fillStyle='white';g.font='bold 12px system-ui';g.fillText(caption,tx+8,ty)
 }
 function choose(r){if(current.id!==r.id&&!drill){$('presence').value='auto';$('notice').textContent=''}current=r;draft=level(r);sync()}
 function home(){camera.reset();camera.enable(view!=='plan');schedule()}
@@ -344,13 +353,14 @@ function pickRoom(px,py){
  if($('tourDesk').open)return
  const hit=[...paths].reverse().find(([q])=>g.isPointInPath(q,px*cv.width/w,py*cv.height/h))
  if(!hit)return
+ if(window.daylightStudy?.room){window.daylightStudy.pick(hit[1]);return}
  if(view==='stack'){view='single';home()}
  choose(lookup.get(hit[1]))
 }
 const camera=window.attachOrbit(cv,{lang:cameraLanguage(),container:cv.closest('.stage'),onChange:schedule,onPick:pickRoom})
-cv.addEventListener('click',e=>{if(view==='plan')pickRoom(e.offsetX,e.offsetY)})
+cv.addEventListener('click',e=>{if(!window.daylightStudy?.room&&view==='plan')pickRoom(e.offsetX,e.offsetY)})
 onresize=schedule;new ResizeObserver(schedule).observe(cv);choose(current)
-</script><script src="guide.js"></script><script src="scene.js"></script><script src="weather.js"></script>
+</script><script src="guide.js"></script><script src="scene.js"></script><script src="weather.js"></script><script src="daylight-study.js"></script>
 <script>
 if(new URLSearchParams(location.search).has("compact") && parent!==window) {
  const link=document.createElement('link');link.rel='stylesheet';link.href='focus.css';document.head.append(link)
