@@ -29,6 +29,19 @@ el('revertPreview').disabled=el('undo').disabled
 const actions=twin?[['mapMode','자연광'],['[data-view=stack]','층 분해'],['[data-view=plan]','평면도']]:[['unknown','재실 미상'],['outage','통신 장애']]
 for(let [s,label] of actions){let b=document.createElement('button');b.textContent=label;el('qbuttons').append(b);let target=s[0]==='['?document.querySelector(s):el(s);b.onclick=()=>{target.click();if(!twin)b.setAttribute('aria-pressed',target.checked);refresh()}}
 if(twin){
+ const compare=document.createElement('button')
+ compare.id='compareLights'
+ compare.type='button'
+ compare.translate=false
+ const locale=document.documentElement.lang.split('-')[0]
+ compare.textContent=locale==='en'?'Lights & HVAC':locale==='ja'?'照明と空調':'조명·냉난방'
+ compare.setAttribute('aria-haspopup','dialog')
+ compare.onclick=()=>{
+  el('daylightOpen').click()
+  if(el('daylightPanel')?.open)el('dlHVAC').click()
+ }
+ el('daylightPanel').addEventListener('close',()=>compare.focus({preventScroll:true}))
+ el('ret').before(compare)
  const bar=document.createElement('div');bar.className='qbtn';bar.style.marginTop='6px'
  bar.innerHTML='<button id="applyPreview">집중 90% 적용</button><button id="revertPreview">되돌리기</button>'
  el('qbuttons').after(bar)

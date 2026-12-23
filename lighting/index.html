@@ -2,7 +2,9 @@
 <style>
 *{box-sizing:border-box}body{font:15px/1.55 system-ui;color:#152f3c;margin:0;background:#f9faf8;font-variant-numeric:tabular-nums;word-break:keep-all}main{max-width:1440px;margin:auto;padding:0 3% 32px}header,nav,.line,.opts,.tabs,footer{display:flex;gap:12px;align-items:center;flex-wrap:wrap}header,.line{justify-content:space-between}header{border-bottom:1px solid #bfccce;padding:15px 0}header b{letter-spacing:-.5px;font-size:17px}small,footer,p{color:#47606a}h1{font-size:clamp(25px,3vw,35px);letter-spacing:-.05em;margin:18px 0 10px}h2{font-size:18px;margin:6px 0}button,select{background:white;border:1px solid #a5b7bc;color:inherit;padding:9px 12px;font:inherit;cursor:pointer;border-radius:5px;max-width:100%}button:hover{background:#edf3ed}button[aria-pressed=true],#send{background:#144e50;color:white;border-color:#144e50}button:disabled{opacity:.5;cursor:default}input{accent-color:#075e5a;vertical-align:middle}nav{border-bottom:1px solid #9eafb4;padding:10px 0 16px}label{display:inline-flex;align-items:center;gap:5px;font-size:14px}nav select{font-weight:600}section{background:white;border-top:2px solid #23434f;padding:14px 16px}#numbers{display:grid;grid-template-columns:repeat(4,1fr);margin:18px 0;gap:14px}#numbers>div{border-left:2px solid #c4d0cf;padding-left:14px}strong{display:block;font-size:clamp(21px,2vw,30px);letter-spacing:-.04em}#diff{color:#086457}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,28%);gap:18px;align-items:start}#zones{width:100%;display:grid;grid-template-columns:repeat(5,1fr);gap:5px;padding:8px;background:#e9eeed;border:1px solid #98acb1}#zones button{border-radius:1px;font-size:13px;position:relative;padding:5px 6px;background:var(--bg);color:#19333e;min-height:65px;border:1px solid #b8c4c4}#zones button[aria-pressed=true]{outline:3px solid #065859;outline-offset:-2px}#zones button:nth-child(n+6):nth-child(-n+10){margin-bottom:9px}#zones button:nth-child(5n+2){margin-right:6px}#zones b{display:flex;justify-content:space-between}#zones svg{display:block;width:100%;aspect-ratio:2.5}#zones button:hover{border-color:#083835}#zones em{font-size:12px;font-style:normal}.sun{margin:12px 0 0;border-bottom:4px double #598da1;color:#466d7b;padding-bottom:4px;font-size:13px}.key{font-size:13px;color:#48606b;margin-top:8px}.key span{color:#ac380f}p{margin:7px 0 13px}.rows{border-block:1px solid #dbe2df;margin:10px 0;padding:10px 0;display:grid;grid-template-columns:1fr 1fr;gap:8px}.rows b{display:block}#request{display:grid;gap:10px}#request input[type=range]{width:100%}.tabs{gap:5px}.tabs button{flex:auto;font-size:14px}#preview{background:#f0f5f4;padding:10px;font-size:14px}#log{font-size:13px;max-height:135px;overflow:auto;padding-left:20px}#trend{width:100%;height:168px;display:block}details{margin:18px 0}summary{cursor:pointer;font-weight:600}.wide{overflow:auto}table{width:100%;text-align:right;border-collapse:collapse;min-width:490px}td,th{padding:7px;border-bottom:1px solid #ccd8da}td:first-child,th:first-child{text-align:left}#reason{color:#096059;font-weight:600}#feedback{font-size:14px;color:#764215}#mobile{display:none}body.user main{max-width:580px}body.user .ops,body.user #numbers,body.user #chart,body.user #zoneBox{display:none}body.user .layout{display:block}body.user #mobile{display:flex}body.user #role{background:#f5ead1}footer{font-size:13px;padding:18px 0} @media(max-width:880px){.layout{grid-template-columns:1fr}#numbers{grid-template-columns:1fr 1fr}section{padding:10px}nav{gap:8px}#zones{gap:3px;padding:4px}#zones button{padding:5px 2px;font-size:11px}#zones button:nth-child(5n+2){margin-right:0}#zones b{display:block}#zones b span{display:block}#zones em{font-size:10px}#zones svg{aspect-ratio:1.6}button,select{padding:9px 7px}header{gap:6px}header b{font-size:15px}.line{gap:6px}#numbers small{font-size:12px}}
 </style>
-<main><header><b>Aetherion　/　조명 운영실</b><button id="role">이용자 화면</button></header><style>.ls{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 8px}.ls a{display:flex;align-items:center;gap:16px;position:relative;line-height:1.4;background:#fff;color:#152e3a;border:1px solid #a7bfbf;border-radius:16px;padding:12px 16px;text-decoration:none;min-height:102px;box-sizing:border-box}.ls a[aria-current]{border:2px solid #017565;background:#eef9f5}.ls a:hover,.ls a:focus-visible{outline:3px solid #57b9ad}.ls img{display:block;width:100px;height:84px;object-fit:contain;border-radius:10px;flex-shrink:0}.ls strong{display:block;font-size:20px;letter-spacing:-.5px}.ls span{font-size:14px;color:#405d66}.ls em{display:block;font-size:13px;font-weight:700;color:#006657;font-style:normal}.ls-note{font-size:13px;line-height:1.6;color:#4a5f6a}.ls-note a{color:#00695f;font-weight:600;margin-left:8px}@media(max-width:760px){.ls{gap:8px}.ls a{padding:9px 7px;gap:5px;flex-direction:column;text-align:center;justify-content:center}.ls strong{font-size:16px}.ls img{height:68px;width:92px}.ls span{font-size:12px}.ls em{font-size:12px}.ls-note{font-size:12px}}</style><div class=ls role=navigation aria-label="조명 데모 선택"><a href="index.html" aria-current="page"><img src="desk-preview.webp" alt=""><div><em>현재 화면</em><strong>조명 운영실</strong><span>가상 건물 · 최대 48,000등</span></div></a><a href="twin.html"><img src="twin-preview.webp" alt=""><div><em>입체도 열기 →</em><strong>3D 조명 트윈</strong><span>실제 BIM · 4개 층 115공간</span></div></a></div><div class="ls-note"><a href="studio.html" style="display:inline-block;padding:11px 14px;border-radius:10px;background:#075f53;color:white;margin:4px 8px 6px 0;text-decoration:none">세계 10곳 3D · 한 화면에서 비교하기 →</a> <a href="../campus/fleet.html">2만 등 단지 운영 ↗</a> 두 데모는 서로 다른 건물을 사용합니다. 조명 제어는 모의 실험입니다. <a href="https://github.com/aetherion-dt/building-gym/tree/main/lighting">GitHub ↗</a></div><style>
+<link rel="stylesheet" href="control-room.css">
+<main><header><div><h1 id="title">업무층 무선 조명</h1><small>가상 건물 · 장비 연결 없음</small></div>
+<div class="roomLinks"><a id="openTwin" href="twin.html"><img src="twin-preview.webp" alt="">3D 조명 트윈 ↗</a><button id="role">이용자 화면</button></div></header><style>
 #tourIntro,#walk,#experiment{padding:14px 16px;border:1px solid #a8cec5;border-radius:12px;background:#edf7f3;color:#103c38;margin:10px 0;line-height:1.5}
 #tourIntro p,#task,#ab{margin:5px 0 10px;font-size:14px;white-space:pre-line}
 #tourIntro button,#walk button,#experiment button{font:inherit;font-size:14px;padding:9px 13px;border-radius:8px;border:1px solid #88aaa5;background:white;color:#164841;min-height:40px}
@@ -12,11 +14,15 @@
 #walk button:disabled{opacity:.45}
 .guided{outline:4px solid #df7918!important;outline-offset:3px;scroll-margin-bottom:28vh}
 #walk #quit{float:right}
-</style><div id="tourIntro"><strong>48,000등을 어떻게 운영할까요?</strong><p id="tourText">예약과 자동 제어 비교부터 통신 장애까지 6단계 · 약 1분<br>시작하면 예시 조건으로 전환됩니다. 바로 아래에서 자유롭게 조작해도 됩니다.</p><button id="startWalk">안내 따라 체험하기</button>　<a style="color:inherit" href="#impact">절감 효과 보기 ↓</a></div>
+</style><div id="tourIntro"><button id="startWalk">안내 따라 체험하기</button><p id="tourText" translate="no"></p><a href="#impact">절감 효과 보기 ↓</a></div>
 <div id="walk" hidden role="region" aria-label="조명 체험 안내"><b id="step"></b>　직접 해보기<p id="task" role="status"></p><button id="locate">위치 보기</button> <button id="advance">다음</button><button id="quit">종료</button></div>
-<div class="line"><h1 id="title">업무층 무선 조명</h1><small>가상 건물 · 장비 연결 없음</small></div>
-<nav class="ops"><label>규모<select id="floors"><option value="2">1,920등</option><option selected value="20">19,200등</option><option value="50">48,000등</option></select></label><label>장비<select id="hardware"><option>밝기 조절</option><option>켜기·끄기 전용</option></select></label><label>정책<select id="mode"><option value="schedule">시간 예약</option><option value="smart" selected>재실 + 일광</option><option value="focus">집중 업무</option><option value="meeting">회의</option><option value="clean">청소</option></select></label><label>날씨<select id="weather"><option value="sun">맑음</option><option value="cloud">흐림</option></select></label><label>시각<select id="hour"></select></label></nav>
-<div id="numbers"><div>건물 전체 전력<strong id="kw"></strong><small id="scope"></small></div><div>하루 전력량<strong id="kwh"></strong><small id="base"></small></div><div>시간 예약 대비<strong id="diff"></strong><small id="amount"></small></div><div>통신 장애 / 재실 미상<strong id="faults"></strong><small>각 조건의 영향 등 수 · 중복 가능</small></div></div>
+<nav class="ops"><label>정책<select id="mode"><option value="schedule">시간 예약</option><option value="smart" selected>재실 + 일광</option><option value="focus">집중 업무</option><option value="meeting">회의</option><option value="clean">청소</option></select></label><label>날씨<select id="weather"><option value="sun">맑음</option><option value="cloud">흐림</option></select></label><label>조명 수<select id="floors"><option value="2">1,920개</option><option selected value="20">19,200개</option><option value="50">48,000개</option></select></label><label>장비<select id="hardware"><option>밝기 조절</option><option>켜기·끄기 전용</option></select></label><label>시각<select id="hour"></select></label></nav>
+<div class="powerStrip"><span class="dailyLabel">하루 전력량 비교</span><div id="numbers">
+<div class="usage"><div><span id="base" ></span><i><u id="refFill"></u></i></div><div><strong id="kwh"></strong><i><u id="useFill"></u></i></div></div>
+<div class="saving" role="status"><span>시간 예약 대비</span><strong id="diff"></strong><small id="amount"></small></div>
+<div class="instant">건물 전체 전력<strong id="kw"></strong><small id="scope"></small></div>
+<div class="alerts">통신 장애 / 재실 미상<strong id="faults"></strong><small>각 조건의 영향 등 수 · 중복 가능</small></div>
+</div></div>
 <div class="layout"><section id="zoneBox"><div class="line"><h2>층별 점등 분포</h2><div class="opts"><label>층<select id="floor"></select></label><label><input type=checkbox id="unknown">재실 미상</label><label><input type=checkbox id="outage">통신 장애</label></div></div>
 <div class="sun">창가　/　일광 유입 방향 ↓</div><div id="zones"></div><div class="key">선택 구역은 진한 테두리로 표시합니다. 노란색이 진할수록 출력이 높습니다.　◆ 개별 고정등　<span>× 통신 끊김</span></div>
 <p id="feedback"></p></section>
@@ -38,7 +44,7 @@
 <details open><summary>같은 날의 장비·정책 조합 비교</summary><div class="wide"><table><thead><tr><th>제어 조건</th><th>일 전력량</th><th>차이</th><th>현재 전력</th></tr></thead><tbody id="compare"></tbody></table></div></details>
 <button id="csv">24시간 비교표 저장</button></section>
 <details><summary>실험의 가정과 제어 범위</summary><p>한 층에 20구역, 960등을 배치했습니다. 등당 정격은 30W이며 밝기에 비례하는 전력으로 가정합니다. 구역마다 독립 고정등 1개는 명령에서 제외합니다. 시간 예약은 매일 07시부터 22시까지입니다. 비교 기준은 모든 제어 대상이 정상인 예약 운전입니다.</p><p>일광 보정값은 모의 출력 감소분이며 실측 조도가 아닙니다. 자동 정책에서 인원 미상 시 일괄 소등을 보류합니다. 장애 주입은 각 층 A1에서 발생합니다. 통신이 끊긴 등은 선택 시각부터 직전 출력을 유지하며, 이때의 전력 감소는 제어 성과로 볼 수 없습니다. 집중·회의·발표는 밝기 선호 예시입니다. 생산성이나 건강 개선을 측정하지 않습니다.</p><p>요청은 선택 시각 정시부터 지정한 시간만 하루 계산에 반영됩니다. 요청 유지 중 시간 선택을 바꾸면 별도 실험으로 전환합니다. 무선 전달·게이트웨이 용량·현장 전기 특성은 모사하지 않습니다.</p></details>
-<footer>가상 입력 전용 · 조명 장치나 건물 제어망으로 명령을 전송하지 않습니다.</footer></main>
+<div class="ls-note"><a href="studio.html" style="display:inline-block;padding:11px 14px;border-radius:10px;background:#075f53;color:white;margin:4px 8px 6px 0;text-decoration:none">세계 10곳 3D · 한 화면에서 비교하기 →</a> <a href="../campus/fleet.html">2만 등 단지 운영 ↗</a> 두 데모는 서로 다른 건물을 사용합니다. 조명 제어는 모의 실험입니다. <a href="https://github.com/aetherion-dt/building-gym/tree/main/lighting">GitHub ↗</a></div><footer>가상 입력 전용 · 조명 장치나 건물 제어망으로 명령을 전송하지 않습니다.</footer></main>
 <script src="lighting.js"></script><script>
 let lastImpact
 function impact(pairs,h,kw,burn,blocked){
@@ -57,6 +63,13 @@ document.getElementById('impact').oninput=()=>impact(...lastImpact)
 
 const $=id=>document.getElementById(id),fmt=(n,d=1)=>n.toLocaleString('ko-KR',{minimumFractionDigits:d,maximumFractionDigits:d}),zone=i=>'ABCD'[Math.floor(i/5)]+(i%5+1),opt=(v,t)=>'<option value="'+v+'">'+t+'</option>',range=n=>Array.from({length:n},(_,i)=>i)
 let z=0,active=null,series=[],key='',user=false
+const roomLang=(new URLSearchParams(location.search).get('lang')||window.labLocale?.lang||document.documentElement.lang).slice(0,2)
+const roomText=(ko,en,ja)=>roomLang==='en'?en:roomLang==='ja'?ja:ko
+$('tourText').textContent=roomText('1분 · 시작하면 예시 설정으로 전환합니다.','1 min · Starts with example settings.','約1分 · 開始時に設定例に切り替わります。')
+$('startWalk').addEventListener('click',()=>$('tourText').removeAttribute('translate'),{once:true})
+$('openTwin').translate=false
+$('openTwin').lastChild.textContent=roomText('3D 조명 트윈 ↗','3D lighting twin ↗','3D照明ツイン ↗')
+for(const id of ['kwh','base','diff','amount'])$(id).translate=false
 $('hour').innerHTML=range(24).map(i=>opt(i,i+':00')).join('');$('hour').value=14
 $('myzone').innerHTML=range(20).map(i=>opt(i,zone(i))).join('')
 function floors(){let n=+$('floors').value,v=Math.min(n,+$('floor').value||1);$('floor').innerHTML=$('myfloor').innerHTML=range(n).map(i=>opt(i+1,i+1+'층')).join('');$('floor').value=$('myfloor').value=v}
@@ -74,9 +87,14 @@ function curve(){
 }
 function render(){
  const o=inputs(),r=sim({...o,...active,hourly:true}),q=r.zones[z],power=r.kwh,save=r.baselineKwh-power
- $('scope').textContent=fmt(o.floors*960,0)+'등 · '+o.floors+'층'
- $('kw').textContent=fmt(r.kw)+' kW';$('kwh').textContent=fmt(power)+' kWh';$('base').textContent='기준 '+fmt(r.baselineKwh)+' kWh'
- $('diff').textContent=(save>=0?'−':'+')+fmt(Math.abs(100*save/r.baselineKwh))+'%';$('amount').textContent=fmt(Math.abs(save))+' kWh '+(save>=0?'감소':'증가')
+ $('scope').textContent=fmt(o.floors*960,0)+'개 · '+o.floors+'층'
+ $('kw').textContent=fmt(r.kw)+' kW';$('kwh').textContent=roomText('선택','Selected','選択')+' '+fmt(power)+' kWh'
+ $('base').textContent=roomText('예약','Schedule','時間指定')+' '+fmt(r.baselineKwh)+' kWh'
+ const peakDay=Math.max(power,r.baselineKwh,1)
+ $('refFill').style.width=100*r.baselineKwh/peakDay+'%'
+ $('useFill').style.width=100*power/peakDay+'%'
+ $('diff').textContent=r.offline?'—':(save>0?'−':save<0?'+':'')+fmt(Math.abs(100*save/r.baselineKwh))+'%'
+ $('amount').textContent=r.offline?roomText('통신 장애 · 추정 보류','Offline · estimate paused','通信障害 · 推定保留'):fmt(Math.abs(save))+' kWh '+(save>0?roomText('감소','less','削減'):save<0?roomText('증가','more','増加'):roomText('변화 없음','unchanged','変化なし'))
  $('faults').textContent=r.offline+' / '+r.unknown
  $('feedback').textContent=(o.unknown||o.outage?'전 층 A1에 가상 장애 적용. 장애에 따른 저전력은 절감 실적으로 계산하지 마세요.':'각 구역을 눌러 제어 이유와 전력 차이를 확인하세요.')
  $('zones').innerHTML=r.zones.map((v,i)=>{
@@ -120,6 +138,7 @@ onresize=curve;render()
 </script><script src="guide.js"></script>
 <script>
 if(new URLSearchParams(location.search).has("compact") && parent!==window) {
+ document.getElementById('openTwin').onclick=e=>{e.preventDefault();parent.showView(1)}
  const link=document.createElement('link');link.rel='stylesheet';link.href='focus.css';document.head.append(link)
  const script=document.createElement('script');script.src='focus.js';document.body.append(script)
 }

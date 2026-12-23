@@ -32,7 +32,7 @@
   ['#harvest','‘자연광 연동’을 다시 켜 보세요.',()=>by('harvest').checked,()=>powerChange()],
   ['#presence','‘선택 공간 재실’을 ‘공실’로 바꿔 보세요.',()=>by('presence').value==='off',()=>'빈 방은 최소 출력 '+by('minimum').value+'%로 유지합니다. '+powerChange()]
  ]:[
-  ['#floors','규모에서 ‘48,000등’을 선택하세요.',()=>inputs().floors===50,()=>'50개 층의 하루 예상 사용량은 '+num(energy())+' kWh입니다.'],
+  ['#floors','조명 수를 48,000개로 바꾸세요.',()=>inputs().floors===50,()=>'50개 층의 하루 예상 사용량은 '+num(energy())+' kWh입니다.'],
   ['#mode','정책을 ‘시간 예약’으로 바꿔 기준을 확인하세요.',()=>inputs().mode==='schedule',()=>'예약 시간에 켜는 방식은 하루 '+num(energy())+' kWh를 사용합니다.'],
   ['#mode','‘재실 + 일광’을 선택해 사용량을 비교하세요.',()=>inputs().mode==='smart',()=>changeDay()],
   ['#weather','날씨를 ‘흐림’으로 바꾸세요. 햇빛이 줄면 어떻게 될까요?',()=>inputs().weather==='cloud',()=>changeDay()],
