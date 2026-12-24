@@ -16,7 +16,7 @@
 #floorPage #info{font-size:14px}
 .badge{margin-left:auto;font-size:13px;font-weight:600;color:var(--key);background:var(--wash);border-radius:7px;padding:4px 9px}
 #scene{position:relative;flex:1;height:clamp(360px,calc(100dvh - 330px),700px);margin-top:8px;border-radius:12px;overflow:hidden}
-#scene canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#scene canvas{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}
 #solarRay{position:absolute;pointer-events:none;overflow:visible}
 #beam{animation:sunbeam 1.2s linear infinite}
 @keyframes sunbeam{to{stroke-dashoffset:-24}}
