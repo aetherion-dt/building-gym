@@ -9,7 +9,7 @@ document.documentElement.lang=lang
 $('lang').value=lang
 const openSourceName=tr('Aetherion Open Source','에테리온 오픈소스','エテリオンのオープンソース')
 $('home').innerHTML='<i>← </i>'+tr('Aetherion Open Source','에테리온 오픈소스','エテリオンの<wbr>オープンソース')
-$('home').href='https://labs.atrn.ai/'+(lang==='en'?'':lang+'/')
+$('home').href='https://labs.atrn.ai/'+(lang==='en'?'':lang+'/')+'?lang='+lang
 const fmt=n=>Math.round(n).toLocaleString(lang)
 const money=n=>(n<0?'−':'')+'₩'+fmt(Math.abs(n))
 const ppm=x=>Math.round(x)+' ppm'
