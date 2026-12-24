@@ -93,6 +93,18 @@ python3 test_forecast.py
 - From September 2021 the Milford unit also ran at night (16% of the hours between 00:00 and 06:00 in the tuning weeks, 60% in the scored weeks). The dataset labels these weeks normal and gives no reason.
 - For the winter comparison, weekdays from January to 26 June 2025 are grouped by daytime mean temperature at Tallinn-Harku. The model covers 37 days below 2 °C and 34 above 12 °C. TalTech meter A has 19 and 24 such days, meter B 20 and 19.
 
+### Your own meter file
+
+The third tab, also at [?role=year&meter=own#meterCheck](https://labs.atrn.ai/demo/building-gym/operations/?role=year&meter=own#meterCheck), reads a CSV that a visitor chooses. `own-meter.js` parses and scores it in the browser and makes no request.
+
+- The file needs a time and a power column. Commas, semicolons and tabs, decimal commas, separate date and clock columns, AM/PM, UTF-8, EUC-KR, Shift_JIS and UTF-16 are recognized. A column in kWh becomes kW through the interval, and W, MW, Wh and MWh are converted. A column without a unit is read as kW, and the page says so. Title rows above the heading and lines starting with `#` are skipped.
+- Readings become hourly means. Hours with under 75% of their readings, blank or unreadable lines and negative values are left out and counted on the page. Clock times are used as written, without a time zone.
+- The file has no temperature, so the heat balance is not used. The average of the same hour on weekdays, Saturdays and Sundays in the first half of the recorded hours is repeated over the second half. The error measures are the ones above. At least 28 days are needed, 14 for each half.
+- Workbooks, missing or ambiguous dates, readings more than an hour apart, running totals, several meters in one list and files over 40 MB are refused with the reason.
+- The sample is the Colchester record for June–September 2021 from the Field RTU dataset (CC BY 4.0). It is a single cooling unit, so weather explains much of its error.
+
+`node own-meter.test.cjs` checks the formats, the refusals in three languages and the arithmetic against a separate calculation.
+
 `node meter-check.test.cjs` recomputes the published errors, checks that the scored meter does not leak into the model and confirms that the constants sit at a minimum of the tuning weeks.
 
 ## Office load review

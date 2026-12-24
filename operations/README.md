@@ -12,7 +12,7 @@
 
 [Compare field units](https://labs.atrn.ai/demo/building-gym/operations/?role=portfolio&review=hvac) · Select a site and an outdoor temperature band. Pick an hour in the chart to check individual dates. See [methods, data licenses and limitations](SOURCES.md#field-units).
 
-Open `index.html` in a browser or serve the repository root with a static web server. English, Korean and Japanese are available. Run `node model.test.cjs`, `node energy.test.cjs`, `node annual.test.cjs` and `node meter-check.test.cjs` for deterministic checks.
+Open `index.html` in a browser or serve the repository root with a static web server. English, Korean and Japanese are available. Run `node model.test.cjs`, `node energy.test.cjs`, `node annual.test.cjs`, `node meter-check.test.cjs` and `node own-meter.test.cjs` for deterministic checks.
 
 ## Which hour changed the most?
 
@@ -45,7 +45,7 @@ The simulation covers 08:00–19:00, with a fresh 21 °C start each day. Weekday
 
 ## Model and meter
 
-[Open the check](https://labs.atrn.ai/demo/building-gym/operations/?role=year#meterCheck). It feeds the outdoor temperature logged at two rooftop cooling units into the heat balance used on this page and compares the calculated electricity with each unit's meter. Six unknown building values are fitted on the first weeks. The errors below come from later weeks only.
+[Open the check](https://labs.atrn.ai/demo/building-gym/operations/?role=year#meterCheck). It feeds the outdoor temperature logged at two rooftop cooling units into the heat balance used on this page and compares the calculated electricity with each unit's meter. Six unknown building values are fitted on the first weeks. The errors below come from later weeks only. Choose **Your own file** to score the usual weekly pattern of your own meter with the same error measures. The CSV needs a time and a kW column and stays in the browser.
 
 | Site and running hours | Total | Hour by hour | Four-week totals, usual / worst |
 | --- | ---: | ---: | ---: |

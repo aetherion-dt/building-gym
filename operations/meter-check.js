@@ -172,34 +172,45 @@ function sensorGap(){
 }
 function renderMeterCheck(){
  const root=$('meterCheck')
- if(!root.dataset.ready){root.dataset.ready='yes';loadUnits(root,drawMeterCheck)}
+ if(!root.dataset.ready){root.dataset.ready='yes';if(new URLSearchParams(location.search).get('meter')==='own')meterSite=2;loadUnits(root,drawMeterCheck)}
 }
 function drawMeterCheck(){
  const root=$('meterCheck'),names=[tr('Distribution center · Colchester','물류센터 · 콜체스터','物流センター · コルチェスター'),tr('Restaurant · Milford','식당 · 밀퍼드','レストラン · ミルフォード')]
  const modes=['office','learned','log']
  root.innerHTML='<div class="head"><h2>'+tr('How close is the model to a real meter?','실제 계량기와 비교하면 얼마나 맞나요?','実際のメーターとどれだけ合いますか？')+'</h2><div class="tabs" id="meterSites"></div></div>'+
- '<p>'+tr('The heat balance used on this page runs with the outdoor temperature logged by a rooftop cooling unit, and its power is compared with that unit’s meter. It is tuned on the first weeks and scored on weeks it has not seen.','이 화면과 같은 열 계산식에 옥상 냉방기가 기록한 외기 온도를 넣고, 계산한 전력을 그 냉방기의 계량기와 비교했습니다. 앞 기간으로 맞춘 뒤, 맞출 때 쓰지 않은 기간으로 오차를 쟀습니다.','この画面と同じ熱収支式に屋上空調機が記録した外気温を入れ、計算した電力をその空調機のメーターと比べました。前の期間で調整し、調整に使っていない期間で誤差を測っています。')+'</p><div id="meterSpan"></div>'+
- '<div class="head modeRow"><b>'+tr('How do we know when the unit runs?','냉방기가 켜진 시간은 어떻게 알까요?','空調機の運転時間をどう知る？')+'</b><div class="tabs" id="meterModes"></div></div><p id="modeNote"></p>'+
+ '<p id="mcIntro">'+tr('The heat balance used on this page runs with the outdoor temperature logged by a rooftop cooling unit, and its power is compared with that unit’s meter. It is tuned on the first weeks and scored on weeks it has not seen.','이 화면과 같은 열 계산식에 옥상 냉방기가 기록한 외기 온도를 넣고, 계산한 전력을 그 냉방기의 계량기와 비교했습니다. 앞 기간으로 맞춘 뒤, 맞출 때 쓰지 않은 기간으로 오차를 쟀습니다.','この画面と同じ熱収支式に屋上空調機が記録した外気温を入れ、計算した電力をその空調機のメーターと比べました。前の期間で調整し、調整に使っていない期間で誤差を測っています。')+'</p>'+ownFileBlock()+'<div id="meterSpan"></div>'+
+ '<div class="head modeRow" id="modeRow"><b>'+tr('How do we know when the unit runs?','냉방기가 켜진 시간은 어떻게 알까요?','空調機の運転時間をどう知る？')+'</b><div class="tabs" id="meterModes"></div></div><p id="modeNote"></p>'+ownFileRow()+
  '<div id="meterStats" aria-live="polite"></div><div class="mcGrid">'+
- '<section><div class="head"><h3>'+tr('Which hours are off?','하루 중 언제 어긋나나요?','どの時間帯がずれる？')+'</h3><div class="tabs" id="meterDayType"></div></div><div class="mcKey"><span class="now">'+tr('Meter','계량기','メーター')+'</span><span class="base">'+tr('Model','모델','モデル')+'</span></div><div class="mcPlot" id="hourPlot"></div><input type="range" id="meterHour" min="0" max="23" aria-label="'+tr('Hour of day','시각','時刻')+'"><div class="mcTicks"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div><p class="mcRead" id="hourRead"></p><p id="habitRead"></p></section>'+
- '<section><div class="head"><h3>'+tr('Which weeks are off?','어느 주에 어긋나나요?','どの週がずれる？')+'</h3></div><div class="mcKey"><span class="over">'+tr('Model too high','모델이 많음','モデルが多い')+'</span><span class="under">'+tr('Model too low','모델이 적음','モデルが少ない')+'</span><span class="skip">'+tr('Too few hours','기록 부족','記録不足')+'</span></div><div class="mcPlot" id="weekPlot"></div><input type="range" id="meterWeek" min="0" aria-label="'+tr('Week','주','週')+'"><div class="mcTicks" id="weekTicks"></div><p class="mcRead" id="weekRead"></p></section></div>'+
+ '<section><div class="head"><h3>'+tr('Which hours are off?','하루 중 언제 어긋나나요?','どの時間帯がずれる？')+'</h3><div class="tabs" id="meterDayType"></div></div><div class="mcKey"><span class="now">'+tr('Meter','계량기','メーター')+'</span><span class="base" id="hourModel"></span></div><div class="mcPlot" id="hourPlot"></div><input type="range" id="meterHour" min="0" max="23" aria-label="'+tr('Hour of day','시각','時刻')+'"><div class="mcTicks"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div><p class="mcRead" id="hourRead"></p><p id="habitRead"></p></section>'+
+ '<section><div class="head"><h3>'+tr('Which weeks are off?','어느 주에 어긋나나요?','どの週がずれる？')+'</h3></div><div class="mcKey"><span class="over" id="weekOver"></span><span class="under" id="weekUnder"></span><span class="skip">'+tr('Too few hours','기록 부족','記録不足')+'</span></div><div class="mcPlot" id="weekPlot"></div><input type="range" id="meterWeek" min="0" aria-label="'+tr('Week','주','週')+'"><div class="mcTicks" id="weekTicks"></div><p class="mcRead" id="weekRead"></p></section></div>'+
  '<div class="mcGrid three"><section id="mcTime"></section><section id="mcSaving"></section><section id="mcMissing"></section></div>'+
  '<details><summary>'+tr('Method, data and limits','계산 방법과 자료','計算方法とデータ')+'</summary><p id="mcMethod"></p><p><a href="https://faultdetection.lbl.gov/dataset/rtu/">LBNL · Field RTU</a> · CC BY 4.0 · <a href="SOURCES.md#meter-check">'+tr('Methods','계산 방법','計算方法')+'</a></p></details>'
  const redraw=()=>drawMeterResult(names)
- tabs('meterSites',names,i=>{meterSite=i;meterWeek=-1;redraw()})
+ tabs('meterSites',[...names,tr('Your own file','내 파일','自分のファイル')],i=>{meterSite=i;meterWeek=-1;redraw()})
  tabs('meterModes',[tr('Assume Mon–Fri 08–19','평일 08–19시로 가정','平日8〜19時と仮定'),tr('Learn from past weeks','지난 습관으로 추정','過去の運転から推定'),tr('Use the run log','실제 켜짐·꺼짐 사용','実際の入・切を使用')],i=>{meterMode=modes[i];redraw()})
  $('meterHour').oninput=e=>{meterHour=+e.target.value;redraw()}
  $('meterWeek').oninput=e=>{meterWeek=+e.target.value;redraw()}
  const pick=(plot,slider)=>{$(plot).onclick=e=>{const box=e.currentTarget.getBoundingClientRect(),n=+$(slider).max;$(slider).value=slider==='meterHour'?Math.round((e.clientX-box.left)/box.width*n):Math.floor((e.clientX-box.left)/box.width*(n+1));$(slider).oninput({target:$(slider)})}}
  pick('hourPlot','meterHour');pick('weekPlot','meterWeek')
+ bindOwnFile(redraw)
  redraw()
 }
 function drawMeterResult(names){
- const r=meterResult(meterSite,meterMode),{site}=r
- const percent=v=>Math.abs(v)<.5?'0%':Math.round(Math.abs(v))+'%'
+ const own=meterSite===2,r=own?ownMeter():meterResult(meterSite,meterMode),{site}=r
+ const Model=own?tr('Usual pattern','평소 패턴','普段のパターン'):tr('Model','모델','モデル'),model=own?tr('pattern ','패턴 ','パターン '):tr('model ','모델 ','モデル ')
+ const percent=v=>v==null?'—':Math.abs(v)<.5?'0%':Math.round(Math.abs(v))+'%'
  const word=v=>Math.abs(v)<.5?tr('same total','합계 같음','合計は同じ'):percent(v)+' '+(v>0?tr('too high','많음','多い'):tr('too low','적음','少ない'))
+ // Percentages in a sentence follow from the two rounded totals beside them.
+ const printed=t=>{const a=Math.round(t.model),b=Math.round(t.meter);return b?100*(a/b-1):100*(t.model/t.meter-1)}
  const kwh=v=>fmt(v)+' kWh',clockHour=h=>String(h).padStart(2,'0')+':00'
  const last=d=>new Date(Date.parse(d)-86400000).toISOString().slice(0,10)
+ $('meterCheck').classList.toggle('ownView',own)
+ for(const id of ['mcIntro','modeRow','modeNote'])$(id).hidden=own
+ for(const id of ['ownIntro','ownFile'])$(id).hidden=!own
+ $('hourModel').textContent=Model
+ $('weekOver').textContent=own?tr('Pattern too high','패턴이 더 많음','パターンの方が多い'):tr('Model too high','모델이 많음','モデルが多い')
+ $('weekUnder').textContent=own?tr('Pattern too low','패턴이 더 적음','パターンの方が少ない'):tr('Model too low','모델이 적음','モデルが少ない')
+ if(own)drawOwnFile(r)
  active('meterSites',meterSite);active('meterModes',['office','learned','log'].indexOf(meterMode))
  $('modeNote').textContent={
   office:tr('The unit is taken to run on weekdays from 08:00 to 19:00, like the simulated building on this page.','이 화면의 모의 건물처럼 평일 08~19시에만 켜진다고 가정합니다.','この画面の模擬ビルと同じく、平日8〜19時だけ動くと仮定します。'),
@@ -211,24 +222,27 @@ function drawMeterResult(names){
  const spans=[['fit',day(site.learn[1])-day(site.learn[0]),tr('Tuning','맞춤','調整'),site.learn],gap>0&&['none',gap,tr('No record','기록 없음','記録なし')],['score',day(site.test[1])-day(site.test[0]),tr('Scoring','비교','比較'),site.test]].filter(Boolean)
  $('meterSpan').innerHTML=spans.map(([k,n,name,range])=>'<div class="'+k+'" style="flex:'+n+'"><b>'+name+'</b> '+n+tr(' days','일','日')+(range?'<small><span>'+range[0]+'</span> <span>– '+last(range[1]).slice(last(range[1]).slice(0,4)===range[0].slice(0,4)?5:0)+'</span></small>':'')+'</div>').join('')
  const card=(label,value,note)=>'<div><small>'+label+'</small><b>'+value+'</b><small>'+note+'</small></div>'
- $('meterStats').innerHTML=card(tr('Whole period','전체 합계','全期間の合計'),word(r.all.bias),tr('Meter ','계량기 ','メーター ')+fmt(r.all.meter)+' · '+tr('model ','모델 ','モデル ')+kwh(r.all.model))+
+ $('meterStats').innerHTML=card(own?tr('Pattern total','패턴의 전체 합계','パターンの合計'):tr('Whole period','전체 합계','全期間の合計'),word(printed(r.all)),tr('Meter ','계량기 ','メーター ')+fmt(r.all.meter)+' · '+model+kwh(r.all.model))+
   card(tr('Hour by hour','시간마다','1時間ごと'),tr(percent(r.all.hourly)+' off','평균 '+percent(r.all.hourly)+' 오차','平均'+percent(r.all.hourly)+'の誤差'),tr('Sum of misses ÷ metered use','어긋난 양의 합 ÷ 실측 합','ずれの合計 ÷ 実測合計'))+
-  card(tr('Four-week totals','4주 합계','4週間の合計'),tr('Usually '+percent(r.four.typical)+', up to '+percent(r.four.worst),'보통 '+percent(r.four.typical)+' · 최대 '+percent(r.four.worst),'通常'+percent(r.four.typical)+' · 最大'+percent(r.four.worst)),tr(r.four.windows+' overlapping periods','28일 구간 '+r.four.windows+'개','28日間の区間 '+r.four.windows+'件'))+
+  card(tr('Four-week totals','4주 합계','4週間の合計'),r.four?tr('Usually '+percent(r.four.typical)+', up to '+percent(r.four.worst),'보통 '+percent(r.four.typical)+' · 최대 '+percent(r.four.worst),'通常'+percent(r.four.typical)+' · 最大'+percent(r.four.worst)):'—',r.four?tr(r.four.windows+' overlapping periods','28일 구간 '+r.four.windows+'개','28日間の区間 '+r.four.windows+'件'):tr('Needs 28 days with few gaps','빠짐이 적은 28일 이상 필요','欠けの少ない28日以上が必要'))+
   card(tr('Hours compared','비교한 시간','比較した時間'),fmt(r.all.n)+tr(' h','시간','時間'),tr(r.expected-r.all.n+' h without a complete record','기록이 빠진 '+(r.expected-r.all.n)+'시간 제외','欠測の'+(r.expected-r.all.n)+'時間を除外'))
 
  // Hour of day
- tabs('meterDayType',[tr('Weekdays','평일','平日')+' '+percent(r.weekday.hourly),tr('Weekends','주말','週末')+' '+percent(r.weekend.hourly)],i=>{meterWeekend=!!i;drawMeterResult(names)})
+ tabs('meterDayType',[tr('Weekdays','평일','平日')+' '+percent(r.weekday?.hourly),tr('Weekends','주말','週末')+' '+percent(r.weekend?.hourly)],i=>{meterWeekend=!!i;drawMeterResult(names)})
  active('meterDayType',meterWeekend?1:0)
- const hours=hourProfile(r.rows,meterWeekend?1:0),both=[0,1].flatMap(k=>hourProfile(r.rows,k)),top=Math.ceil(Math.max(...both.flatMap(h=>[h.meter,h.model])))
+ const hours=hourProfile(r.rows,meterWeekend?1:0),both=[0,1].flatMap(k=>hourProfile(r.rows,k)),top=Math.ceil(Math.max(.5,...both.flatMap(h=>[h.meter,h.model])))
  const X=h=>(h*240/23).toFixed(1),Y=v=>(100-96*v/top).toFixed(1)
- const line=k=>hours.map((h,i)=>(i?'L':'M')+X(i)+' '+Y(h[k])).join('')
- $('hourPlot').innerHTML='<svg viewBox="0 0 240 100" preserveAspectRatio="none" aria-hidden="true"><path class="grid" d="M0 52H240M0 100H240"/><path class="miss" d="'+line('meter')+hours.map((_,i)=>'L'+X(23-i)+' '+Y(hours[23-i].model)).join('')+'Z"/><path class="base" d="'+line('model')+'"/><path class="now" d="'+line('meter')+'"/><path class="at" d="M'+X(meterHour)+' 0V100"/></svg><small>'+top+' kW</small>'
+ // Hours without a reading leave a gap: unknown is not zero.
+ const runs=hours.reduce((out,h,i)=>{if(h.n)hours[i-1]?.n?out.at(-1).push(h):out.push([h]);return out},[])
+ const line=k=>runs.map(run=>run.map((h,i)=>(i?'L':'M')+X(h.hour)+' '+Y(h[k])).join('')).join('')
+ const missed=runs.map(run=>run.map((h,i)=>(i?'L':'M')+X(h.hour)+' '+Y(h.meter)).join('')+[...run].reverse().map(h=>'L'+X(h.hour)+' '+Y(h.model)).join('')+'Z').join('')
+ $('hourPlot').innerHTML='<svg viewBox="0 0 240 100" preserveAspectRatio="none" aria-hidden="true"><path class="grid" d="M0 52H240M0 100H240"/><path class="miss" d="'+missed+'"/><path class="base" d="'+line('model')+'"/><path class="now" d="'+line('meter')+'"/><path class="at" d="M'+X(meterHour)+' 0V100"/></svg><small>'+top+' kW</small>'
  $('meterHour').value=meterHour
  const h=hours[meterHour]
- $('hourRead').innerHTML='<b>'+clockHour(meterHour)+'</b> '+tr('Meter ','계량기 ','メーター ')+h.meter.toFixed(1)+' kW · '+tr('model ','모델 ','モデル ')+h.model.toFixed(1)+' kW · '+tr('usual miss ','평소 오차 ','通常の誤差 ')+h.error.toFixed(1)+' kW'
+ $('hourRead').innerHTML='<b>'+clockHour(meterHour)+'</b> '+(h.n?tr('Meter ','계량기 ','メーター ')+h.meter.toFixed(1)+'\u00a0kW · '+model+h.model.toFixed(1)+'\u00a0kW · '+tr('usual miss ','평소 오차 ','通常の誤差 ')+h.error.toFixed(1)+'\u00a0kW':tr('No reading at this hour.','이 시각의 기록이 없습니다.','この時刻の記録はありません。'))
  $('meterHour').setAttribute('aria-valuetext',$('hourRead').textContent)
- const habit=r.habit,overnight=habit.after-habit.before>30
- $('habitRead').textContent=tr('In '+percent(habit.share)+' of the scored hours the unit was not doing what it did in the tuning weeks.','비교 기간의 '+percent(habit.share)+'는 맞춤 기간의 습관과 켜짐·꺼짐이 달랐습니다.','比較期間の'+percent(habit.share)+'は、調整期間の習慣と入・切が違いました。')+(overnight?' '+tr('Between 00:00 and 06:00 it ran '+percent(habit.before)+' of the time before and '+percent(habit.after)+' after.','새벽 0~6시에 켜져 있던 비율이 '+percent(habit.before)+'에서 '+percent(habit.after)+'로 늘었습니다.','0〜6時に動いていた割合が'+percent(habit.before)+'から'+percent(habit.after)+'に増えました。'):'')
+ const habit=r.habit,overnight=habit?.after-habit?.before>30,off=hours.filter(x=>x.n).reduce((a,b)=>b.error>(a?.error??-1)?b:a,null)
+ $('habitRead').textContent=own?off?tr('The largest usual miss is at '+clockHour(off.hour)+', '+off.error.toFixed(1)+' kW.','평소 오차가 가장 큰 시각은 '+clockHour(off.hour)+'로 '+off.error.toFixed(1)+' kW입니다.','通常の誤差が最も大きいのは'+clockHour(off.hour)+'で'+off.error.toFixed(1)+' kWです。'):'':tr('In '+percent(habit.share)+' of the scored hours the unit was not doing what it did in the tuning weeks.','비교 기간의 '+percent(habit.share)+'는 맞춤 기간의 습관과 켜짐·꺼짐이 달랐습니다.','比較期間の'+percent(habit.share)+'は、調整期間の習慣と入・切が違いました。')+(overnight?' '+tr('Between 00:00 and 06:00 it ran '+percent(habit.before)+' of the time before and '+percent(habit.after)+' after.','새벽 0~6시에 켜져 있던 비율이 '+percent(habit.before)+'에서 '+percent(habit.after)+'로 늘었습니다.','0〜6時に動いていた割合が'+percent(habit.before)+'から'+percent(habit.after)+'に増えました。'):'')
 
  // Week by week
  const weeks=r.weeks,errors=weeks.map(w=>w.judged&&w.meter?100*(w.model/w.meter-1):null)
@@ -239,8 +253,10 @@ function drawMeterResult(names){
  const dayName=d=>new Intl.DateTimeFormat(lang,{timeZone:'UTC',month:'short',day:'numeric'}).format(Date.parse(d))
  $('weekTicks').innerHTML='<span>'+dayName(weeks[0].day)+'</span><span>'+dayName(weeks[weeks.length>>1].day)+'</span><span>'+dayName(weeks.at(-1).day)+'</span>'
  const w=weeks[meterWeek]
- $('weekRead').innerHTML='<b>'+tr('Week of '+dayName(w.day),dayName(w.day)+' 주',dayName(w.day)+'の週')+'</b> '+(errors[meterWeek]==null?tr('Only '+w.n+' hours recorded, so it is not judged.',w.n+'시간만 기록되어 판단하지 않습니다.',w.n+'時間しか記録がなく、判断しません。'):tr('Meter ','계량기 ','メーター ')+fmt(w.meter)+' · '+tr('model ','모델 ','モデル ')+kwh(w.model)+' · '+word(errors[meterWeek]))
+ $('weekRead').innerHTML='<b>'+tr('Week of '+dayName(w.day),dayName(w.day)+' 주',dayName(w.day)+'の週')+'</b> '+(errors[meterWeek]==null?tr('Only '+w.n+' hours recorded, so it is not judged.',w.n+'시간만 기록되어 판단하지 않습니다.',w.n+'時間しか記録がなく、判断しません。'):tr('Meter ','계량기 ','メーター ')+fmt(w.meter)+' · '+model+kwh(w.model)+' · '+word(printed(w)))
  slider.setAttribute('aria-valuetext',$('weekRead').textContent)
+
+ if(own)return drawOwnNotes(r,percent,[0,1].map(i=>percent(meterResult(i,'learned').plain.hourly)))
 
  // Clock check
  const {time}=r,scaled=a=>{const lo=Math.min(...a),hi=Math.max(...a);return a.map((v,i)=>(i?'L':'M')+X(i)+' '+(96-90*(v-lo)/(hi-lo)).toFixed(1)).join('')}

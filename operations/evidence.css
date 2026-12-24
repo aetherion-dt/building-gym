@@ -19,7 +19,15 @@
 #meterSpan small{display:block;font-weight:500}
 #meterSpan span{white-space:nowrap}
 .modeRow{border-top:1px solid var(--line);padding-top:12px}
-#modeNote{margin:4px 0 0;min-height:1.65em}
+#modeNote,#ownNote{margin:4px 0 0;min-height:1.65em}
+/* As tall as the row it replaces, so the results stay where they are. */
+#ownFile{border-top:1px solid var(--line);padding-top:12px;min-height:88px}
+#ownName{overflow-wrap:anywhere;min-width:0}
+.ownKeys{display:flex;gap:6px;flex-wrap:wrap}
+#ownPick{background:var(--brand);border-color:var(--brand);color:#fff}
+[data-theme=dark] #ownPick{color:#0c272d}
+#ownNote.error{color:var(--warm);font-weight:600}
+[data-theme=dark] #ownNote.error{color:var(--night-warm)}
 #meterStats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0 16px}
 #meterStats>div{background:var(--soft);border-radius:11px;padding:10px 14px}
 #meterStats small{display:block}
@@ -66,10 +74,10 @@
 .mcBars i.over{background:#c8703a}
 .mcBars u{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1px;background:var(--ink)}
 .mcBars b{text-align:right;min-width:2.6em}
-#mcMissing table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
-#mcMissing :is(th,td){padding:4px 2px;text-align:right;border-bottom:1px solid var(--line);font-weight:500}
-#mcMissing td{font-weight:650}
-#mcMissing :is(th:first-child){text-align:left}
+:is(#mcMissing,#mcTime) table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+:is(#mcMissing,#mcTime) :is(th,td){padding:4px 2px;text-align:right;border-bottom:1px solid var(--line);font-weight:500}
+:is(#mcMissing,#mcTime) td{font-weight:650}
+:is(#mcMissing,#mcTime) :is(th:first-child){text-align:left}
 .checkHead{scroll-margin-top:8px;margin:20px 0 10px}
 #fieldReview{padding:clamp(14px,2vw,28px);margin:12px 0}
 #fieldReview h2{margin:0;line-height:1.35;font-size:clamp(16px,1.45vw,20px)}
@@ -121,6 +129,11 @@
 }
 [data-theme=dark] .caution{color:var(--night-warm)}
 @media(max-width:1000px){.mcGrid.three{grid-template-columns:repeat(2,minmax(0,1fr))}#meterStats{grid-template-columns:1fr 1fr}}
+@media(min-width:681px) and (max-width:1000px){
+ #modeRow{min-height:59px}#modeRow:lang(en){min-height:90px}
+ #meterSpan{min-height:71px}#modeNote,#ownNote{min-height:3.3em}
+ #ownFile{min-height:111px}#ownFile:lang(en){min-height:142px}
+}
 @media(max-width:680px){
  .mcGrid,.mcGrid.three{grid-template-columns:minmax(0,1fr)}
  #meterStats>div{padding:9px 10px}
@@ -128,8 +141,19 @@
  #meterModes button,#meterSites button{flex:1;padding:5px 4px;line-height:1.3}
  #meterSpan>div{padding:6px 7px;min-width:94px}
  #meterStats b{font-size:16px}
- #modeNote{min-height:4.95em}
+ #modeNote,#ownNote{min-height:4.95em}
+ #ownFile{min-height:188px}#ownFile:lang(en){min-height:206px}#ownFile:lang(ja){min-height:189px}
+ #ownIntro:not(:lang(ja)){padding-bottom:1.65em}
+ .ownKeys{width:100%}
+ .ownKeys button{flex:1}
  .mcPlot{height:130px}
- .mcRead:lang(en){min-height:3.3em}
+ :is(.mcRead:lang(en),.ownView .mcRead){min-height:3.3em}
  :is(#meterCheck,#validation,#external,#calendarReview){scroll-margin-top:112px}
+}
+@media(max-width:360px){
+ #modeNote,#ownNote{min-height:6.6em}
+ #ownFile{min-height:194px}#ownFile:lang(en){min-height:212px}#ownFile:lang(ja){min-height:200px}
+ #modeRow:lang(ja){min-height:102px}#meterSpan:lang(en){min-height:86px}
+ #meterStats:lang(en)>div{min-height:119px}#meterStats:lang(ja)>div{min-height:123px}
+ #ownIntro:not(:lang(ja)){padding-bottom:0}
 }
