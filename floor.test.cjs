@@ -49,3 +49,19 @@ test('drop-down lists share one style that Safari sizes like the fields beside t
  // An iPhone enlarges the page when a field below 16px gets the focus.
  assert.match(fs.readFileSync(path.join(__dirname,'operations/view.css'),'utf8'),/@media\(max-width:640px\)\{\s*select,input:not\([^)]*\)\{font-size:16px!important\}/)
 })
+
+test('every page opens with the same title size, side margins and bar height',()=>{
+ const fs=require('node:fs'),read=f=>fs.readFileSync(require('node:path').join(__dirname,f),'utf8')
+ for(const [file,title] of [['floor.css','#floorPage .titleRow h1'],['lighting/twin.css','#tourIntro h1'],['lighting/studio.html','#views h1'],['operations/view.css','h1']]){
+  const css=read(file),sizes=[...css.matchAll(/(?:^|[}{\n])\s*([^{}\n]*h1)\{[^}]*?font-size:([^;}]+)/g)].map(m=>[m[1],m[2]])
+  assert.deepEqual(sizes,[[title,'24px'],[title,'20px']],file)
+  assert(css.includes('@media(max-width:759px){'+title+'{font-size:20px}}'),file)
+ }
+ // 12px beside the page on every phone, 3% above 400px, and no page wider than 1440px.
+ for(const file of ['floor.css','lighting/twin.css','lighting/studio.html','lighting/focus.css']){
+  const css=read(file);assert.match(css,/max-width:1440px;margin:auto;padding:\d+(px)? max\(12px,3%\)/,file)
+ }
+ assert.match(read('operations/view.css'),/header,main\{width:calc\(min\(100%,1440px\) - max\(24px,6%\)\);margin:auto\}/)
+ // The operations room draws its own bar: 44px controls from 6px below the top, 56px with the line.
+ assert.match(read('operations/view.css'),/header\{[^}]*min-height:56px;padding:6px 0 5px;[^}]*\}\nheader :is\(select,button\)\{min-height:44px\}/)
+})

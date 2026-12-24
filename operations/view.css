@@ -15,22 +15,25 @@ button:disabled{opacity:.45;cursor:default}
 small{font-size:13px;font-weight:600;color:var(--muted)}
 summary{cursor:pointer;padding:12px 0;font-weight:650}
 
-header,main{width:min(1320px,94%);margin:auto}
-header{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:58px;font-weight:650;border-bottom:1px solid var(--line)}
+/* Bar, margins and title have the same measurements as the shared bar of the other demos. */
+header,main{width:calc(min(100%,1440px) - max(24px,6%));margin:auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:56px;padding:6px 0 5px;font-weight:650;border-bottom:1px solid var(--line)}
+header :is(select,button){min-height:44px}
 header nav,header .right{display:flex;align-items:center;gap:8px}
 nav span{color:var(--muted)}
-header nav a{display:inline-flex;align-items:center;min-height:42px}
+header nav a{display:inline-flex;align-items:center;min-height:44px}
 header nav #home{white-space:pre}
 #home i{font-style:normal}
-#opsTheme{width:42px;padding:0;font-size:19px}
+#opsTheme{width:44px;padding:0;font-size:24px;line-height:1}
 #guide{background:var(--night-inset,#e5f1f0);padding:14px 18px;border-radius:14px;margin:var(--gap) 0 0}
 #guide b{color:var(--brand)}
 #guide ol{margin:6px 0;padding-left:1.4em}
 #guide p{margin:6px 0 0;color:var(--muted)}
 
-.heading{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;padding:12px 0}
+.heading{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;padding:10px 0 12px}
 .title{display:flex;align-items:center;gap:10px;min-width:0}
-h1{font-size:clamp(21px,2vw,27px);letter-spacing:-.03em;line-height:1.25;margin:0}
+h1{font-size:24px;letter-spacing:-.03em;line-height:1.3;margin:0}
+@media(max-width:759px){h1{font-size:20px}}
 #sim{flex:none;font-size:13px;font-weight:650;color:var(--brand);background:var(--night-inset,#ddf1ec);padding:3px 9px;border-radius:7px}
 .tabs{display:flex;gap:2px;background:var(--night-inset,#e5edf1);padding:3px;border-radius:12px}
 .tabs button{background:none;border:0;color:var(--night-hint,#46596a);min-height:40px;padding:4px 13px}
@@ -369,7 +372,7 @@ article,#owner aside{padding:18px 20px}
  header nav :is(span,a:nth-child(3)),#home i{display:none}
  header .right{gap:5px}
  header select{padding-inline:6px}
- .heading{padding:9px 0;gap:8px}
+ .heading{padding:10px 0 9px;gap:8px}
  #role{width:100%}
  #role button{flex:1;padding:4px 3px;line-height:1.2}
  #tour{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
@@ -445,10 +448,12 @@ article,#owner aside{padding:18px 20px}
 }
 @media(max-width:360px){
  header nav,header select,header button{font-size:13px}
- .title h1{font-size:19px}
  #role button{font-size:13px}
- .toolbar .tabs button{padding:4px 6px;font-size:13px}
+ .toolbar{padding-inline:4px;gap:2px}
+ .toolbar .tabs button{padding:4px 5px;font-size:13px}
  .toolbar .right button{min-width:34px}
+ #legend{gap:7px;letter-spacing:-.02em}#legend i{margin-right:3px}
+ .timeline{padding-inline:6px}.time{column-gap:6px}#speed{padding-left:7px}
  #metrics{grid-template-columns:1.05fr 1fr 1.15fr 1fr 1fr;gap:3px;padding-inline:4px}
  #metrics button{padding-inline:1px}
  #metrics b{font-size:12px;letter-spacing:-.04em}
