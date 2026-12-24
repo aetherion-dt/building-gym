@@ -11,8 +11,10 @@ function meterText(bytes,language){
  if(starts(0x50,0x4B)||starts(0xD0,0xCF))throw fileProblem('excel')
  if(starts(0x25,0x50,0x44,0x46))throw fileProblem('columns')
  if(starts(0xFF,0xFE))return new TextDecoder('utf-16le').decode(bytes)
- try{return new TextDecoder('utf-8',{fatal:true}).decode(bytes)}
- catch{return new TextDecoder(language==='ja'?'shift_jis':'euc-kr').decode(bytes)}
+ // The page language only says which older encoding to try first.
+ const older=language==='ja'?['shift_jis','euc-kr']:['euc-kr','shift_jis']
+ for(const name of ['utf-8',...older])try{return new TextDecoder(name,{fatal:true}).decode(bytes)}catch{}
+ return new TextDecoder(older[0]).decode(bytes)
 }
 function lineCells(line,mark){
  if(!line.includes('"'))return line.split(mark).map(c=>c.trim())

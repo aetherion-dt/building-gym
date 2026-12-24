@@ -119,6 +119,8 @@ test('older Korean and Japanese files and Unicode text are decoded',()=>{
  const euckr=Uint8Array.from([0xC0,0xFC,0xB7,0xC2]),sjis=Uint8Array.from([0x93,0x64,0x97,0xCD])
  assert.equal(own.meterText(euckr,'ko'),'전력');assert.equal(own.meterText(sjis,'ja'),'電力')
  assert.equal(own.meterText(new TextEncoder().encode('\ufeff전력'),'ko'),'전력')
+ // A Korean export opened with the page in Japanese: 최대수요, 사용량.
+ assert.equal(own.meterText(Uint8Array.from([0xC3,0xD6,0xB4,0xEB,0xBC,0xF6,0xBF,0xE4,0x2C,0xBB,0xE7,0xBF,0xEB,0xB7,0xAE]),'ja'),'최대수요,사용량')
  assert.equal(own.meterText(Uint8Array.from([0xFF,0xFE,0x6B,0,0x57,0]),'en'),'kW')
  for(const head of [[0x50,0x4B,3,4],[0xD0,0xCF,0x11,0xE0]])assert.throws(()=>own.meterText(Uint8Array.from(head),'ko'),e=>e.code==='excel')
 })

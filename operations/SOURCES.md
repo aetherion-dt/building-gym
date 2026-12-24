@@ -98,9 +98,11 @@ python3 test_forecast.py
 The third tab, also at [?role=year&meter=own#meterCheck](https://labs.atrn.ai/demo/building-gym/operations/?role=year&meter=own#meterCheck), reads a CSV that a visitor chooses. `own-meter.js` parses and scores it in the browser and makes no request.
 
 - The file needs a time and a power column. Commas, semicolons and tabs, decimal commas, separate date and clock columns, AM/PM, UTF-8, EUC-KR, Shift_JIS and UTF-16 are recognized. A column in kWh becomes kW through the interval, and W, MW, Wh and MWh are converted. A column without a unit is read as kW, and the page says so. Title rows above the heading and lines starting with `#` are skipped.
+- Limits, forecasts, peaks, reactive power and running totals are passed over when the file also has the load. In a semicolon file, 366 beside 1,905 means thousands. Times from 01:00 to 24:00 name the end of a reading and move back by one interval.
+- A day or more of zeros counts as no use, and the page names it because a file cannot tell an idle building from a meter that was cut off.
 - Readings become hourly means. Hours with under 75% of their readings, blank or unreadable lines and negative values are left out and counted on the page. Clock times are used as written, without a time zone.
 - The file has no temperature, so the heat balance is not used. The average of the same hour on weekdays, Saturdays and Sundays in the first half of the recorded hours is repeated over the second half. The error measures are the ones above. At least 28 days are needed, 14 for each half.
-- Workbooks, missing or ambiguous dates, readings more than an hour apart, running totals, several meters in one list and files over 40 MB are refused with the reason.
+- Workbooks, missing or ambiguous dates, hours side by side in columns, two possible power columns, a column with one constant value, a comma that could be a thousand or a decimal, readings more than an hour apart, running totals, several meters in one list and files over 40 MB are refused with the reason.
 - The sample is the Colchester record for June–September 2021 from the Field RTU dataset (CC BY 4.0). It is a single cooling unit, so weather explains much of its error.
 
 `node own-meter.test.cjs` checks the formats, the refusals in three languages and the arithmetic against a separate calculation.
