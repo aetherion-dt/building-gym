@@ -29,6 +29,7 @@ header nav #home{white-space:pre;word-break:keep-all}
 #guide b{color:var(--brand)}
 #guide ol{margin:6px 0;padding-left:1.4em}
 #guide p{margin:6px 0 0;color:var(--muted)}
+#toControls{margin-top:10px}
 
 .heading{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;padding:10px 0 12px}
 .title{display:flex;align-items:center;gap:10px;min-width:0}
@@ -217,6 +218,7 @@ article,#owner aside{padding:18px 20px}
 .cash hr{position:absolute;inset-inline:0;margin:0;border:0;border-top:1.5px solid var(--muted);z-index:1}
 #inputResult{position:sticky;bottom:0;margin:10px -20px -18px;padding:10px 20px;border-top:1px solid var(--line);background:var(--card);border-radius:0 0 16px 16px;font-size:14px;color:var(--muted)}
 #inputResult b{color:var(--ink);white-space:nowrap}
+#inputs :is(input,select,button){scroll-margin-bottom:72px}
 #inputs label{display:grid;grid-template-columns:1fr minmax(96px,38%);gap:10px;align-items:center;padding:4px 0;font-size:14px}
 #inputs label:first-of-type{grid-template-columns:auto 1fr}
 #inputs input,#inputs output{min-width:0;min-height:40px;padding:8px;background:var(--inset);border-radius:9px;border:1px solid var(--line);text-align:right;font-weight:650}
@@ -457,6 +459,7 @@ article,#owner aside{padding:18px 20px}
  .timeline{padding-inline:6px}.time{column-gap:6px}#speed{padding-left:7px}
  #metrics{grid-template-columns:1.05fr 1fr 1.15fr 1fr 1fr;gap:3px;padding-inline:4px}
  #metrics button{padding-inline:1px}
+ #metrics small:lang(en){letter-spacing:-.05em}
  #metrics b{font-size:12px;letter-spacing:-.04em}
  #instruments b{font-size:14px}
  #powerKey,#energyRead{font-size:13px;letter-spacing:-.03em;gap:0 3px}

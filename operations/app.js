@@ -199,10 +199,17 @@ function init(){
   tr('Press play, or pick a time above the drawing.','▶를 눌러 하루를 재생하거나 도면 위의 시각을 고릅니다.','▶で1日を再生するか、図面の上の時刻を選びます。'),
   tr('Select a colored room, or a value under the drawing to recolor it.','색이 있는 방을 고릅니다. 도면 아래 값을 누르면 그 값에 따라 색이 바뀝니다.','色の付いた部屋を選びます。図面の下の値を押すと、その値で色分けされます。'),
   tr('Switch a rule off and on. The daily electricity and the room chart change at once.','제어 규칙을 껐다 켭니다. 하루 전력량과 방의 그래프가 바로 달라집니다.','制御をオン・オフします。1日の電力量と部屋のグラフがすぐ変わります。')
- ].join('</li><li>')+'</li></ol><p>'+tr('The room button lifts the walls. Dashed strokes there mark modeled heating, cooling or ventilation. They are not an air-flow simulation.','실내 버튼을 누르면 벽을 걷어낸 입체도가 열립니다. 점선은 냉난방이나 환기가 작동한다는 표시이며 실제 기류 해석은 아닙니다.','室内ボタンで壁を外した立体図を開きます。破線は空調や換気の作動を示す模式表示で、気流解析ではありません。')+'</p>'
+ ].join('</li><li>')+'</li></ol><p>'+tr('The room button lifts the walls. Dashed strokes there mark modeled heating, cooling or ventilation. They are not an air-flow simulation.','실내 버튼을 누르면 벽을 걷어낸 입체도가 열립니다. 점선은 냉난방이나 환기가 작동한다는 표시이며 실제 기류 해석은 아닙니다.','室内ボタンで壁を外した立体図を開きます。破線は空調や換気の作動を示す模式表示で、気流解析ではありません。')+'</p><button id="toControls">'+tr('Show controls ↓','첫 조작 위치 보기 ↓','操作箇所を表示 ↓')+'</button>'
  $('help').setAttribute('aria-controls','guide')
  $('help').setAttribute('aria-expanded','false')
  $('help').onclick=()=>{$('guide').hidden=!$('guide').hidden;$('help').setAttribute('aria-expanded',String(!$('guide').hidden))}
+ $('guide').onclick=e=>{
+  if(e.target.id!=='toControls')return
+  if($('desk').hidden)mode(0)
+  $('help').click()
+  $('play').scrollIntoView({block:'center'})
+  $('play').focus({preventScroll:true})
+ }
  $('lang').onchange=()=>{
   const l=$('lang').value
   try{

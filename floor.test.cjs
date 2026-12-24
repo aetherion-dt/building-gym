@@ -119,3 +119,14 @@ test('the weekly totals keep one value to a line where two do not fit',()=>{
  assert.match(css,/#totals p\{grid-area:1\/1\/2\/-1;/)
  assert.match(css,/@media\(max-width:1240px\)\{\n #totals>div\{grid-template-columns:minmax\(0,1fr\)\}/)
 })
+
+test('the operations guide leads to the control of its first step',()=>{
+ const source=fs.readFileSync(path.join(__dirname,'operations/app.js'),'utf8')
+ const part=source.slice(source.indexOf(" $('guide').onclick"),source.indexOf(" $('lang').onchange"))
+ const done=[],node={guide:{},desk:{hidden:true},help:{click(){done.push('close')}},play:{scrollIntoView(){done.push('show')},focus(){done.push('focus')}}}
+ vm.runInNewContext(part,{$:id=>node[id],mode:i=>done.push('mode '+i)})
+ node.guide.onclick({target:{id:'other'}})
+ node.guide.onclick({target:{id:'toControls'}})
+ assert.deepEqual(done,['mode 0','close','show','focus'])
+ assert(source.includes('<button id="toControls">'))
+})
