@@ -3,6 +3,8 @@
  const twin=!!by('harvest')
  const say=(ko,en,ja)=>({en,ja})[document.documentElement.lang.slice(0,2)]||ko
  const num=n=>n.toLocaleString('en',{maximumFractionDigits:Math.abs(n)<10?2:Math.abs(n)<100?1:0})
+ // Differences follow from the figures on the screen.
+ const shown=n=>+num(n).replaceAll(',','')
  const count=n=>say('조명 '+num(n)+'개',num(n)+' lights',num(n)+'灯')
  const scope=()=>twin?say('공간 ','Room ','部屋 ')+current.id:count(inputs().floors*960)
  const energy=()=>lastImpact[0].reduce((a,p)=>a+p[1],0)
@@ -19,7 +21,7 @@
   const b=record(),perDay=say(' kWh/일',' kWh/day',' kWh/日')
   out.textContent='A  '+saved.scope+' · '+saved.info+' · '+num(saved.energy)+perDay+'\n'
   if(blocked||saved.scope!==b.scope){out.textContent+=say('같은 공간 또는 규모에서 장애와 훈련을 해제하면 비교할 수 있습니다.','Return to the same room or size and turn off any failure or drill to compare.','同じ部屋または規模に戻し、障害と訓練を解除すると比較できます。');return}
-  const diff=b.energy-saved.energy
+  const diff=shown(b.energy)-shown(saved.energy)
   const amount=num(Math.abs(diff))+' kWh'
   out.textContent+='B  '+b.info+' · '+num(b.energy)+perDay+'\n'+
     (diff===0?say('하루 사용량 동일','Same daily use','1日の使用量は同じ'):say(`하루 ${amount} ${diff<0?'감소':'증가'}`,`${amount} ${diff<0?'less':'more'} per day`,`1日${amount}${diff<0?'減少':'増加'}`))+' · '+
@@ -46,7 +48,7 @@
  const watt=kw=>Math.round(kw*1000).toLocaleString('en')
  function powerChange(){return say('선택 공간 전력 ','Room power ','選択空間の電力 ')+watt(before.kw)+' → '+watt(lastImpact[2])+' W'}
  function changeDay(){
-  const gap=energy()-before.energy,amount=num(Math.abs(gap))+' kWh'
+  const gap=shown(energy())-shown(before.energy),amount=num(Math.abs(gap))+' kWh'
   return say('하루 ','Per day ','1日 ')+num(before.energy)+' → '+num(energy())+' kWh · '+(gap?gap>0?say(amount+' 증가',amount+' more',amount+' 増加'):say(amount+' 감소',amount+' less',amount+' 減少'):say('변화 없음','no change','変化なし'))
  }
  const bar=by('walk')
