@@ -30,6 +30,6 @@ function showView(k){
   else f.contentWindow.dispatchEvent(new Event('resize'))
  })
 }
-addEventListener('message',e=>{if(e.origin===location.origin&&e.source===document.querySelectorAll('iframe')[2].contentWindow&&/^[a-z0-9]+$/.test(e.data?.site))history.replaceState(null,'','?site='+e.data.site)})
+addEventListener('message',e=>{if(e.origin===location.origin&&e.source===document.querySelectorAll('iframe')[2].contentWindow&&/^[a-z0-9]+$/.test(e.data?.site)){const here=new URL(location.href);here.searchParams.set('site',e.data.site);history.replaceState(null,'',here)}})
 showView(location.hash==="#ble"?3:new URLSearchParams(location.search).has('site')?2:1)
 </script></html>

@@ -107,6 +107,6 @@ $('#rotate').onclick=()=>{az+=Math.PI/4;paint()}
 $('#zoom').onclick=()=>{zoom=zoom===1?1.45:1;$('#zoom').textContent=zoom===1?'확대':'원래 크기';paint()}
 $('#floor').onchange=e=>{level=+e.target.value;update()}
 for(let id of ['hour','weather','season','presence'])$('#'+id).oninput=update
-$('#city').onchange=e=>{load(+e.target.value);history.replaceState(null,'','?site='+keys[idx]);if(parent!==window)parent.postMessage({site:keys[idx]},location.origin);$('#zoom').textContent='확대'}
+$('#city').onchange=e=>{load(+e.target.value);{const here=new URL(location.href);here.searchParams.set('site',keys[idx]);history.replaceState(null,'',here)}if(parent!==window)parent.postMessage({site:keys[idx]},location.origin);$('#zoom').textContent='확대'}
 new ResizeObserver(paint).observe(cv)
 load(Math.max(0,keys.indexOf(new URLSearchParams(location.search).get('site'))))

@@ -3927,7 +3927,7 @@ for(const b of document.querySelectorAll('[data-solar]'))b.onclick=()=>{pauseDay
 range.addEventListener('input',pauseDay)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseDay()})
 Kt('#city').addEventListener('change',()=>{pauseDay();controls.reset();offsetX=offsetY=0})
-Kt("#floor").onchange=i=>{Wa=+i.target.value,Ml()};for(let i of["hour","weather","season","presence"])Kt("#"+i).oninput=Ml;Kt("#city").onchange=i=>{Ih(+i.target.value),history.replaceState(null,"","?site="+Bs[an]),parent!==window&&parent.postMessage({site:Bs[an]},location.origin)};new ResizeObserver(zs).observe(Se);Ih(Math.max(0,Bs.indexOf(new URLSearchParams(location.search).get("site"))));})();
+Kt("#floor").onchange=i=>{Wa=+i.target.value,Ml()};for(let i of["hour","weather","season","presence"])Kt("#"+i).oninput=Ml;Kt("#city").onchange=i=>{Ih(+i.target.value),history.replaceState(null,"",(()=>{let i=new URL(location.href);return i.searchParams.set("site",Bs[an]),i})()),parent!==window&&parent.postMessage({site:Bs[an]},location.origin)};new ResizeObserver(zs).observe(Se);Ih(Math.max(0,Bs.indexOf(new URLSearchParams(location.search).get("site"))));})();
 /*! Bundled license information:
 
 three/build/three.core.js:
