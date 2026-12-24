@@ -38,7 +38,7 @@
   const r=sim({hourly:true,outage:true,unknown:true}),peak=Math.max(...r.hours.flat())
   const table=r.hours.map(([b,v],i)=>'<tr><td>'+String(i).padStart(2,'0')+':00</td><td>'+n(v,1)+'</td><td>'+n(b,1)+'</td></tr>').join('')
   const {schedule,smart:policy}=policies
-  screen(say('조명 에너지 요약','Lighting energy summary','照明エネルギーの概要'),`<p class="note">${say('20층 · 19,200등 · 합성 하루 · 읽기 전용','20 floors · 19,200 lights · one synthetic day · read only','20階 · 19,200灯 · 合成データの1日 · 閲覧専用')}</p>
+  screen(say('조명 에너지 요약','Lighting energy summary','照明エネルギーの概要'),`<p class="note">${say('20층 · 조명 19,200개 · 모의 하루 · 읽기 전용','20 floors · 19,200 lights · one synthetic day · read only','20階 · 19,200灯 · 合成データの1日 · 閲覧専用')}</p>
   <div class="report"><section class="box"><h2>${say('하루 추정 전력량','Estimated electricity per day','1日の推定電力量')}</h2><p class="figure"><strong>${energy(r.kwh)}</strong><span>${say('시간 예약이면 ','Schedule ','時間指定なら ')}${energy(r.baselineKwh)}</span></p>
   <div class="dayKey"><span><i class="was"></i>${schedule}</span><span><i class="now"></i>${policy}</span></div>
   <div class="dayBars" role="img" aria-label="${say('24시간 평균 전력 비교. 아래 표에 시간별 수치가 있습니다.','Hourly average power over 24 hours. The table below lists each hour.','24時間の平均電力の比較。下の表に時間ごとの数値があります。')}">${r.hours.map(([b,v])=>`<i style="--h0:${100*b/peak}%;--h1:${100*v/peak}%"><s></s><u></u></i>`).join('')}</div>
@@ -46,8 +46,8 @@
   <p class="note">${say(`시간 평균 전력 · 막대 최고 ${power(peak)}`,`Hourly average power · tallest bar ${power(peak)}`,`1時間平均の電力 · 最大の棒 ${power(peak)}`)}</p>
   <details><summary>${say('시간별 전력표 보기','Show hourly figures','時間ごとの電力表を表示')}</summary><table><thead><tr><th>${say('시각','Time','時刻')}</th><th>${policy} kW</th><th>${schedule} kW</th></tr></thead><tbody>${table}</tbody></table></details></section>
   <section class="box"><h2>${say('미해결 장애 2유형','Two open faults','未解決の障害2種類')}</h2><p class="note">${say('14시 기준 · 각 층 A1','At 14:00 · zone A1 on every floor','14時時点 · 各階A1')}</p>
-  <p class="figure"><strong>${n(r.offline)}${say('등','','灯')}</strong><span>${say('통신이 끊겨 직전 출력을 유지합니다.','offline, holding the last output.','通信が切れ、直前の出力を維持しています。')}</span></p>
-  <p class="figure"><strong>${n(r.unknown)}${say('등','','灯')}</strong><span>${say('재실을 알 수 없어 소등을 보류합니다.','with unknown occupancy, kept on.','在室不明のため消灯を保留しています。')}</span></p>
+  <p class="figure"><strong>${n(r.offline)}${say('개','','灯')}</strong><span>${say('통신이 끊겨 직전 출력을 유지합니다.','offline, holding the last output.','通信が切れ、直前の出力を維持しています。')}</span></p>
+  <p class="figure"><strong>${n(r.unknown)}${say('개','','灯')}</strong><span>${say('재실을 알 수 없어 소등을 보류합니다.','with unknown occupancy, kept on.','在室不明のため消灯を保留しています。')}</span></p>
   <p class="note">${say('두 범위는 겹칩니다. 장애가 포함된 전력 차이는 절감 실적이 아닙니다.','The two groups overlap. A lower total that includes faults is not a saving.','2つの範囲は重なります。障害を含む電力差は削減実績ではありません。')}</p>
   <a class="button" href="fleet.html">${say('3개 동 점검 순서 보기','See the repair order for three buildings','3棟の点検順を見る')}</a></section></div>`)
   return
@@ -61,7 +61,7 @@
    const id=+$('area').value,o={floor:+$('site').value,zone:id,outage:true,unknown:true,mode:'smart',hour:14,dimmable:true}
    const r=sim(o),q=r.zones[id]
    const count=r.lights.filter((l,i)=>l.offline&&Math.floor(i/240)*5+Math.floor(i%40/8)===id).length
-   $('reading').innerHTML='<p class="figure"><strong>'+n(q.watts)+' W</strong><span>'+why(o,q)+'</span></p><p class="note'+(count?' fault':'')+'">'+say(`통신 끊김 ${count} / 48등 · 출력 ${q.level}%`,`Offline ${count} of 48 lights · output ${q.level}%`,`通信断 ${count} / 48灯 · 出力 ${q.level}%`)+'</p>'
+   $('reading').innerHTML='<p class="figure"><strong>'+n(q.watts)+' W</strong><span>'+why(o,q)+'</span></p><p class="note'+(count?' fault':'')+'">'+say(`통신 끊김 ${count} / 48개 · 출력 ${q.level}%`,`Offline ${count} of 48 lights · output ${q.level}%`,`通信断 ${count} / 48灯 · 出力 ${q.level}%`)+'</p>'
    $('site').disabled=$('area').disabled=state===1
    $('ticket').textContent=[say('층과 구역을 고른 뒤 점검을 시작하세요.','Choose a floor and zone, then start the check.','階と区画を選び、点検を始めてください。'),say('점검 중입니다. 위 상태를 현장과 비교하세요.','Check in progress. Compare the status above with the site.','点検中です。上の状態を現場と比べてください。'),say('확인 기록을 남겼습니다. 장애 상태는 그대로입니다.','The check is recorded. The fault itself is unchanged.','確認を記録しました。障害の状態は変わりません。'),say('점검을 취소했습니다.','The check was cancelled.','点検を取り消しました。')][state]
    $('check').textContent=state===1?say('확인 기록 남기기','Record the check','確認を記録'):say('이 구역 점검 시작','Start this check','この区画の点検を開始')

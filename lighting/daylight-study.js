@@ -258,7 +258,7 @@ if(typeof document!=='undefined'){
    const shift=$('shift').selectedOptions[0].text,sky=$('sky').selectedOptions[0].text
    $('dlNote').textContent=net?
     tr('조명만 바꾼 비교입니다. 발열이 줄면 냉방은 줄고 난방은 늘 수 있습니다.','Only lighting changes. Less heat can reduce cooling and increase heating.','照明だけを変更。発熱が減ると冷房は減り、暖房は増える場合があります。'):
-    shift+' · '+sky+' · '+(signal()?tr('노란빛은 점등, 하늘색은 창입니다. 등을 눌러 출력과 자연광을 확인하세요.','Gold shows lit fixtures, cyan marks windows. Tap a light for output and daylight.','黄色は点灯、水色は窓です。照明を押して出力と昼光を確認。'):tr('색이 진할수록 절감 효과가 큽니다.','Darker rooms save more.','濃い色ほど削減効果が大きいです。'))
+    shift+' · '+sky+' · '+(signal()?tr('노란빛은 점등, 하늘색은 창입니다. 조명을 눌러 출력과 자연광을 확인하세요.','Gold shows lit fixtures, cyan marks windows. Tap a light for output and daylight.','黄色は点灯、水色は窓です。照明を押して出力と昼光を確認。'):tr('색이 진할수록 절감 효과가 큽니다.','Darker rooms save more.','濃い色ほど削減効果が大きいです。'))
    $('dlLightPanel').hidden=net;$('dlNet').hidden=!net
    $('dlHVAC').setAttribute('aria-pressed',String(net));$('dlLight').setAttribute('aria-pressed',String(!net))
    inspectHour(hour)

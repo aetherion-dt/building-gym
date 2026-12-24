@@ -75,10 +75,10 @@
 <label>누적 점등 시간 <input type="number" id="usedH" value="12000" min="0"></label></div>
 <p>비용은 단일 단가 기준입니다. L70은 처음 밝기의 70%까지 어두워지는 시점이며, 밝기와 무관하게 점등 시간을 더한 참고치라 고장 시점을 예측하지 않습니다. 배출량은 배출권 발급량이 아닙니다.</p></details></section>
 <p id="readings" translate="no"></p>
-<nav id="lightingLinks" class="ls" aria-label="조명 데모 선택"><a href="index.html"><strong>조명 정책 비교</strong><span>가상 건물 · 최대 48,000등</span></a><a href="twin.html" aria-current="page"><strong>3D 조명 트윈</strong><span>실제 BIM · 4개 층 115공간</span></a><a href="sites.html"><strong>세계 건물 9곳</strong><span>실제 외곽선 · 모의 제어</span></a><a href="ble.html"><strong>무선 감지 범위</strong><span>어느 방의 신호가 잡히나요?</span></a></nav>
-<div class="ls-note"><a href="studio.html">네 화면을 한곳에서 보기 →</a> <a href="../campus/fleet.html">2만 등 단지 운영 →</a> <a href="https://github.com/aetherion-dt/building-gym/tree/main/lighting">GitHub ↗</a></div>
+<nav id="lightingLinks" class="ls" aria-label="조명 데모 선택"><a href="index.html"><strong>조명 정책 비교</strong><span>가상 조명 최대 48,000개</span></a><a href="twin.html" aria-current="page"><strong>3D 조명 트윈</strong><span>실제 BIM · 4개 층 115공간</span></a><a href="sites.html"><strong>세계 건물 9곳</strong><span>실제 외곽선 · 모의 제어</span></a><a href="ble.html"><strong>무선 감지 범위</strong><span>어느 방의 신호가 잡히나요?</span></a></nav>
+<div class="ls-note"><a href="studio.html">네 화면을 한곳에서 보기 →</a> <a href="../campus/fleet.html">조명 2만 개 단지 운영 →</a> <a href="https://github.com/aetherion-dt/building-gym/tree/main/lighting">GitHub ↗</a></div>
 <div class="foot"><p><b>공개 BIM 기반 연구 시안</b> 건물 형상은 공개 IFC를 단순화했습니다. 조명 위치·전력·재실·점등은 가상이며 발광 표현은 조도 계산이 아닙니다. 실제 장비에는 연결되지 않습니다.</p>
-<details><summary>데이터 출처와 재구성 방법</summary><p>Angeliki Veliskaki 외 11인 (2025), <a href="https://doi.org/10.5281/zenodo.15782433">SmartlivingEPC public building BIM model and measurements</a>, v1 · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. DS3_TalTech_V4.ifc와 Taltech.zip에서 공간 경계·건축 요소·일부 환경 기록을 추출하고 화면용으로 가공했습니다.</p><p>탈린 위도 59.4°와 태양시 기준 근사 태양 고도·방위를 사용합니다. IFC의 +Y를 북쪽으로 두고 공간 경계 인접 창의 긴 변과 등 위치에서 방향을 추정합니다. 창 폭·거리(제곱 감쇠와 지수 감쇠)·입사각·운량·투과율 0.65와 블라인드 설정을 반영한 간이 조도 모델입니다. 일부 내창과 외창의 오분류, 외부 차폐·반사·눈부심·인공조명 상호 영향 미반영으로 실제 조도 측정이나 설계 인증에 쓸 수 없습니다. 합성 업무 목표 500 lx, 정격 가정 600 lx. 미상은 80% 예시로 유지합니다. 색온도는 장면 미리보기이며 전력이나 집중력 개선으로 환산하지 않습니다. 날씨는 시나리오 또는 사용자 CSV입니다. 자체 시나리오의 시각과 측정 기록의 시계는 별개입니다.</p><p>공간과 벽체의 수평 투영을 사용해 층을 분해했습니다. 실내 경계에서 멀리 떨어진 외벽은 잘라냈습니다. 벽과 기둥 높이, 층 간격은 시인성을 위해 과장 또는 축소했습니다. 문·창은 위치 기호입니다. 원본에 IfcLightFixture 한 개만 있어 각 공간에 약 2.45m 간격의 가상 등기구를 배치했습니다. 등당 30W와 출력 비례 전력을 가정합니다. 표시 번호는 IFC 공간 이름이며 예약용 회의실 번호와 별개입니다. 원본의 상세 설비 속성과 장치 ID는 포함하지 않았습니다.</p></details></div>
+<details><summary>데이터 출처와 재구성 방법</summary><p>Angeliki Veliskaki 외 11인 (2025), <a href="https://doi.org/10.5281/zenodo.15782433">SmartlivingEPC public building BIM model and measurements</a>, v1 · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. DS3_TalTech_V4.ifc와 Taltech.zip에서 공간 경계·건축 요소·일부 환경 기록을 추출하고 화면용으로 가공했습니다.</p><p>탈린 위도 59.4°와 태양시 기준 근사 태양 고도·방위를 사용합니다. IFC의 +Y를 북쪽으로 두고 공간 경계 인접 창의 긴 변과 등 위치에서 방향을 추정합니다. 창 폭·거리(제곱 감쇠와 지수 감쇠)·입사각·운량·투과율 0.65와 블라인드 설정을 반영한 간이 조도 모델입니다. 일부 내창과 외창의 오분류, 외부 차폐·반사·눈부심·인공조명 상호 영향 미반영으로 실제 조도 측정이나 설계 인증에 쓸 수 없습니다. 합성 업무 목표 500 lx, 정격 가정 600 lx. 미상은 80% 예시로 유지합니다. 색온도는 장면 미리보기이며 전력이나 집중력 개선으로 환산하지 않습니다. 날씨는 시나리오 또는 사용자 CSV입니다. 자체 시나리오의 시각과 측정 기록의 시계는 별개입니다.</p><p>공간과 벽체의 수평 투영을 사용해 층을 분해했습니다. 실내 경계에서 멀리 떨어진 외벽은 잘라냈습니다. 벽과 기둥 높이, 층 간격은 시인성을 위해 과장 또는 축소했습니다. 문·창은 위치 기호입니다. 원본에 IfcLightFixture 한 개만 있어 각 공간에 약 2.45m 간격의 가상 등기구를 배치했습니다. 하나에 30W와 출력 비례 전력을 가정합니다. 표시 번호는 IFC 공간 이름이며 예약용 회의실 번호와 별개입니다. 원본의 상세 설비 속성과 장치 ID는 포함하지 않았습니다.</p></details></div>
 </main>
 <dialog id="tourDesk" aria-labelledby="walkLabel">
 <div id="walk" hidden>
@@ -109,7 +109,7 @@ function impact(pairs,h,kw,burn,blocked){
   [say('하루에 줄어드는 전력량','Energy saved per day','1日の削減電力量'),show(fine(saved)+' kWh'),show(before?say('연동 전 ','of ','連動前 ')+fine(before)+' kWh'+say('의 ',' · ','の ')+fig(100*saved/before)+'%':'')],
   [say('하루에 줄어드는 요금','Cost saved per day','1日の削減料金'),show(fig(saved*price)+say('원',' KRW','ウォン')),say('단가 ','At ','単価 ')+(valid?fig(price)+say('원/kWh',' KRW/kWh','ウォン/kWh'):'—')],
   [say('하루에 줄어드는 배출량','Emissions avoided per day','1日の排出削減量'),show(fine(saved*carbon)+' kgCO₂e'),valid?fig(carbon,2)+' kgCO₂e/kWh':'—'],
-  [say('하루에 켜져 있는 시간','Hours lit per day','1日の点灯時間'),show(fig(burn)+say('시간',' h','時間')),say('첫 번째 등 기준','First fixture','1台目の照明')],
+  [say('하루에 켜져 있는 시간','Hours lit per day','1日の点灯時間'),show(fig(burn)+say('시간',' h','時間')),say('첫 번째 조명 기준','First fixture','1台目の照明')],
   [say('밝기 70%까지 남은 시간','Hours left to 70% light output','明るさ70%までの残り時間'),show(fig(left)+say('시간',' h','時間')),valid?say('기준 ','Rated ','基準 ')+fig(rated)+say('시간',' h','時間'):'—'],
   [say('지금처럼 켜면','At this pace','このまま使うと'),show(!left?say('점검 권장','Inspect now','点検を推奨'):burn?fig(days)+say('일',' days','日'):say('점등 없음','Never lit','点灯なし')),show(left&&burn?say('약 ','About ','約')+fig(days/365,1)+say('년 뒤 점검',' years to inspection','年後に点検'):'')]
  ]
@@ -174,10 +174,10 @@ function climate(){
  $('weatherText').textContent=(a>0?say('해 높이 ','Sun height ','太陽高度 ')+Math.round(a*180/PI)+'°':say('해가 진 뒤','After sunset','日没後'))+' · '+say('구름 ','cloud ','雲量 ')+Math.round(c*100)+'%'
  const order=v.map((_,i)=>i).sort((i,j)=>(current.rays[i][0]?.[0]??999)-(current.rays[j][0]?.[0]??999)),near=order[0],far=order.at(-1)
  window.showWalkLight?.([near,far].map(i=>[v[i],q[i]]))
- window.showRoomLight?.([h,q[near],q[far],v[near]],drill?say('훈련 중이라 출력을 유지합니다.','Output is held during the drill.','訓練中は出力を固定します。'):!current.rays[near][0]?say('이 공간은 창 위치를 찾지 못했습니다. 두 등의 출력 예시입니다.','No window was found for this room. Two fixtures are shown as an example.','この部屋の窓は未確認です。照明2台の出力例です。'):current.pts.length===1?say('등이 하나라 양쪽에 같은 값을 표시합니다.','This room has one fixture, so both sides match.','照明が1台のため両側は同じ値です。'):say(current.id+'번 공간 · 창가 '+v[near]+' lx, 안쪽 '+v[far]+' lx','Room '+current.id+' · '+v[near]+' lx near the window, '+v[far]+' lx deeper inside',current.id+'番の部屋 · 窓側 '+v[near]+' lx、奥側 '+v[far]+' lx'))
+ window.showRoomLight?.([h,q[near],q[far],v[near]],drill?say('훈련 중이라 출력을 유지합니다.','Output is held during the drill.','訓練中は出力を固定します。'):!current.rays[near][0]?say('이 공간은 창 위치를 찾지 못했습니다. 조명 두 개의 출력 예시입니다.','No window was found for this room. Two fixtures are shown as an example.','この部屋の窓は未確認です。照明2台の出力例です。'):current.pts.length===1?say('조명이 하나라 양쪽에 같은 값을 표시합니다.','This room has one fixture, so both sides match.','照明が1台のため両側は同じ値です。'):say(current.id+'번 공간 · 창가 '+v[near]+' lx, 안쪽 '+v[far]+' lx','Room '+current.id+' · '+v[near]+' lx near the window, '+v[far]+' lx deeper inside',current.id+'番の部屋 · 窓側 '+v[near]+' lx、奥側 '+v[far]+' lx'))
  const lamp=(name,j)=>'<div class="lamp"><b>'+name+(current.rays[j][0]?' <small>'+current.rays[j][0][0].toFixed(1)+'&nbsp;m</small>':'')+'</b><span>'+fig(v[j])+' lx</span><strong>'+q[j]+'%</strong><i style="--n:'+q[j]+'%"></i></div>'
  const side=[say('창가 쪽','Near the window','窓側'),say('안쪽','Deeper inside','奥側')]
- $('lux').innerHTML='<div class="lamp lampHead"><b>'+(current.pts.length>1?say('창에서 거리','Distance from window','窓からの距離'):say('등 하나','One fixture','照明1台'))+'</b><span>'+say('자연광','Daylight','昼光')+'</span><span>'+say('조명 출력','Output','照明出力')+'</span></div>'+lamp(current.rays[near][0]?side[0]:say('창 미확인','No window found','窓は未確認'),near)+(far===near?'':lamp(side[1],far))
+ $('lux').innerHTML='<div class="lamp lampHead"><b>'+(current.pts.length>1?say('창에서 거리','Distance from window','窓からの距離'):say('조명 하나','One fixture','照明1台'))+'</b><span>'+say('자연광','Daylight','昼光')+'</span><span>'+say('조명 출력','Output','照明出力')+'</span></div>'+lamp(current.rays[near][0]?side[0]:say('창 미확인','No window found','窓は未確認'),near)+(far===near?'':lamp(side[1],far))
  $('lux').dataset.text=[near,far].map((j,i)=>side[i]+' '+v[j]+' lx · '+q[j]+'%').join(' / ')
  const daily=range24.map(i=>i===h?q:outputAt(current,i,linked,false,dayState(i)))
  impact(daily.map((v,i)=>[avg(outputAt(current,i,false,false,dayState(i))),avg(v)].map(x=>x*frac(current)/100)),h,avg(q)*frac(current)/100,daily.filter(v=>v[0]>0).length,drill)
@@ -253,7 +253,7 @@ function sync(){
  climate()
  const now=avg(outputAt(current,hr(),$('harvest').checked)),preview=draft!==level(current),change=watts(current,draft)-watts(current,now)
  $('room').value=current.id;$('level').value=draft;$('value').textContent=draft+'%'
- $('detail').textContent=[current.area.toFixed(1)+' m²',say('가상 등 ','','仮想照明 ')+current.pts.length+say('개',' virtual lights','台'),
+ $('detail').textContent=[current.area.toFixed(1)+' m²',say('가상 조명 ','','仮想照明 ')+current.pts.length+say('개',' virtual lights','台'),
   {on:say('재실','Occupied','在室'),off:say('공실','Vacant','空室'),lost:say('재실 미상','Occupancy unknown','在室不明')}[present(current,hr())],
   (edits[current.id]!=null?say('수동','Manual','手動'):say('자동','Automatic','自動'))+' '+level(current)+'%'].join(' · ')
  $('effect').classList.toggle('changed',preview)
@@ -262,7 +262,7 @@ function sync(){
   say('밝기를 옮기면 적용하기 전에 전력 차이를 보여 줍니다.','Move the slider to preview the change in power.','明るさを動かすと適用前に電力差を表示します。')
  $('total').textContent=fig(all.reduce((s,r)=>s+frac(r)*avg(outputAt(r,hr(),$('harvest').checked))/100,0),1)+' kW'
  const lit=all.reduce((s,r)=>s+(level(r)>0?r.pts.length:0),0),fixtures=all.reduce((s,r)=>s+r.pts.length,0)
- $('count').textContent=say(fixtures+'등 중 '+lit+'등 켜짐',lit+' of '+fixtures+' lights on',fixtures+'台中 '+lit+'台点灯')
+ $('count').textContent=say('조명 '+fixtures+'개 중 '+lit+'개 켜짐',lit+' of '+fixtures+' lights on',fixtures+'台中 '+lit+'台点灯')
  const rooms=view==='stack'?all.length:levels[current.f].rooms.length,floorsShown=view==='stack'?say('4개 층','4 floors','4フロア'):names[current.f]
  $('head').textContent=floorsShown+' · '+say(rooms+'개 공간',rooms+' rooms',rooms+'室')
  $('sub').textContent=preview?say('적용 전 미리보기 ','Preview ','適用前プレビュー ')+draft+'%':''
@@ -428,6 +428,7 @@ const roomName=id=>say(id+'번 공간','Room '+id,id+'番の部屋')
 function choose(r){if(current.id!==r.id&&!drill){$('presence').value='auto';$('notice').textContent=''}current=r;draft=level(r);sync()}
 function home(){camera.reset();camera.enable(view!=='plan');schedule()}
 $('room').innerHTML=all.map(r=>'<option value="'+r.id+'">'+names[r.f]+' · '+roomName(r.id)+'　'+r.area.toFixed(1)+' m²</option>').join('')
+$('room').setAttribute('aria-label',say('공간 선택','Choose a room','部屋を選択'))
 $('room').onchange=()=>{home();choose(lookup.get(+$('room').value))}
 $('layers').innerHTML=[3,2,1,0].map(i=>'<button data-f="'+i+'">'+names[i]+'</button>').join('')
 document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{

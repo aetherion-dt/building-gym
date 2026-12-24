@@ -1,7 +1,7 @@
 <!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Solar Replay · Aetherion</title>
 <link rel="stylesheet" href="../../floor.css"><link rel="stylesheet" href="solar.css"><link rel="stylesheet" href="../../select.css">
 <main id="floorPage" class="solar" translate="no">
-<div class="titleRow"><div><h1 data-en="Dimming after a sunlight data gap" data-ja="日射記録が途切れた後、照明を戻す速さ">햇빛 기록이 끊긴 뒤 조명 되돌리기</h1><p data-en="Measured sunlight · 48 simulated lights" data-ja="日射は実測 · 照明48灯は模擬">햇빛은 실측 · 조명 48등은 모의</p></div></div>
+<div class="titleRow"><div><h1 data-en="Dimming after a sunlight data gap" data-ja="日射記録が途切れた後、照明を戻す速さ">햇빛 기록이 끊긴 뒤 조명 되돌리기</h1><p data-en="Measured sunlight · 48 simulated lights" data-ja="日射は実測 · 照明48灯は模擬">햇빛은 실측 · 조명 48개는 모의</p></div></div>
 <div id="recordStatus" role="alert" hidden></div>
 <div id="replayPanel">
 <div class="readout" id="totals" role="status">
@@ -53,13 +53,13 @@
 </section>
 <section class="rules">
  <h3 data-en="How it is calculated" data-ja="計算の条件">계산 조건</h3>
- <p data-en="The zone has 48 lights of 30 W: one is always on, 47 are dimmed together. People are present all the time and the target is 80%. Sunlight of 800 W/m² or more replaces 75 points, less sunlight proportionally less, and the output never falls below 10%." data-ja="区画には30 Wの照明が48灯あり、1灯は常時点灯、47灯をまとめて調光します。常に人がいるとし、目標は80%です。800 W/m²以上の日射は75ポイント分を補い、弱いほど比例して減ります。出力は10%より下げません。">구역에는 30 W 조명 48등이 있습니다. 1등은 항상 켜 두고 47등을 함께 조절합니다. 사람이 계속 있다고 보고 목표는 80%입니다. 햇빛이 800 W/m² 이상이면 75%p를 대신하고, 약하면 비례해 줄어듭니다. 출력은 10% 아래로 내려가지 않습니다.</p>
+ <p data-en="The zone has 48 lights of 30 W: one is always on, 47 are dimmed together. People are present all the time and the target is 80%. Sunlight of 800 W/m² or more replaces 75 points, less sunlight proportionally less, and the output never falls below 10%." data-ja="区画には30 Wの照明が48灯あり、1灯は常時点灯、47灯をまとめて調光します。常に人がいるとし、目標は80%です。800 W/m²以上の日射は75ポイント分を補い、弱いほど比例して減ります。出力は10%より下げません。">구역에는 30 W 조명 48개가 있습니다. 1개는 항상 켜 두고 47개를 함께 조절합니다. 사람이 계속 있다고 보고 목표는 80%입니다. 햇빛이 800 W/m² 이상이면 75%p를 대신하고, 약하면 비례해 줄어듭니다. 출력은 10% 아래로 내려가지 않습니다.</p>
  <p data-en="Without a record, or with one older than 30 minutes, the lights go to 80%. After it returns, the sunlight is held constant and each step happens at the start of a minute." data-ja="記録がないとき、または30分より古いときは80%で点灯します。記録が戻った後の日射は一定とし、1分ごとの始めに出力を下げます。">기록이 없거나 30분보다 오래되면 80%로 켭니다. 기록이 돌아온 뒤 햇빛은 그대로라고 보고, 매 분이 시작될 때 출력을 낮춥니다.</p>
  <p data-en="The gap, the lights and the power are simulated. Output is not brightness: glare, comfort and real drivers were not tested." data-ja="途切れ、照明、電力は模擬です。出力は明るさそのものではなく、まぶしさ、快適さ、実際の機器の応答は確かめていません。">끊김, 조명, 전력은 모의입니다. 출력은 밝기 자체가 아니며 눈부심, 쾌적함, 실제 기기의 반응은 확인하지 않았습니다.</p>
 </section>
 </div></details>
 </div>
-<nav class="ls"><a href="../index.html"><strong data-en="Lighting policies" data-ja="照明方式の比較">조명 정책 비교</strong><span data-en="Virtual building, up to 48,000 lights" data-ja="仮想建物 · 最大48,000灯">가상 건물 · 최대 48,000등</span></a><a href="../sites.html"><strong data-en="Sunlight and window lights" data-ja="太陽の位置と窓側の照明">해의 위치와 창가 조명</strong><span data-en="Nine sites in 3D" data-ja="9か所を3Dで">세계 9곳 3D</span></a><a href="../ble.html"><strong data-en="BLE receivers in lights" data-ja="照明のBLE受信機">조명 속 BLE 수신기</strong><span data-en="People or devices left behind" data-ja="人か、置き忘れの機器か">사람과 두고 간 기기 구분</span></a><a href="../../campus/fleet.html"><strong data-en="Three buildings to check" data-ja="3棟の照明点検">3개 동 조명 점검</strong><span data-en="20,000 lights in order of effect" data-ja="2万灯を影響の大きい順に">2만 등 · 급한 순</span></a></nav>
+<nav class="ls"><a href="../index.html"><strong data-en="Lighting policies" data-ja="照明方式の比較">조명 정책 비교</strong><span data-en="Virtual building, up to 48,000 lights" data-ja="仮想建物 · 最大48,000灯">가상 조명 최대 48,000개</span></a><a href="../sites.html"><strong data-en="Sunlight and window lights" data-ja="太陽の位置と窓側の照明">해의 위치와 창가 조명</strong><span data-en="Nine sites in 3D" data-ja="9か所を3Dで">세계 9곳 3D</span></a><a href="../ble.html"><strong data-en="BLE receivers in lights" data-ja="照明のBLE受信機">조명 속 BLE 수신기</strong><span data-en="People or devices left behind" data-ja="人か、置き忘れの機器か">사람과 두고 간 기기 구분</span></a><a href="../../campus/fleet.html"><strong data-en="Three buildings to check" data-ja="3棟の照明点検">3개 동 조명 점검</strong><span data-en="20,000 lights in order of effect" data-ja="2万灯を影響の大きい順に">조명 2만 개 · 급한 순</span></a></nav>
 <div class="foot"><span data-en="Sunlight: MeteoSwiss, station KLO, ten-minute mean at each full hour." data-ja="日射: MeteoSwiss、観測点KLO、毎正時の10分平均。">햇빛: MeteoSwiss 관측소 KLO, 매 정각의 10분 평균.</span> <a href="https://data.geo.admin.ch/api/stac/v1/collections/ch.meteoschweiz.ogd-smn" rel="noreferrer">CC BY ↗</a></div>
 </main>
 <script src="../../floor.js"></script><script src="solar.js"></script><script src="solar-view.js"></script>

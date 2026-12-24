@@ -10,9 +10,9 @@
  function reason(r){
   const k=r.failed.length
   return [
-   say(`사람이 있는데 ${k}등이 어둡습니다 · ${r.level}% 대신 60%`,`${k} light too dim for people here · 60%, not ${r.level}%`,`在室中に${k}灯が暗い · ${r.level}%のはずが60%`),
-   say(`재실 신호가 없어 ${r.count}등을 모두 켜 둡니다`,`No occupancy signal, so all ${r.count} lights stay on`,`在室信号がなく${r.count}灯をつけたままです`),
-   r.level===60?say(`${k}등이 60%에 멈춤 · 지금은 계획과 같음`,`${k} light stuck at 60%, as planned right now`,`${k}灯が60%で停止 · 今は計画と同じ`):say(`${k}등이 계속 켜져 있습니다 · ${r.level}% 대신 60%`,`${k} light keeps burning · 60%, not ${r.level}%`,`${k}灯がついたまま · ${r.level}%のはずが60%`),
+   say(`사람이 있는데 조명 ${k}개가 어둡습니다 · ${r.level}% 대신 60%`,`${k} light too dim for people here · 60%, not ${r.level}%`,`在室中に${k}灯が暗い · ${r.level}%のはずが60%`),
+   say(`재실 신호가 없어 조명 ${r.count}개를 모두 켜 둡니다`,`No occupancy signal, so all ${r.count} lights stay on`,`在室信号がなく${r.count}灯をつけたままです`),
+   r.level===60?say(`조명 ${k}개가 60%에 멈춤 · 지금은 계획과 같음`,`${k} light stuck at 60%, as planned right now`,`${k}灯が60%で停止 · 今は計画と同じ`):say(`조명 ${k}개가 계속 켜져 있습니다 · ${r.level}% 대신 60%`,`${k} light keeps burning · 60%, not ${r.level}%`,`${k}灯がついたまま · ${r.level}%のはずが60%`),
    r.people?say(`재실 ${r.people}명 · 출력 ${r.level}%`,`${r.people} people · output ${r.level}%`,`在室${r.people}人 · 出力${r.level}%`):say('빈 구역 · 꺼짐','Vacant · off','不在 · 消灯')
   ][urgency(r)]
  }

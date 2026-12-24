@@ -28,7 +28,7 @@
    const left=goal-q.daylight
    text=q.daylight?say(`목표 ${goal}% − 자연광 ${q.daylight}%p`,`Target ${goal}% − daylight ${q.daylight} pts`,`目標${goal}% − 昼光${q.daylight}ポイント`)+(left<10?say(' → 최소 10%',' → minimum 10%',' → 最小10%'):` = ${left}%`):say(`목표 ${goal}%`,`Target ${goal}%`,`目標${goal}%`)
   }
-  return text+(lost?say(' · 끊긴 8등은 직전 출력 유지',' · 8 offline lights unchanged',' · 通信断の8灯は直前の出力'):'')
+  return text+(lost?say(' · 끊긴 조명 8개는 직전 출력 유지',' · 8 offline lights unchanged',' · 通信断の8灯は直前の出力'):'')
  }
  const path=(from,to,draw)=>range(48).slice(from,to).map(j=>draw(6+12*(j%8),4+6.6*Math.floor(j/8))).join('')
  function plan(box,pick){
@@ -54,7 +54,7 @@
     const dimmed=sunUsed&&q.people&&q.daylight&&q.level<100
     cell.querySelector('em').innerHTML=lost?'<span class="fault">'+say('통신 끊김','Offline','通信断')+'</span>':q.people===null?'<span class="fault">'+say('미상','Unknown','不明')+'</span>':q.people?icon.person+q.people+(dimmed?icon.sun.replace('class="sun"','class="sun" style="opacity:'+(.35+q.daylight/115).toFixed(2)+'"'):''):say('빈 구역','Vacant','不在')
     cell.setAttribute('aria-pressed',i===selected)
-    cell.setAttribute('aria-label',zone(i)+', '+people(q)+', '+say('출력','output','出力')+' '+q.level+'%'+(lost?', '+say('통신 끊김 8등','8 lights offline','通信断8灯'):''))
+    cell.setAttribute('aria-label',zone(i)+', '+people(q)+', '+say('출력','output','出力')+' '+q.level+'%'+(lost?', '+say('통신 끊긴 조명 8개','8 lights offline','通信断8灯'):''))
     cell.classList.toggle('asked',badge===i)
     cell.disabled=!!locked
    })

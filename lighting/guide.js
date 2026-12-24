@@ -3,7 +3,7 @@
  const twin=!!by('harvest')
  const say=(ko,en,ja)=>({en,ja})[document.documentElement.lang.slice(0,2)]||ko
  const num=n=>n.toLocaleString('en',{maximumFractionDigits:Math.abs(n)<10?2:Math.abs(n)<100?1:0})
- const count=n=>say(num(n)+'등',num(n)+' lights',num(n)+'灯')
+ const count=n=>say('조명 '+num(n)+'개',num(n)+' lights',num(n)+'灯')
  const scope=()=>twin?say('공간 ','Room ','部屋 ')+current.id:count(inputs().floors*960)
  const energy=()=>lastImpact[0].reduce((a,p)=>a+p[1],0)
  const info=()=>twin?[by('season'),by('facing'),by('sky'),by('presence')].map(s=>s.selectedOptions[0].text).join(' · ')+' · '+(by('harvest').checked?say('일광 켬','daylight control on','昼光連動オン'):say('일광 끔','daylight control off','昼光連動オフ')):
@@ -31,7 +31,7 @@
  compareNow()
  const steps=twin?[
   ['[data-case=morning]',say('‘동향 아침’을 누르세요. 창가와 안쪽의 조명 출력을 비교합니다.','Press “East-facing morning”. Compare the output near the window and inside.','「東向きの朝」を押してください。窓側と奥側の照明出力を比べます。'),()=>true,()=>by('lux').dataset.text],
-  ['#mapMode',say('‘자연광 분포’를 눌러 햇빛이 닿는 곳을 찾으세요.','Press “Daylight map” to see where sunlight reaches.','「昼光の分布」を押し、日光が届く場所を確認しましょう。'),()=>sunMap,()=>say('금색은 자연광이 강한 곳입니다. 창가 등은 더 낮은 출력으로 작동합니다.','Gold marks strong daylight. Lights near the window run at a lower output.','金色は昼光が強い場所です。窓側の照明は低い出力で動作します。')],
+  ['#mapMode',say('‘자연광 분포’를 눌러 햇빛이 닿는 곳을 찾으세요.','Press “Daylight map” to see where sunlight reaches.','「昼光の分布」を押し、日光が届く場所を確認しましょう。'),()=>sunMap,()=>say('금색은 자연광이 강한 곳입니다. 창가 조명은 더 낮은 출력으로 작동합니다.','Gold marks strong daylight. Lights near the window run at a lower output.','金色は昼光が強い場所です。窓側の照明は低い出力で動作します。')],
   ['#harvest',say('‘자연광 연동’을 꺼 보세요. 같은 방의 전력이 어떻게 달라질까요?','Turn off “Daylight control”. How does the power of the same room change?','「昼光連動」をオフにしてください。同じ部屋の電力はどう変わるでしょうか。'),()=>!by('harvest').checked,()=>powerChange()],
   ['#harvest',say('‘자연광 연동’을 다시 켜 보세요.','Turn “Daylight control” back on.','「昼光連動」をもう一度オンにしてください。'),()=>by('harvest').checked,()=>powerChange()],
   ['#presence',say('‘선택 공간 재실’을 ‘공실’로 바꿔 보세요.','Change “Selected room occupancy” to “Vacant”.','「選択空間の在室状況」を「空室」に変えてください。'),()=>by('presence').value==='off',()=>say(`빈 방은 최소 출력 ${by('minimum').value}%로 유지합니다. `,`A vacant room stays at the ${by('minimum').value}% minimum. `,`空室は最低出力${by('minimum').value}%を保ちます。`)+powerChange()]
@@ -39,7 +39,7 @@
   ['#mode',say('정책을 ‘시간 예약’으로 바꿔 기준을 확인하세요.','Choose “Schedule” to see the baseline.','「時間指定」を選び、基準を確認してください。'),()=>inputs().mode==='schedule',()=>say(`예약 시간에 켜는 방식은 하루 ${num(energy())} kWh를 사용합니다.`,`Running on a schedule uses ${num(energy())} kWh a day.`,`時間指定の点灯では1日${num(energy())} kWhを使います。`)],
   ['#mode',say('‘재실 + 일광’을 선택해 사용량을 비교하세요.','Choose “Occupancy + daylight” and compare the daily use.','「在室＋昼光」を選び、使用量を比べてください。'),()=>inputs().mode==='smart',()=>changeDay()],
   ['#weather',say('날씨를 ‘흐림’으로 바꾸세요. 햇빛이 줄면 어떻게 될까요?','Change the weather to “Cloudy”. What happens with less sunlight?','天候を「曇り」に変えてください。日光が減るとどうなるでしょうか。'),()=>inputs().weather==='cloud',()=>changeDay()],
-  ['#outage',say('‘통신 장애’를 켜서 제어할 수 없는 등을 확인하세요.','Turn on “Communication failure” to see which lights stop responding.','「通信障害」を入れ、制御できない照明を確認してください。'),()=>inputs().outage,()=>say(`${count(inputs().floors*8)}의 통신이 끊겨 절감 추정을 보류했습니다.`,`${count(inputs().floors*8)} are offline, so the savings estimate is on hold.`,`${count(inputs().floors*8)}の通信が切れたため、削減の推定を保留しました。`)],
+  ['#outage',say('‘통신 장애’를 켜서 제어할 수 없는 조명을 확인하세요.','Turn on “Communication failure” to see which lights stop responding.','「通信障害」を入れ、制御できない照明を確認してください。'),()=>inputs().outage,()=>say(`${count(inputs().floors*8)}의 통신이 끊겨 절감 추정을 보류했습니다.`,`${count(inputs().floors*8)} are offline, so the savings estimate is on hold.`,`${count(inputs().floors*8)}の通信が切れたため、削減の推定を保留しました。`)],
   ['#outage',say('‘통신 장애’를 해제해 정상 운영으로 돌아가세요.','Turn off “Communication failure” to return to normal.','「通信障害」を解除して通常運転に戻してください。'),()=>!inputs().outage,()=>say('절감 효과와 점검 시점이 다시 표시됩니다.','The savings and inspection timing are shown again.','削減効果と点検時期が再び表示されます。')]
  ]
  let index=-1,target,before,done=false

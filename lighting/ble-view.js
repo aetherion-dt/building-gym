@@ -10,7 +10,7 @@ const guides={
  empty:say('모든 조명이 제때 보고했고 사람도 기기 신호도 없습니다. 이때만 조명을 낮추자고 제안합니다.','Every light reports on time, with no people and no device signal. Only then is dimming suggested.','すべての照明が時間どおりに報告し、人も機器の信号もありません。このときだけ照明を下げるよう提案します。')
 }
 const verdict={occupied:say('있음','Yes','いる'),review:say('확인 필요','Check','要確認'),unknown:say('알 수 없음','Unknown','不明'),clear:say('없음','No','いない')}
-const lights=c=>say(c+'등',c+(c===1?' light':' lights'),c+'灯')
+const lights=c=>say(c+'개',c+(c===1?' light':' lights'),c+'灯')
 const tones=[
  {ink:'#17374d',ring:'#ffffff',floor:'#f8fbfe',side:'#94aebf',edge:'#7992a6',post:'#7397aa50',lit:'#ffe09890',dim:'#e1e8ec',off:'#cadae4aa',device:'#1463b2',heard:'#0a7f70',quiet:'#8197a7',late:'#cf5518'},
  {ink:'#eff6ff',ring:'#10202f',floor:'#24405a',side:'#16293b',edge:'#54718a',post:'#8fb0c850',lit:'#c08e1f70',dim:'#1b3145',off:'#0f2130aa',device:'#7db8ff',heard:'#5fd8bf',quiet:'#7d93a5',late:'#ff9a5c'}

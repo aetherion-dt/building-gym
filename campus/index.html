@@ -40,7 +40,7 @@
  <div class="dayFoot"><button id="csv">24시간 비교표 저장</button></div>
 </section>
 <section id="desk" class="box zoneCard">
- <div class="cardHead"><h2 id="zoneName" translate="no"></h2><small>48등 / 구역</small></div>
+ <div class="cardHead"><h2 id="zoneName" translate="no"></h2><small>구역마다 조명 48개</small></div>
  <div id="mobile"><label>층<select id="myfloor"></select></label><label>구역<select id="myzone"></select></label></div>
  <ol id="stages" translate="no"></ol>
  <p id="ticket" role="status" translate="no"></p>
@@ -56,10 +56,10 @@
  </div>
 </section>
 </div>
-<nav class="ls" aria-label="조명 실험 이동"><a href="../lighting/index.html"><strong>조명 정책 비교</strong><span>가상 건물 · 최대 48,000등</span></a><a href="../lighting/studio.html"><strong>3D 조명 트윈</strong><span>실제 BIM · 4개 층 115공간</span></a><a href="fleet.html"><strong>모의 단지 비교</strong><span>가상 3개 동 · 2만 등</span></a><a href="../operations/index.html"><strong>통합 3D 운영실</strong><span>재실 · 냉난방 · 조명</span></a></nav>
+<nav class="ls" aria-label="조명 실험 이동"><a href="../lighting/index.html"><strong>조명 정책 비교</strong><span>가상 조명 최대 48,000개</span></a><a href="../lighting/studio.html"><strong>3D 조명 트윈</strong><span>실제 BIM · 4개 층 115공간</span></a><a href="fleet.html"><strong>모의 단지 비교</strong><span>가상 3개 동 · 조명 2만 개</span></a><a href="../operations/index.html"><strong>통합 3D 운영실</strong><span>재실 · 냉난방 · 조명</span></a></nav>
 <div class="ls-note"><a href="?role=guest">방문객 화면 →</a> <a href="?role=staff">직원 화면 →</a> <a href="?role=owner">건물주 화면 →</a> <a href="?role=field">현장 점검 화면 →</a></div>
 <div class="foot"><p>가상 입력 전용 · 조명 장치나 건물 제어망으로 명령을 전송하지 않습니다. 화면 구분은 실제 접근 권한이 아닙니다.</p>
-<details><summary>실험의 가정과 제어 범위</summary><p>한 층에 20구역, 960등을 배치했습니다. 등당 정격은 30W이며 밝기에 비례하는 전력으로 가정합니다. 구역마다 독립 고정등 1개는 명령에서 제외합니다. 시간 예약은 매일 07시부터 22시까지입니다. 비교 기준은 모든 제어 대상이 정상인 예약 운전입니다.</p><p>일광 보정값은 모의 출력 감소분이며 실측 조도가 아닙니다. 자동 정책에서 인원 미상 시 일괄 소등을 보류합니다. 장애 주입은 각 층 A1에서 발생합니다. 통신이 끊긴 등은 선택 시각부터 직전 출력을 유지하며, 이때의 전력 감소는 제어 성과로 볼 수 없습니다. 집중·회의·발표는 밝기 선호 예시입니다. 생산성이나 건강 개선을 측정하지 않습니다.</p><p>요청은 선택 시각 정시부터 지정한 시간만 하루 계산에 반영됩니다. 요청 유지 중 시간 선택을 바꾸면 별도 실험으로 전환합니다. 무선 전달·게이트웨이 용량·현장 전기 특성은 모사하지 않습니다.</p><p>요금은 단일 단가 기준이며 기본요금과 시간대별 요금은 넣지 않았습니다.</p></details></div>
+<details><summary>실험의 가정과 제어 범위</summary><p>한 층에 20구역, 조명 960개를 배치했습니다. 조명 하나의 정격은 30W이며 밝기에 비례하는 전력으로 가정합니다. 구역마다 독립 고정등 1개는 명령에서 제외합니다. 시간 예약은 매일 07시부터 22시까지입니다. 비교 기준은 모든 제어 대상이 정상인 예약 운전입니다.</p><p>일광 보정값은 모의 출력 감소분이며 실측 조도가 아닙니다. 자동 정책에서 인원 미상 시 일괄 소등을 보류합니다. 장애 주입은 각 층 A1에서 발생합니다. 통신이 끊긴 조명은 선택 시각부터 직전 출력을 유지하며, 이때의 전력 감소는 제어 성과로 볼 수 없습니다. 집중·회의·발표는 밝기 선호 예시입니다. 생산성이나 건강 개선을 측정하지 않습니다.</p><p>요청은 선택 시각 정시부터 지정한 시간만 하루 계산에 반영됩니다. 요청 유지 중 시간 선택을 바꾸면 별도 실험으로 전환합니다. 무선 전달·게이트웨이 용량·현장 전기 특성은 모사하지 않습니다.</p><p>요금은 단일 단가 기준이며 기본요금과 시간대별 요금은 넣지 않았습니다.</p></details></div>
 </main>
 <script src="lighting.js"></script><script src="../floor.js"></script><script>
 if(!window.Lighting||!window.Floor){document.querySelector("main").innerHTML='<p role="alert">조명 모델을 불러오지 못했습니다. lighting.js와 floor.js 파일을 확인한 뒤 새로고침하세요.</p>';throw Error("Lighting unavailable")}
@@ -101,10 +101,10 @@ function render(){
  $('kw').textContent=power(r.kw)
  $('nowNote').textContent=say('예약이면 ','Schedule ','時間指定なら ')+power(r.hours[o.hour][0])
  $('faultLabel').textContent=say('확인이 필요한 조명','Lights to check','確認が必要な照明')
- $('faults').textContent=n(Math.max(r.offline,r.unknown))+say('등','','灯')
+ $('faults').textContent=n(Math.max(r.offline,r.unknown))+say('개','','灯')
  $('faultNote').innerHTML=Floor.checks(r)
  $('planNote').className=o.outage||o.unknown?'fault':''
- $('planNote').textContent=o.outage?say('각 층 A1의 8등이 직전 출력에 멈췄습니다. 이때 줄어든 전력은 절감이 아닙니다.','8 lights in A1 on every floor hold their last output. Lower power here is not a saving.','各階A1の8灯が直前の出力で止まりました。このときの電力減は削減ではありません。'):o.unknown?say('각 층 A1의 재실을 알 수 없습니다. 빈 구역으로 보지 않고 켜 둡니다.','Occupancy in A1 is unknown on every floor. The lights stay on instead of assuming it is vacant.','各階A1の在室が不明です。不在とは見なさず点灯を保ちます。'):say('구역을 골라 밝기를 요청하세요. 통신 장애를 켜면 제어되지 않는 등이 ×로 바뀝니다.','Pick a zone to request a brightness. Turn on the failure to see lights that stop responding (×).','区画を選んで明るさを依頼します。通信障害を入れると制御できない灯が×になります。')
+ $('planNote').textContent=o.outage?say('각 층 A1의 조명 8개가 직전 출력에 멈췄습니다. 이때 줄어든 전력은 절감이 아닙니다.','8 lights in A1 on every floor hold their last output. Lower power here is not a saving.','各階A1の8灯が直前の出力で止まりました。このときの電力減は削減ではありません。'):o.unknown?say('각 층 A1의 재실을 알 수 없습니다. 빈 구역으로 보지 않고 켜 둡니다.','Occupancy in A1 is unknown on every floor. The lights stay on instead of assuming it is vacant.','各階A1の在室が不明です。不在とは見なさず点灯を保ちます。'):say('구역을 골라 밝기를 요청하세요. 통신 장애를 켜면 제어되지 않는 조명이 ×로 바뀝니다.','Pick a zone to request a brightness. Turn on the failure to see lights that stop responding (×).','区画を選んで明るさを依頼します。通信障害を入れると制御できない灯が×になります。')
  series=r.hours
  $('zoneName').textContent=floorName(o.floor)+' · '+zone(z)
  const reason=why(o,q,active,o.outage&&z===0)
