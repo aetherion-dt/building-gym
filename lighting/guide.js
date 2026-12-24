@@ -119,10 +119,12 @@
   if(desk){
    restoreControl?.();restoreControl=null
    restoreScene();desk.close();schedule()
+   // The last step empties the room. Fill it again, so the result shows the saving of the steps before it.
+   if(by('presence').value==='off'){by('presence').value='on';by('presence').dispatchEvent(new Event('change',{bubbles:true}))}
   }
   by('startWalk').textContent=say('다시 체험','Repeat the tour','もう一度体験')
   by('startWalk').disabled=false
-  by('tourText').textContent=end?say('체험 완료 · 설정을 A로 저장해 비교해 보세요.','Tour complete · Save a setting as A and compare.','体験完了 · 設定をAとして保存し、比べてみましょう。'):say('이제 조건을 직접 바꿔 보세요.','Now change the conditions yourself.','次は自分で条件を変えてみましょう。')
+  by('tourText').textContent=end?twin?say('체험 완료 · 선택 공간을 다시 재실로 두었습니다. 설정을 A로 저장해 비교해 보세요.','Tour complete · The room is occupied again. Save a setting as A and compare.','体験完了 · 選択空間を在室に戻しました。設定をAとして保存し、比べてみましょう。'):say('체험 완료 · 설정을 A로 저장해 비교해 보세요.','Tour complete · Save a setting as A and compare.','体験完了 · 設定をAとして保存し、比べてみましょう。'):say('이제 조건을 직접 바꿔 보세요.','Now change the conditions yourself.','次は自分で条件を変えてみましょう。')
   const dest=end?by('impact'):by('startWalk')
   if(end)dest.scrollIntoView({block:'start',behavior:'instant'})
   else window.scrollTo({top:returnY,behavior:'instant'});

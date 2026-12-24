@@ -31,3 +31,11 @@ test('the studio opens four views and hides their second title',()=>{
 test('small print stays readable',()=>{
  for(const name of ['ble.css','sites.css','studio.html','focus.css','solar-replay/solar.css'])for(const [text,size] of read(name).matchAll(/font(?:-size)?:[^;}]*?(\d+(?:\.\d+)?)px/g))if(+size)assert(+size>=12,name+' '+text)
 })
+test('the twin tour opens its result with the room occupied again',()=>{
+ const source=read('guide.js'),part=source.slice(source.indexOf(' function finish(end){'),source.indexOf(" by('startWalk').onclick"))
+ const nodes={},by=id=>nodes[id]??={focus(){},dispatchEvent(e){this.told=e.type},scrollIntoView(){nodes.shown=by('presence').value}}
+ by('presence').value='off'
+ const desk={open:true,close(){this.open=false}}
+ require('node:vm').runInNewContext('let index=4,target,restoreControl,returnY=0;'+part+';finish(true)',{by,desk,twin:true,bar:{},say:ko=>ko,schedule(){},restoreScene(){},Event:class{constructor(type){this.type=type}}})
+ assert.deepEqual([nodes.shown,by('presence').told],['on','change'])
+})
