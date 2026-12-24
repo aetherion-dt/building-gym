@@ -72,3 +72,12 @@ test('only Korean keeps its words whole, so Japanese can wrap',()=>{
   assert.deepEqual([...css.matchAll(/([^{}\n]*)\{[^}]*word-break:keep-all/g)].map(m=>m[1]),['body:lang(ko)'],file)
  }
 })
+
+test('the operations room follows the system theme until one is chosen',()=>{
+ const source=fs.readFileSync(path.join(__dirname,'operations/app.js'),'utf8'),part=source.slice(source.indexOf('const systemDark'),source.lastIndexOf('\ninit()'))
+ for(const [saved,system,dark] of [[null,true,true],[null,false,false],['light',true,false],['dark',false,true]]){
+  let shown
+  vm.runInNewContext(part,{matchMedia:()=>({matches:system,addEventListener(){}}),window:{addEventListener(){}},localStorage:{getItem:()=>saved},setOpsTheme:v=>{shown=v}})
+  assert.equal(shown,dark)
+ }
+})

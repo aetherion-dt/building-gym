@@ -305,8 +305,14 @@ function init(){
  }catch{}
  setupEnvironment();showSky();graph();mode(url.searchParams.get('role')==='portfolio'?3:url.searchParams.get('role')==='year'?2:url.searchParams.get('role')==='owner'?1:0)
 }
-let darkMode=false
-try{darkMode=localStorage.getItem('labs-theme')==='dark'}catch{}
-setOpsTheme(darkMode)
-window.addEventListener('storage',e=>{if(e.key==='labs-theme')setOpsTheme(e.newValue==='dark')})
+// The saved choice, or the system setting until there is one.
+const systemDark=matchMedia('(prefers-color-scheme: dark)')
+function readTheme(){
+ let saved
+ try{saved=localStorage.getItem('labs-theme')}catch{}
+ setOpsTheme(saved==='dark'||saved!=='light'&&systemDark.matches)
+}
+readTheme()
+systemDark.addEventListener('change',readTheme)
+window.addEventListener('storage',e=>{if(e.key===null||e.key==='labs-theme')readTheme()})
 init()

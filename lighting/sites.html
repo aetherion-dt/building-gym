@@ -14,7 +14,7 @@ html[data-theme=dark] #sceneStatus,#sceneStatus.night{background:#10232c;color:#
 const lightingStart=(()=>{
  const box=document.getElementById('sceneStatus'),label=box.querySelector('b'),retry=box.querySelector('button')
  let preferred,embedded
- try{preferred=localStorage.getItem('labs-language');box.classList.toggle('night',localStorage.getItem('labs-theme')==='dark')}catch{}
+ try{preferred=localStorage.getItem('labs-language');const theme=localStorage.getItem('labs-theme');box.classList.toggle('night',theme==='dark'||theme!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches)}catch{}
  try{if(parent!==window)embedded=parent.document.documentElement.lang}catch{}
  const language=[new URLSearchParams(location.search).get('lang'),embedded,preferred,...navigator.languages,navigator.language].map(l=>l?.split('-')[0]).find(l=>['en','ja','ko'].includes(l))||'en'
  const text=(en,ko,ja)=>({en,ko,ja})[language]
