@@ -8,7 +8,7 @@ const tr=(en,ko,ja)=>({en,ko,ja})[lang]
 document.documentElement.lang=lang
 $('lang').value=lang
 const openSourceName=tr('Aetherion Open Source','에테리온 오픈소스','エテリオンのオープンソース')
-$('home').innerHTML=tr('← Aetherion<i> Open Source</i>','← 에테리온<i> 오픈소스</i>','← エテリオン<i>のオープンソース</i>')
+$('home').innerHTML='<i>← </i>'+tr('Aetherion Open Source','에테리온 오픈소스','エテリオンの<wbr>オープンソース')
 $('home').href='https://labs.atrn.ai/'+(lang==='en'?'':lang+'/')
 const fmt=n=>Math.round(n).toLocaleString(lang)
 const money=n=>(n<0?'−':'')+'₩'+fmt(Math.abs(n))
@@ -193,7 +193,7 @@ function payback(saved,days,share){
  $('compareMode').onclick=()=>{policy.smart=!policy.smart;$('smart').checked=policy.smart;recompute();investment();$('compareMode')?.focus({preventScroll:true})}
 }
 function init(){
- setText('help',tr('Guide','체험 안내','ガイド'))
+ setText('help',tr('Guide','체험 가이드','ガイド'))
  setText('sim',tr('Simulation','모의 운영','シミュレーション'))
  $('guide').innerHTML='<b>'+tr('Three steps','세 단계로 둘러보기','3つの手順')+'</b><ol><li>'+[
   tr('Press play, or pick a time above the drawing.','▶를 눌러 하루를 재생하거나 도면 위의 시각을 고릅니다.','▶で1日を再生するか、図面の上の時刻を選びます。'),

@@ -22,7 +22,7 @@ header :is(select,button){min-height:44px}
 header nav,header .right{display:flex;align-items:center;gap:8px}
 nav span{color:var(--muted)}
 header nav a{display:inline-flex;align-items:center;min-height:44px}
-header nav #home{white-space:pre}
+header nav #home{white-space:pre;word-break:keep-all}
 #home i{font-style:normal}
 #opsTheme{width:44px;padding:0;font-size:24px;line-height:1}
 #guide{background:var(--night-inset,#e5f1f0);padding:14px 18px;border-radius:14px;margin:var(--gap) 0 0}
@@ -370,9 +370,11 @@ article,#owner aside{padding:18px 20px}
 @media(max-width:680px){
  :root{--gap:10px}
  header nav :is(span,a:nth-child(3)),#home i{display:none}
- header .right{gap:5px}
- header select{padding-inline:6px}
+ header nav #home{white-space:normal;text-wrap:balance;font-size:12px;line-height:1.2;letter-spacing:-.02em}
+ header .right{gap:4px;flex:none}
+ header .right :is(select,button){font-size:12px;padding-inline:7px}
  .heading{padding:10px 0 9px;gap:8px}
+ h1{text-wrap:balance}
  #role{width:100%}
  #role button{flex:1;padding:4px 3px;line-height:1.2}
  #tour{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
@@ -447,7 +449,6 @@ article,#owner aside{padding:18px 20px}
  #checks button{flex:1;padding-inline:3px;white-space:normal;line-height:1.25}
 }
 @media(max-width:360px){
- header nav,header select,header button{font-size:13px}
  #role button{font-size:13px}
  .toolbar{padding-inline:4px;gap:2px}
  .toolbar .tabs button{padding:4px 5px;font-size:13px}
