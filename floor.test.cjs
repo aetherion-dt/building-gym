@@ -113,3 +113,9 @@ test('the operations room follows the system theme until one is chosen',()=>{
   assert.equal(shown,dark)
  }
 })
+
+test('the weekly totals keep one value to a line where two do not fit',()=>{
+ const css=fs.readFileSync(path.join(__dirname,'climate.css'),'utf8')
+ assert.match(css,/#totals p\{grid-area:1\/1\/2\/-1;/)
+ assert.match(css,/@media\(max-width:1240px\)\{\n #totals>div\{grid-template-columns:minmax\(0,1fr\)\}/)
+})

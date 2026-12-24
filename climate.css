@@ -29,8 +29,8 @@ html[data-theme=dark] .climate{--p0:#f0a06a;--p1:#62d3bb;--bad:#ff8f7a}
 #totals>div{border:1px solid var(--line);border-top:5px solid var(--c);border-radius:10px;padding:8px 14px;display:grid;grid-template-columns:auto 1fr;gap:0 18px;align-items:baseline}
 #totals>div:first-child{--c:var(--p0)}
 #totals>div+div{--c:var(--p1)}
-#totals>div>b{font-size:16px;color:var(--ink)}
-#totals p{display:flex;align-items:baseline;justify-content:flex-end;gap:10px;color:var(--ink)}
+#totals>div>b{grid-area:1/1;font-size:16px;color:var(--ink)}
+#totals p{grid-area:1/1/2/-1;display:flex;align-items:baseline;justify-content:flex-end;gap:10px;color:var(--ink)}
 #totals strong{font-size:26px;line-height:1.25;letter-spacing:-.03em;white-space:nowrap}
 #totals em{font-style:normal;font-weight:700;font-size:16px;color:var(--key)}
 #totals :is(span,small){font-size:14px;color:var(--soft)}
@@ -38,6 +38,13 @@ html[data-theme=dark] .climate{--p0:#f0a06a;--p1:#62d3bb;--bad:#ff8f7a}
 #totals>div>span{order:2;text-align:right}
 #totals span b{color:var(--ink)}
 #totals .miss{color:var(--bad)}
+/* One value to a line where two do not fit, so that no situation moves the drawing below. */
+@media(max-width:1240px){
+ #totals>div{grid-template-columns:minmax(0,1fr)}
+ #totals p{grid-area:2/1;justify-content:flex-start}
+ #totals>div>span{text-align:left;order:1}
+ #totals small{order:2}
+}
 
 #offices{margin-top:8px}
 .climate .spatialView{--orb-plane:var(--wash);border-color:transparent}
@@ -87,10 +94,6 @@ html[data-theme=dark] #dayChart .at{fill:#5b4a25}
  #floorPage #trials button{grid-template-columns:1fr;justify-items:center;gap:0;padding:5px 2px;text-align:center}
  #trials button span span{display:none}
  #floorPage #answer{font-size:16px;min-height:1.45em}
- #totals>div{grid-template-columns:minmax(0,1fr)}
- #totals p{justify-content:flex-start}
- #totals>div>span{text-align:left;order:1}
- #totals small{order:2}
 }
 @media(max-width:760px){#floorPage #answer{min-height:2.9em}}
 @media(max-width:560px){
