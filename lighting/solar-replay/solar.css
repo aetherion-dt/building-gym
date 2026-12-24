@@ -1,0 +1,87 @@
+/* How fast to dim again after a gap in the sunlight record. Shares floor.css. */
+.solar .layout{display:grid;gap:10px;margin-top:10px;grid-template-columns:minmax(300px,356px) minmax(0,1fr);align-items:stretch}
+.solar .choice{grid-template-columns:minmax(0,1fr) 4.2em 5.4em;gap:0 8px;padding-block:9px}
+#floorPage .choice small{grid-column:1/-1;padding-left:24px;font-size:14px}
+.solar .choice em{font-weight:600}
+#floorPage #answer{margin-top:12px;font-size:16px;line-height:1.5;font-weight:650;color:var(--ink);min-height:7.5em;text-wrap:pretty}
+.dayKey .more{background:color-mix(in srgb,var(--now) 30%,var(--paper))}
+.solar .stage{display:flex;flex-direction:column}
+#ramp{display:block;width:100%;flex:1;min-height:250px}
+.solar svg text{font:500 13px system-ui,sans-serif;fill:var(--soft)}
+.solar svg .end{text-anchor:end}
+.solar svg .mid{text-anchor:middle}
+.solar svg :is(.grid,.other,.chosen,.back){fill:none}
+.solar svg .grid{stroke:var(--line)}
+.solar svg .other{stroke:var(--was);stroke-width:2;stroke-dasharray:5 4}
+.solar svg .chosen{stroke:var(--now);stroke-width:3.4;stroke-linejoin:round}
+.solar svg .back{stroke:var(--ink);stroke-width:1.5}
+.solar svg .more{fill:var(--now);fill-opacity:.24}
+.solar svg .gap{fill:url(#hatch)}
+#hatch path{stroke:var(--was);stroke-width:1.6;stroke-opacity:.55}
+.solar svg .at{fill:#ffe0a3}
+html[data-theme=dark] .solar svg .at{fill:#5b4a25}
+.solar svg .sun{fill:#e0a21b}
+.solar svg .missed{fill:none;stroke:#b07a08;stroke-width:1.4;stroke-dasharray:3 2}
+html[data-theme=dark] .solar svg .missed{stroke:#ffd569}
+#returned{border:0;margin:10px 0 0;padding:0;display:grid;grid-template-columns:1.3fr repeat(3,1fr);gap:6px}
+#returned legend{padding:0 0 6px;font-size:14px;font-weight:600}
+#returned label{position:relative;display:grid;justify-items:center;align-content:center;border:1px solid var(--line);border-radius:10px;min-height:52px;line-height:1.3}
+#returned input{position:absolute;z-index:1;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+#floorPage #returned b{font-size:15px;color:var(--ink);white-space:nowrap}
+#returned label:has(:checked){border-color:var(--key);background:var(--wash);box-shadow:inset 0 0 0 1px var(--key)}
+#returned label:has(:focus-visible){outline:3px solid var(--mark);outline-offset:2px}
+#floorPage #more{margin-top:10px;padding-block:4px;background:var(--paper)!important}
+.deep{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 34px;padding:4px 0 14px}
+.wide{display:block;font-size:13px;color:var(--soft)}
+#floorPage .wide select{display:block;width:100%;margin:3px 0 10px}
+#skyChart{display:block;width:100%;height:170px;cursor:pointer}
+#floorPage #skyHour{appearance:none;-webkit-appearance:none;display:block;max-width:none;height:34px;background:none;width:calc(100%*23/24 + 24px);margin-left:calc(100%/48 - 12px)}
+#skyHour::-webkit-slider-runnable-track{height:5px;border-radius:3px;background:var(--line)}
+#skyHour::-moz-range-track{height:5px;border-radius:3px;background:var(--line)}
+#skyHour::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:24px;height:24px;margin-top:-10px;border-radius:50%;border:3px solid var(--paper);background:var(--key);box-shadow:0 0 0 1px var(--key)}
+#skyHour::-moz-range-thumb{width:18px;height:18px;border-radius:50%;border:3px solid var(--paper);background:var(--key);box-shadow:0 0 0 1px var(--key)}
+#events{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;min-height:42px;margin:8px 0}
+#floorPage #events button{padding:6px 2px;font-size:13px}
+#now{font-size:14px;line-height:1.5}
+#floorPage #now p{color:var(--soft);min-height:1.5em}
+#floorPage #now p:first-child{color:var(--ink);font-weight:600}
+.solar .conditions{margin:8px 0}
+#floorPage .conditions input{margin-top:3px}
+.solar table{width:100%;border-collapse:collapse;font-size:14px}
+.solar :is(th,td){text-align:right;padding:8px 4px;border-bottom:1px solid var(--line);font-weight:500}
+.solar :is(th,td):first-child{text-align:left}
+.solar thead th{color:var(--soft);font-size:13px}
+#floorPage #fit{margin:10px 0 6px;font-weight:600;font-size:14px;color:var(--ink);min-height:3em}
+#floorPage #fit.fault{color:var(--warn)}
+#limitDay{min-height:3em}
+.rules{grid-column:1/-1;display:grid;gap:8px;font-size:14px;color:var(--soft);max-width:1000px}
+#floorPage .foot a{display:inline-flex;align-items:center;min-height:40px}
+@media(max-width:1020px){
+ .solar .layout{grid-template-columns:minmax(0,1fr)}
+ #floorPage #answer{min-height:3em}
+ #ramp{flex:none;height:250px}
+}
+@media(max-width:760px){
+ .deep{grid-template-columns:minmax(0,1fr)}
+ #floorPage #answer{min-height:6em}
+ #floorPage #now p{min-height:3em}
+ #floorPage #now p:first-child{min-height:1.5em}
+}
+@media(max-width:560px){
+ .solar .choice{grid-template-columns:auto minmax(0,1fr) 3.6em 4.8em;padding:9px 8px}
+ #floorPage .choice small{grid-column:2;grid-row:1;padding:0;font-size:13px;white-space:nowrap}
+ .solar .choice .val{grid-column:3}
+ #floorPage #answer{margin-top:8px;font-size:15px}
+ .solar .stage .cardHead{flex-wrap:wrap;gap:0 10px}
+ .solar .stage .dayKey{flex-direction:row;margin-left:0;gap:0 12px}
+ #ramp{height:210px;min-height:0}
+}
+@media print{#more,.ls{display:none}}
+@media(min-width:380px) and (max-width:560px){.solar .readout>div>span{min-height:0}}
+#floorPage#floorPage#floorPage :is(#replayPanel,.deep,.deep section,table,tr,th,td,fieldset){background:none!important}
+@media(max-width:350px){
+ #events{min-height:50px;grid-auto-rows:50px}
+ #floorPage #now p:nth-child(2){min-height:4.5em}
+ #floorPage#floorPage #now p:first-child{min-height:3em}
+ #limitDay{min-height:4.5em}
+}

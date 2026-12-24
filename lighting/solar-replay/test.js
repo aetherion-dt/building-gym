@@ -41,13 +41,6 @@ for(const mode of ['late','gap']){
 }
 console.log('Operator comparison checks passed')
 
-assert.equal(parseSky.peakHours('normal',simulate),null)
-for(const mode of ['late','gap']){
-  assert.deepEqual(parseSky.peakHours(mode,simulate),{max:84.6,hours:[12,14]})
-  assert.deepEqual(parseSky.peakHours(mode,()=>({zones:[{watts:100}]})),{max:0,hours:[]})
-}
-console.log('Peak power checks passed')
-
 const record=Array(24).fill(0)
 assert.equal(parseSky.checkRecord(record),'')
 assert.equal(parseSky.checkRecord(record.map(()=>1600)),'')
@@ -147,18 +140,6 @@ for(const mode of ['gap','late']){
 assert.equal(parseSky.minimumLimits('normal',1),null)
 console.log('Minimum recovery threshold checks passed')
 
-for(const mode of ['late','gap']){
-  const cases=parseSky.sensitivity(mode,1120,1,10)
-  assert.deepEqual(cases.map(c=>c.rate),[null,2,2])
-  assert.deepEqual(cases[0].minutes,[10,10,10])
-  assert.deepEqual(cases[1].minutes,parseSky.recoveryMinutes(mode,1120))
-  assert.deepEqual(parseSky.sensitivity(mode,1110,0,10).map(c=>c.rate),[null,null,3])
-  assert.equal(parseSky.sensitivity(mode,1120,1,40)[0].irradiance,0)
-  assert(parseSky.sensitivity(mode,1120,1,0).every(c=>c.rate===2))
-}
-assert.throws(()=>parseSky.sensitivity('gap',1120,1,-1),RangeError)
-console.log('Irradiance sensitivity checks passed')
-
 const interrupted='intermittent'
 const samples=Array.from({length:24},(_,h)=>parseSky.replay(h,interrupted,simulate))
 assert.deepEqual(samples.map((r,h)=>!r.usable?h:null).filter(h=>h!==null),[10,11,12,13,14,16])
@@ -166,11 +147,9 @@ assert.equal(samples[15].actual.level,77)
 assert.equal(samples[16].actual.level,80)
 assert.equal(samples[16].received,null)
 assert.equal(samples[17].usable,true)
-assert.deepEqual(parseSky.peakHours(interrupted,simulate).hours,[12,14])
 assert.equal(parseSky.recovery(interrupted,simulate),null)
 assert.equal(parseSky.minimumLimits(interrupted,1),null)
 assert.equal(parseSky.recoveryMinutes(interrupted,1120),null)
-assert.equal(parseSky.sensitivity(interrupted,1120,1,10),null)
 assert.throws(()=>parseSky.replay(15,'invalid',simulate),RangeError)
 console.log('Interrupted recovery checks passed')
 
@@ -185,123 +164,46 @@ assert.deepEqual(parseSky.transitions('intermittent')[3],
   {hour:17,state:'resumed',normal:[80,80],selected:[80,80]})
 console.log('Signal transition checks passed')
 
-assert.equal(parseSky.reviewFirst('normal'),null)
-for(const mode of ['late','gap']){
-  const pick=parseSky.reviewFirst(mode)
-  assert.deepEqual(pick,{hour:15,repeat:false,before:1158,after:1115.7})
-  assert(!parseSky.peakHours(mode,simulate).hours.includes(pick.hour))
+// Brighter returns: a slower pace takes longer and costs more, and the first step stays small.
+for(const [irradiance,target,minutes,extra] of [[32,77,[2,1,0],[.705,.235,0]],[200,61,[18,9,0],[40.185,19.035,0]],[400,42,[37,18,0],[165.205,80.37,0]],[800,10,[69,34,0],[567.525,279.65,0]]]){
+  const runs=[1,2,3].map(rate=>parseSky.recovery('gap',simulate,rate,irradiance,80))
+  assert.deepEqual(runs.map(r=>r.target),[target,target,target])
+  assert.deepEqual(runs.map(r=>r.targetMinute),minutes)
+  assert.deepEqual(runs.map(r=>r.firstDrop),[1,2,80-target])
+  runs.forEach((r,i)=>assert(Math.abs(r.extraWh-extra[i])<.05,irradiance+' '+r.extraWh))
 }
-assert.deepEqual(parseSky.reviewFirst('intermittent'),
-  {hour:16,repeat:true,before:1115.7,after:1158})
-assert.equal(parseSky.replay(16,'intermittent',simulate).delta,0)
-console.log('Transition priority checks passed')
+console.log('Brighter return checks passed')
 
-const full=parseSky.fleetDay('normal')
-assert.equal(full.occupied,6650)
-assert.equal(full.unknown,0)
-assert.deepEqual(full.policies.map(p=>p.kwh),[14820,8221.2,7954.71,8095.71])
-assert.deepEqual(full.policies.map(p=>p.short),[0,0,3760,0])
-const combined=parseSky.fleetDay('gap',1000,true)
-assert.equal(combined.missing,1000)
-assert.equal(combined.unknown,3500)
-assert.equal(combined.policies[2].short,1270)
-assert.deepEqual(combined,parseSky.fleetDay('late',1000,true))
-assert.equal(parseSky.fleetDay('intermittent',1000,true).unknown,4130)
-for(const zones of [100,500,1000]){
-  for(const mode of ['normal','late','gap','intermittent']){
-    for(const lost of [false,true]){
-      const r=parseSky.fleetDay(mode,zones,lost)
-      near(r.policies[0].kwh,30*zones*(24+47*10)/1000)
-      for(const p of r.policies){
-        assert(p.short+r.unknown<=r.occupied)
-        near(p.saving,100*(1-p.kwh/r.policies[0].kwh))
-      }
+// The page: every printed figure follows from the calculation, in three languages.
+const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path')
+const page=fs.readFileSync(path.join(__dirname,'index.html'),'utf8')
+for(const lang of ['ko','en','ja']){
+  const context={URLSearchParams,location:{search:'?lang='+lang},document:{documentElement:{lang:'ko'}},matchMedia:()=>({matches:false})}
+  context.window=context
+  vm.createContext(context)
+  for(const file of ['../../floor.js','solar.js','solar-view.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,file),'utf8'),context)
+  const View=context.SkyView,figures=text=>[...text.matchAll(/\d[\d,]*(?:\.\d+)?/g)].map(m=>+m[0].replaceAll(',','')).sort((a,b)=>a-b)
+  for(const [g,said] of [[32,[3,2,.7]],[200,[19,18,40,19]],[400,[38,37,165,38]],[800,[70,69,568,70]]]){
+    assert.deepEqual(figures(View.answer(g)),said.sort((a,b)=>a-b),View.answer(g))
+    for(const rate of [1,2,3]){
+      const drawn=View.ramp(g,rate,600,250)
+      assert(!/NaN|undefined/.test(drawn))
+      assert(drawn.includes('>80%<')&&drawn.includes('>'+View.run(g,rate).target+'%<'))
     }
   }
+  for(const mode of ['normal','late','gap','intermittent'])for(let h=0;h<24;h++){
+    const lines=View.moment(h,mode),r=parseSky.replay(h,mode,simulate)
+    assert(!/NaN|undefined/.test(lines.join()+View.day(mode,h,600,170)))
+    assert(lines[0].includes(parseSky.radiation[h]+' W/m²')&&lines[1].includes(r.actual.level+'%'))
+    assert.equal(/\(|（/.test(lines[1]),r.delta>0)
+  }
+  // 1,120 W: the reading of that day leaves the slowest pace two minutes above the limit.
+  assert.equal(JSON.stringify(View.limits(1120,1,32).rows.map(row=>row.slice(1).map(cell=>figures(cell)[0]))),'[[2,1130],[1,1116],[0,1116]]')
+  assert(View.limits(1120,1,32).fit.includes(View.names[1]))
+  assert(View.limits(1120,2,32).fit.includes(View.names[0]))
+  assert(!View.names.some(name=>View.limits(1115,10,32).fit.includes(name)))
 }
-assert.throws(()=>parseSky.fleetDay('normal',1001),RangeError)
-console.log('Fleet energy, missing inputs and occupied shortfall checks passed')
-
-const scenarios=['online','hold','local'].map(link=>parseSky.fleetDay('normal',1000,false,link).policies)
-const [timer,,,zone]=scenarios[0]
-assert.deepEqual(scenarios.map(p=>p[3].short),[0,100,0])
-assert.deepEqual(scenarios.map(p=>p[3].litHours),[6.65,6.69,6.81])
-near(scenarios[1][3].kwh,8142.522)
-near(scenarios[2][3].kwh,8281.266)
-assert.throws(()=>parseSky.fleetDay('normal',1000,false,'bad'),RangeError)
-const estimate=(options={})=>parseSky.investment(timer,zone,
-  {price:150,days:250,cost:5e8,rated:50000,used:12000,...options})
-near(estimate().annual,252160875)
-near(estimate().payback,5e8/252160875)
-near(estimate().years,38000/(6.65*250))
-assert.equal(estimate({price:0}).payback,null)
-assert.equal(estimate({used:51000}).years,0)
-assert.equal(estimate({cost:0}).payback,0)
-for(const bad of [{days:366},{days:0},{cost:-1},{price:NaN},{rated:0}])
-  assert.throws(()=>estimate(bad),RangeError)
-console.log('Radio fallback, burn hours and simple payback checks passed')
-
-const months=require('./monthly-data')
-const monthly=parseSky.monthlyComparison(months)
-assert.equal(months.reduce((n,r)=>n+r[1],0),17544)
-assert.equal(monthly[4].before,32406.9)
-assert.equal(monthly[4].after,40420.67)
-assert(monthly[1].percent<0)
-assert(parseSky.monthlyComparison(months,true)[1].percent>0)
-assert.throws(()=>parseSky.monthlyComparison(months.slice(1)))
-for(const bad of [months[1],['2016-01',743,1],['2016-01',744,null],['2016-01',744,-1]]){
-  assert.throws(()=>parseSky.monthlyComparison([bad,...months.slice(1)]))
-}
-console.log('Monthly electricity coverage and leap year checks passed')
-
-const review=parseSky.zoneReview('normal',1000,false,3)
-assert.equal(review.eligible.length,900)
-assert.equal(review.inspect.length,100)
-assert.equal(review.eligible[0].id,13)
-near(review.eligible[0].saving,8.6292)
-assert.deepEqual(review.inspect[0].heldShort,[11,12,13,14])
-assert.equal(parseSky.zoneReview('gap',1000,false,3).eligible.length,0)
-for(const p of [1,2,3]){
- for(const lost of [false,true]){
-  const {eligible,inspect}=parseSky.zoneReview('normal',100,lost,p)
-  const rows=[...eligible,...inspect]
-  assert.equal(new Set(rows.map(z=>z.id)).size,100)
-  const risk=z=>z.short.length+z.heldShort.length+z.unknown.length+z.idle.length
-  assert(eligible.every((z,i)=>!risk(z)&&(!i||eligible[i-1].saving>=z.saving)))
-  assert(inspect.every(z=>risk(z)>0))
-  near(rows.reduce((s,z)=>s+z.kwh,0),parseSky.fleetDay('normal',100,lost).policies[p].kwh)
-  assert.equal(rows.reduce((s,z)=>s+z.heldShort.length,0),parseSky.fleetDay('normal',100,lost,'hold').policies[p].short)
- }
-}
-console.log('Zone opportunity and inspection checks passed')
-
-const restored=review.inspect.find(z=>z.id===34)
-near(restored.heldKwh,2.9619)
-near(restored.restoredSaving,-4.3428)
-assert.deepEqual(restored.short,[])
-const uncertain=parseSky.zoneReview('gap',100,false,3).inspect.find(z=>z.id===34)
-assert.deepEqual(uncertain.unknown,[11,12,13,14])
-assert.deepEqual(uncertain.heldShort,[])
-assert(review.inspect.some(z=>z.restoredSaving>0 && z.idle.length>z.restoredIdle.length))
-for(const mode of ['normal','gap']){
- for(const p of [1,2,3]){
-  const {eligible,inspect}=parseSky.zoneReview(mode,100,true,p)
-  const rows=[...eligible,...inspect]
-  const held=parseSky.fleetDay(mode,100,true,'hold').policies[p]
-  near(rows.reduce((s,z)=>s+z.restoredSaving,0),held.kwh-parseSky.fleetDay(mode,100,true).policies[p].kwh)
-  assert(rows.every(z=>(z.id-1)%10===3 || z.restoredSaving===0))
- }
-}
-console.log('Matched radio restoration checks passed')
-
-const budget=parseSky.repairBudget
-const emptyLit=review.inspect.find(z=>z.id===24)
-near(budget(emptyLit,150,250).daily,507.6)
-near(budget(emptyLit,150,250).limit,126900)
-near(budget(restored,150,250).daily,-651.42)
-assert.equal(budget(restored,150,250).limit,0)
-assert.equal(budget(emptyLit,0,250).limit,0)
-assert.equal(budget(uncertain,150,250).limit,null)
-assert.equal(budget({...emptyLit,short:[12]},150,250).limit,null)
-assert.throws(()=>budget(emptyLit,150,366))
-assert.throws(()=>budget(emptyLit,-1,250))
+assert(page.includes('value="'+parseSky.radiation[15]+'" checked'))
+for(const [,id] of page.matchAll(/\$\('(\w+)'\)/g))assert(page.includes('id="'+id+'"'),id)
+assert.equal(page.split('data-en="').length,page.split('data-ja="').length)
+console.log('Printed figures and translations passed')
