@@ -8,7 +8,7 @@ Compare power and indoor temperatures across weather-matched hours at two roofto
 
 [What happens to heating and cooling when the lights dim?](https://labs.atrn.ai/demo/building-gym/lighting/twin.html?lang=en#energy) Compare two simulated days in the same 115 spaces. Switch from cold to warm outdoor temperatures and watch how much of the lighting saving survives the change in heating demand.
 
-![TalTech room model with virtual fixtures and a daily electricity balance](lighting/lighting-hvac.png)
+![One TalTech room with virtual lights beside the daily electricity of lighting, heating and cooling before and after dimming](lighting/lighting-hvac.png)
 
 [Compare daylight dimming across 115 spaces](https://labs.atrn.ai/demo/building-gym/lighting/twin.html?lang=en#daylight) · [Assumptions and controls](lighting/README.md)
 
@@ -107,9 +107,9 @@ Compare [Tokyo](https://labs.atrn.ai/demo/building-gym/lighting/studio.html?site
 
 ![Three towers and roof deck at Marina Bay, with simulated perimeter lighting](docs/marina.jpg)
 
-This interactive example uses simulated operations. It sends no commands to building equipment. · 세계 9곳 3D 조명
+This interactive example uses simulated operations. It sends no commands to building equipment.
 
-[![3D lighting at nine sites](docs/campus.jpg)](https://labs.atrn.ai/demo/building-gym/lighting/studio.html)
+[![New York, one of the nine sites, at 09:00 with the direction of the sun and simulated window lights](docs/campus.jpg)](https://labs.atrn.ai/demo/building-gym/lighting/studio.html)
 
 ## Quick start
 
