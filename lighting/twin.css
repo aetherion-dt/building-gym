@@ -209,7 +209,7 @@ html[data-theme=dark] #twin details{background:none!important}
 @media(max-width:1020px){
  #twin .layout{grid-template-columns:minmax(0,1fr);grid-template-rows:none}
  #twin .panel{grid-column:1;grid-row:auto}
- #twin .readout{position:sticky;top:calc(var(--labs-clearance,0px) + 4px);z-index:6;box-shadow:0 5px 16px #12304029}
+ #twin .readout{position:sticky;top:calc(var(--labs-clearance,0px) + 4px);z-index:6;box-shadow:0 -10px 0 var(--ground),0 5px 16px #12304029}
  #twin .stage canvas{height:clamp(300px,calc(100dvh - 700px),440px)}
  .readout>div{display:block;padding:8px 14px}
  .readout :is(small,span){display:block}

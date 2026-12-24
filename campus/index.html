@@ -1,183 +1,191 @@
-<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Aetherion · 무선 조명 운영실</title><link rel="stylesheet" href="../hourly.css"><script src="../hourly.js"></script>
-<style>
-*{box-sizing:border-box}body{font:15px/1.55 system-ui;color:#152f3c;margin:0;background:#f9faf8;font-variant-numeric:tabular-nums;word-break:keep-all}main{max-width:1440px;margin:auto;padding:0 3% 32px}header,nav,.line,.opts,.tabs,footer{display:flex;gap:12px;align-items:center;flex-wrap:wrap}header,.line{justify-content:space-between}header{border-bottom:1px solid #bfccce;padding:15px 0}header b{letter-spacing:-.5px;font-size:17px}small,footer,p{color:#47606a}h1{font-size:clamp(25px,3vw,35px);letter-spacing:-.05em;margin:18px 0 10px}h2{font-size:18px;margin:6px 0}button,select{background:white;border:1px solid #a5b7bc;color:inherit;padding:9px 12px;font:inherit;cursor:pointer;border-radius:5px;max-width:100%}button:hover{background:#edf3ed}button[aria-pressed=true],#send{background:#144e50;color:white;border-color:#144e50}button:disabled{opacity:.5;cursor:default}input{accent-color:#075e5a;vertical-align:middle}nav{border-bottom:1px solid #9eafb4;padding:10px 0 16px}label{display:inline-flex;align-items:center;gap:5px;font-size:14px}nav select{font-weight:600}section{background:white;border-top:2px solid #23434f;padding:14px 16px}#numbers{display:grid;grid-template-columns:repeat(4,1fr);margin:18px 0;gap:14px}#numbers>div{border-left:2px solid #c4d0cf;padding-left:14px}strong{display:block;font-size:clamp(21px,2vw,30px);letter-spacing:-.04em}#diff{color:#086457}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,28%);gap:18px;align-items:start}#zones{width:100%;display:grid;grid-template-columns:repeat(5,1fr);gap:5px;padding:8px;background:#e9eeed;border:1px solid #98acb1}#zones button{border-radius:1px;font-size:13px;position:relative;padding:5px 6px;background:var(--bg);color:#19333e;min-height:65px;border:1px solid #b8c4c4}#zones button[aria-pressed=true]{outline:3px solid #065859;outline-offset:-2px}#zones button:nth-child(n+6):nth-child(-n+10){margin-bottom:9px}#zones button:nth-child(5n+2){margin-right:6px}#zones b{display:flex;justify-content:space-between}#zones svg{display:block;width:100%;aspect-ratio:2.5}#zones button:hover{border-color:#083835}#zones em{font-size:12px;font-style:normal}.sun{margin:12px 0 0;border-bottom:4px double #598da1;color:#466d7b;padding-bottom:4px;font-size:13px}.key{font-size:13px;color:#48606b;margin-top:8px}.key span{color:#ac380f}p{margin:7px 0 13px}.rows{border-block:1px solid #dbe2df;margin:10px 0;padding:10px 0;display:grid;grid-template-columns:1fr 1fr;gap:8px}.rows b{display:block}#request{display:grid;gap:10px}#request input[type=range]{width:100%}.tabs{gap:5px}.tabs button{flex:auto;font-size:14px}#preview{background:#f0f5f4;padding:10px;font-size:14px}#log{font-size:13px;max-height:135px;overflow:auto;padding-left:20px}#trend{width:100%;height:168px;display:block}details{margin:18px 0}summary{cursor:pointer;font-weight:600}.wide{overflow:auto}table{width:100%;text-align:right;border-collapse:collapse;min-width:490px}td,th{padding:7px;border-bottom:1px solid #ccd8da}td:first-child,th:first-child{text-align:left}#reason{color:#096059;font-weight:600}#feedback{font-size:14px;color:#764215}#mobile{display:none}body.user main{max-width:580px}body.user .ops,body.user #numbers,body.user #chart,body.user #zoneBox{display:none}body.user .layout{display:block}body.user #mobile{display:flex}body.user #role{background:#f5ead1}footer{font-size:13px;padding:18px 0} @media(max-width:880px){.layout{grid-template-columns:1fr}#numbers{grid-template-columns:1fr 1fr}section{padding:10px}nav{gap:8px}#zones{gap:3px;padding:4px}#zones button{padding:5px 2px;font-size:11px}#zones button:nth-child(5n+2){margin-right:0}#zones b{display:block}#zones b span{display:block}#zones em{font-size:10px}#zones svg{aspect-ratio:1.6}button,select{padding:9px 7px}header{gap:6px}header b{font-size:15px}.line{gap:6px}#numbers small{font-size:12px}}
-
-body.user #impact,body.user main>details,[hidden]{display:none!important}
-body{background:#f4f7f8}section{border-radius:10px;border:1px solid #d4e0e3}
-#request{border-top:1px solid #dae4e7;padding-top:16px;margin-top:12px}
-#ticket,#preview{padding:12px 14px;border-radius:8px;background:#eef5f7;color:#284852;font-size:14px}
-#ticket{margin:12px 0;border-left:4px solid #167069;background:#e8f6f0}
-#ticket.wait{background:#fff5df;border-color:#bd740e}
-#flow{display:flex;gap:8px;flex-wrap:wrap}
-#flow button,.tabs button{flex:1;min-height:46px}
-#flow button:disabled{display:none}
-#levelLabel{font-size:26px;font-weight:700;color:#12605b}
-#level{accent-color:#12605b;min-height:36px}
-#mobile label{flex:1}#mobile select{width:100%}
-button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #135ed2;outline-offset:3px}
-#log:empty{display:none}
-#log{max-height:130px;overflow:auto;font-size:14px}
-#role{min-height:44px}#zones button:disabled{opacity:1;cursor:default}
-#review{background:#115953;color:white}
-@media(max-width:880px){
- #flow{position:sticky;bottom:0;background:white;padding:8px 0 max(8px,env(safe-area-inset-bottom));z-index:2}
- select{min-height:44px;font-size:16px}
- #request{gap:8px}#mobile{margin-bottom:12px}
-}
-
-.sitePaths{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
-.sitePaths a{display:flex;flex-direction:column;justify-content:center;min-height:54px;padding:9px 12px;background:#e6eff4;color:#153d57;text-decoration:none;border-radius:8px;font:650 15px/1.45 system-ui}
-.sitePaths a.bim{background:#075552;color:white}
-.sitePaths a:hover{text-decoration:underline}
-.sitePaths a:focus-visible{outline:3px solid #1369de;outline-offset:2px}
-.sitePaths span{font:13px/1.5 system-ui}
-body.user .sitePaths{display:none}
-@media(max-width:520px){.sitePaths a{font-size:14px;padding:8px}.sitePaths span{font-size:12px}}
-</style>
-<script>if(["owner","guest","field","staff"].includes(new URLSearchParams(location.search).get("role")))document.documentElement.style.visibility="hidden";addEventListener("load",()=>{document.documentElement.style.visibility=""})</script><main><header><b>Aetherion　/　조명 운영실</b><button id="role">이용자 화면</button></header><div class="sitePaths" role="navigation" aria-label="조명 실험 이동"><a class="bim" href="../lighting/studio.html">TalTech BIM 3D →<span>실건물 형상 · 가상 조명</span></a><a href="fleet.html">모의 단지 비교 →<span>가상 3개 동 · 2만 등</span></a></div>
-<div class="line"><h1 id="title">업무층 무선 조명</h1><small>가상 단일 건물 · 장비 연결 없음</small></div>
-<nav class="ops"><label>규모<select id="floors"><option value="2">1,920등</option><option selected value="20">19,200등</option><option value="50">48,000등</option></select></label><label>장비<select id="hardware"><option>밝기 조절</option><option>켜기·끄기 전용</option></select></label><label>정책<select id="mode"><option value="schedule">시간 예약</option><option value="smart" selected>재실 + 일광</option><option value="focus">집중 업무</option><option value="meeting">회의</option><option value="clean">청소</option></select></label><label>날씨<select id="weather"><option value="sun">맑음</option><option value="cloud">흐림</option></select></label><label>시각<select id="hour"></select></label></nav>
-<div id="numbers"><div>건물 전체 전력<strong id="kw"></strong><small id="scope"></small></div><div>하루 전력량<strong id="kwh"></strong><small id="base"></small></div><div>시간 예약 대비<strong id="diff"></strong><small id="amount"></small></div><div>통신 장애 / 재실 미상<strong id="faults"></strong><small>각 조건의 영향 등 수 · 중복 가능</small></div></div>
-<div class="layout"><section id="zoneBox"><div class="line"><h2>층별 점등 분포</h2><div class="opts"><label>층<select id="floor"></select></label><label><input type=checkbox id="unknown">재실 미상</label><label><input type=checkbox id="outage">통신 장애</label></div></div>
-<div class="sun">창가　/　일광 유입 방향 ↓</div><div id="zones"></div><div class="key">선택 구역은 진한 테두리로 표시합니다. 노란색이 진할수록 출력이 높습니다.　◆ 개별 고정등　<span>× 통신 끊김</span></div>
-<p id="feedback"></p></section>
-<section><div id="mobile" class="opts"><label>층<select id="myfloor"></select></label><label>구역<select id="myzone"></select></label></div><div class="line"><h2 id="zoneName"></h2><small>48등 / 구역</small></div><div id="reason"></div><div class="rows" id="values"></div>
-<div id="ticket" role="status"></div><div id="request"><b id="actionTitle">구역 밝기 미리보기</b><div class="tabs"><button data-level="90">집중</button><button data-level="55">회의</button><button data-level="30">발표</button></div>
-<label><span id="levelLabel"></span><input type=range aria-label="희망 밝기 (%)" id="level" min="10" max="100" step="5" value="90"></label>
-<label>유지 시간<select id="minutes"><option value="15">15분</option><option value="30" selected>30분</option><option value="60">60분</option></select></label>
-<div id="preview" aria-live="polite"></div><div id="flow"><button id="send">요청 모의 적용</button><button id="undo" disabled>기본 정책으로 복귀</button><button id="cancel" hidden>요청 취소</button><button id="review" hidden>운영자 검토</button></div></div>
-<ol id="log"></ol><small>이 탭에서만 동작하며 새로고침하면 기록이 사라집니다. 구역 전체에 적용됩니다. 위치나 정책, 시각을 바꾸면 가상 요청을 초기화합니다.</small></section></div>
-<section id="impact" style="border-top:1px solid #a0baba;padding:18px 0;margin-top:20px"><h2>절감 효과와 점검 시점</h2><p>건물 전체 · 시간 예약 대비 · 수명은 선택 구역의 제어 가능 등 기준 · 모의 계산</p>
-<div id="metrics" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:10px"></div>
-<details><summary>계산 조건 변경 · 예시 값</summary><div style="display:flex;gap:12px;flex-wrap:wrap">
-<label>원/kWh <input type="number" id="priceK" value="150" min="0"></label>
-<label>kgCO₂e/kWh <input type="number" id="coK" value="0.4" step="any" min="0"></label>
-<label>L70 기준 시간 <input type="number" id="ratedH" value="50000" min="1"></label>
-<label>누적 점등 시간 <input type="number" id="usedH" value="12000" min="0"></label></div></details>
-<small>현재 시점의 전력과 하루 전체의 전력량을 비교합니다. 비용은 단일 단가 기준입니다. 배출권 발급량은 미확인 상태이며 별도 인증과 발급 기록이 필요합니다. L70은 초기 광속 70% 기준입니다. 밝기와 무관하게 점등 시간을 합산한 참고치로 고장 시점을 예측할 수 없습니다.</small></section>
-<section id="chart" style="margin-top:18px"><div class="line"><h2>하루 전력 곡선</h2><small>회색 점선　시간 예약　　　청록 막대　선택 정책 · 한시 요청 포함, 시간당 평균</small></div><canvas id="trend"></canvas>
-<details open><summary>같은 날의 장비·정책 조합 비교</summary><div class="wide"><table><thead><tr><th>제어 조건</th><th>일 전력량</th><th>차이</th><th>현재 전력</th></tr></thead><tbody id="compare"></tbody></table></div></details>
-<button id="csv">24시간 비교표 저장</button></section>
-<details><summary>실험의 가정과 제어 범위</summary><p>한 층에 20구역, 960등을 배치했습니다. 등당 정격은 30W이며 밝기에 비례하는 전력으로 가정합니다. 구역마다 독립 고정등 1개는 명령에서 제외합니다. 시간 예약은 매일 07시부터 22시까지입니다. 비교 기준은 모든 제어 대상이 정상인 예약 운전입니다.</p><p>일광 보정값은 모의 출력 감소분이며 실측 조도가 아닙니다. 자동 정책에서 인원 미상 시 일괄 소등을 보류합니다. 장애 주입은 각 층 A1에서 발생합니다. 통신이 끊긴 등은 선택 시각부터 직전 출력을 유지하며, 이때의 전력 감소는 제어 성과로 볼 수 없습니다. 집중·회의·발표는 밝기 선호 예시입니다. 생산성이나 건강 개선을 측정하지 않습니다.</p><p>요청은 선택 시각 정시부터 지정한 시간만 하루 계산에 반영됩니다. 요청 유지 중 시간 선택을 바꾸면 별도 실험으로 전환합니다. 무선 전달·게이트웨이 용량·현장 전기 특성은 모사하지 않습니다.</p></details>
-<footer>가상 입력 전용 · 조명 장치나 건물 제어망으로 명령을 전송하지 않습니다.</footer></main>
-<script src="lighting.js"></script><script>
-if(!window.Lighting){document.querySelector("main").innerHTML='<p role="alert">조명 모델을 불러오지 못했습니다. lighting.js 파일을 확인한 뒤 새로고침하세요.</p>';throw Error("Lighting unavailable")}
-let lastImpact
-function impact(pairs,h,kw,burn,blocked){
- lastImpact=[pairs,h,kw,burn,blocked]
- const box=document.getElementById('metrics')
- const [price,carbon,rated,used]=['priceK','coK','ratedH','usedH'].map(id=>document.getElementById(id).valueAsNumber)
- if(blocked||![price,carbon,rated,used].every(v=>Number.isFinite(v)&&v>=0&&v<=1e9)||rated<1){
-   box.textContent=blocked?'훈련 또는 통신 장애 중에는 추정을 보류합니다.':'계산 조건을 확인하세요.';return
- }
- const base=pairs[h][0],delta=base-kw,day=pairs.reduce((s,[a,b])=>s+a-b,0),left=Math.max(0,rated-used)
- const n=v=>v.toLocaleString('ko-KR',{maximumFractionDigits:3})
- const data=[['현재 전력 절감률 · '+h+'시',base?n(100*delta/base)+'%':'기준 0 kW'],['현재 전력 차이',n(delta)+' kW'],['하루 절감량',n(day)+' kWh'],['하루 비용 절감',n(day*price)+' 원'],['하루 추정 감축량',n(day*carbon)+' kgCO₂e'],['하루 점등',n(burn)+' h'],['L70까지 남은 시간',n(left)+' h'],['동일 패턴 반복 시',!left?'점검 권장':burn?Math.ceil(left/burn).toLocaleString('ko-KR')+'일':'점등 없음']]
- box.innerHTML=data.map(([t,v])=>'<div style="background:#edf5f1;color:#193b39;padding:12px;border-radius:8px;overflow-wrap:anywhere">'+t+'<strong style="display:block;font-size:20px">'+v+'</strong></div>').join('')
-}
-document.getElementById('impact').oninput=()=>impact(...lastImpact)
-
-const $=id=>document.getElementById(id),fmt=(n,d=1)=>n.toLocaleString('ko-KR',{minimumFractionDigits:d,maximumFractionDigits:d}),zone=i=>'ABCD'[Math.floor(i/5)]+(i%5+1),opt=(v,t)=>'<option value="'+v+'">'+t+'</option>',range=n=>Array.from({length:n},(_,i)=>i)
-let pending=null,notice=""
-let z=0,active=null,series=[],key='',user=false
-$('hour').innerHTML=range(24).map(i=>opt(i,i+':00')).join('');$('hour').value=14
-$('myzone').innerHTML=range(20).map(i=>opt(i,zone(i))).join('')
-function floors(){let n=+$('floors').value,v=Math.min(n,+$('floor').value||1);$('floor').innerHTML=$('myfloor').innerHTML=range(n).map(i=>opt(i+1,i+1+'층')).join('');$('floor').value=$('myfloor').value=v}
-floors()
-function inputs(){return {floor:+$('floor').value,floors:+$('floors').value,zone:z,mode:$('mode').value,hour:+$('hour').value,weather:$('weather').value,outage:$('outage').checked,unknown:$('unknown').checked,dimmable:!$('hardware').selectedIndex}}
+<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Aetherion · 조명 운영비와 밝기 요청</title><meta name="description" content="조명 규모와 장비별 하루 전기요금, 이용자 밝기 요청과 운영자 승인 모의 화면">
+<link rel="stylesheet" href="../floor.css">
+<script>if(["owner","guest","field","staff"].includes(new URLSearchParams(location.search).get("role")))document.documentElement.style.visibility="hidden";addEventListener("load",()=>{document.documentElement.style.visibility=""})</script>
+<main id="floorPage" class="requests">
+<div class="titleRow">
+ <div><h1 id="title">조명 운영비와 밝기 요청</h1><p>가상 단일 건물 · 장비 연결 없음</p></div>
+ <div id="role" class="segment" role="group" aria-label="화면 선택"><button data-view="desk" aria-pressed="true">운영자 화면</button><button data-view="seat" aria-pressed="false">이용자 화면</button></div>
+</div>
+<div id="totals" class="readout" translate="no">
+ <div><small id="costLabel"></small><strong id="cost"></strong><span id="diff"></span></div>
+ <div><small id="nowLabel"></small><strong id="kw"></strong><span id="nowNote"></span></div>
+ <div><small id="faultLabel"></small><strong id="faults"></strong><span id="faultNote"></span></div>
+</div>
+<section id="costs" class="box">
+ <div class="costSet">
+  <h2>장비별 하루 전기요금</h2>
+  <div class="conditions">
+   <label class="across">층수<select id="floors"><option value="2">2층 · 1,920개</option><option selected value="20">20층 · 19,200개</option><option value="50">50층 · 48,000개</option></select></label>
+   <label class="across">정책<select id="mode"><option value="schedule">시간 예약</option><option value="smart" selected>재실 + 일광</option><option value="focus">집중 업무</option><option value="meeting">회의</option><option value="clean">청소</option></select></label>
+   <label>날씨<select id="weather"><option value="sun">맑음</option><option value="cloud">흐림</option></select></label>
+   <label>원/kWh<input type="number" id="priceK" value="150" min="0"></label>
+  </div>
+ </div>
+ <div class="costRows">
+  <div class="choice fixed" data-row="base"><b>시간 예약</b><span class="val"></span><em></em><span class="bar"><i></i></span></div>
+  <div id="hardware" class="choices" role="radiogroup" aria-label="장비">
+   <label class="choice"><input type="radio" name="hardware" value="switch"><b>켜기·끄기 전용</b><span class="val"></span><em></em><span class="bar"><i></i></span></label>
+   <label class="choice"><input type="radio" name="hardware" value="dim" checked><b>밝기 조절</b><span class="val"></span><em></em><span class="bar"><i></i></span></label>
+  </div>
+  <p id="costNote" class="note" translate="no"></p>
+ </div>
+</section>
+<div class="layout">
+<section id="zoneBox" class="box">
+ <div class="cardHead planHead"><h2>층별 점등 분포</h2><select id="floor" aria-label="층"></select><div class="toggles"><label class="toggle"><input type="checkbox" id="unknown">재실 미상</label><label class="toggle"><input type="checkbox" id="outage">통신 장애</label></div></div>
+ <div id="floorPlan"></div>
+ <p id="picked" translate="no"></p>
+ <p id="planNote" role="status" translate="no"></p>
+ <div id="day"></div>
+ <div class="dayFoot"><button id="csv">24시간 비교표 저장</button></div>
+</section>
+<section id="desk" class="box zoneCard">
+ <div class="cardHead"><h2 id="zoneName" translate="no"></h2><small>48등 / 구역</small></div>
+ <div id="mobile"><label>층<select id="myfloor"></select></label><label>구역<select id="myzone"></select></label></div>
+ <ol id="stages" translate="no"></ol>
+ <p id="ticket" role="status" translate="no"></p>
+ <p id="because" translate="no"></p>
+ <div id="values" translate="no"></div>
+ <div id="request"><h3 id="actionTitle" translate="no"></h3>
+  <div class="presets"><button data-level="90">집중</button><button data-level="55">회의</button><button data-level="30">발표</button></div>
+  <label class="levelRow">밝기<input type="range" id="level" aria-label="희망 밝기 (%)" min="10" max="100" step="5" value="90"><span id="levelLabel"></span></label>
+  <label class="minutes">유지 시간<select id="minutes"><option value="15">15분</option><option value="30" selected>30분</option><option value="60">60분</option></select></label>
+  <div id="preview" aria-live="polite" translate="no"></div>
+  <div id="flow" class="actions" translate="no"><button id="send" class="primary"></button><button id="undo"></button><button id="cancel"></button><button id="review" class="primary"></button></div>
+  <ol id="log" translate="no"></ol>
+ </div>
+</section>
+</div>
+<nav class="ls" aria-label="조명 실험 이동"><a href="../lighting/index.html"><strong>조명 정책 비교</strong><span>가상 건물 · 최대 48,000등</span></a><a href="../lighting/studio.html"><strong>3D 조명 트윈</strong><span>실제 BIM · 4개 층 115공간</span></a><a href="fleet.html"><strong>모의 단지 비교</strong><span>가상 3개 동 · 2만 등</span></a><a href="../operations/index.html"><strong>통합 3D 운영실</strong><span>재실 · 냉난방 · 조명</span></a></nav>
+<div class="ls-note"><a href="?role=guest">방문객 화면 →</a> <a href="?role=staff">직원 화면 →</a> <a href="?role=owner">건물주 화면 →</a> <a href="?role=field">현장 점검 화면 →</a></div>
+<div class="foot"><p>가상 입력 전용 · 조명 장치나 건물 제어망으로 명령을 전송하지 않습니다. 화면 구분은 실제 접근 권한이 아닙니다.</p>
+<details><summary>실험의 가정과 제어 범위</summary><p>한 층에 20구역, 960등을 배치했습니다. 등당 정격은 30W이며 밝기에 비례하는 전력으로 가정합니다. 구역마다 독립 고정등 1개는 명령에서 제외합니다. 시간 예약은 매일 07시부터 22시까지입니다. 비교 기준은 모든 제어 대상이 정상인 예약 운전입니다.</p><p>일광 보정값은 모의 출력 감소분이며 실측 조도가 아닙니다. 자동 정책에서 인원 미상 시 일괄 소등을 보류합니다. 장애 주입은 각 층 A1에서 발생합니다. 통신이 끊긴 등은 선택 시각부터 직전 출력을 유지하며, 이때의 전력 감소는 제어 성과로 볼 수 없습니다. 집중·회의·발표는 밝기 선호 예시입니다. 생산성이나 건강 개선을 측정하지 않습니다.</p><p>요청은 선택 시각 정시부터 지정한 시간만 하루 계산에 반영됩니다. 요청 유지 중 시간 선택을 바꾸면 별도 실험으로 전환합니다. 무선 전달·게이트웨이 용량·현장 전기 특성은 모사하지 않습니다.</p><p>요금은 단일 단가 기준이며 기본요금과 시간대별 요금은 넣지 않았습니다.</p></details></div>
+</main>
+<script src="lighting.js"></script><script src="../floor.js"></script><script>
+if(!window.Lighting||!window.Floor){document.querySelector("main").innerHTML='<p role="alert">조명 모델을 불러오지 못했습니다. lighting.js와 floor.js 파일을 확인한 뒤 새로고침하세요.</p>';throw Error("Lighting unavailable")}
+const $=id=>document.getElementById(id)
+const {say,n,range,zone,power,energy,policies,floorName,why}=Floor
 const sim=o=>Lighting.simulate(o)
-function curve(){
- const c=$('trend'),w=c.clientWidth;if(!w||!series.length)return
- c.width=2*w;c.height=336;const g=c.getContext('2d');g.scale(2,2)
- const max=Math.max(...series.flat()),dx=(w-52)/24,y=v=>139-v/max*112
- g.font='12px system-ui';g.fillStyle='#3b5460';g.fillText(fmt(max,0)+' kW',0,15)
- for(let i=0;i<24;i++){let x=44+i*dx;g.fillStyle=+$('hour').value===i?'#9a510c':'#1d7776';g.fillRect(x,y(series[i][1]),dx*.8,139-y(series[i][1]));if(i%3===0)g.fillText(i+'시',x,157)}
- g.setLineDash([4,3]);g.strokeStyle='#364555';g.lineWidth=1.5;g.beginPath()
- series.forEach(([base],i)=>{g.lineTo(44+i*dx,y(base));g.lineTo(44+(i+1)*dx,y(base))});g.stroke()
+const won=v=>n(v)+say('원',' KRW','ウォン')
+let z=0,active=null,pending=null,notice='',user=false,series=[]
+const gear=Array.from($('hardware').querySelectorAll('input'))
+const policyName=()=>policies[$('mode').value]
+$('myzone').innerHTML=range(20).map(i=>'<option value="'+i+'">'+zone(i)+'</option>').join('')
+function floors(){for(const id of ['floor','myfloor'])Floor.floorList($(id),+$('floors').value);$('myfloor').value=$('floor').value}
+function inputs(){return {floor:+$('floor').value,floors:+$('floors').value,zone:z,mode:$('mode').value,hour:+$('hour').value,weather:$('weather').value,outage:$('outage').checked,unknown:$('unknown').checked,dimmable:gear[1].checked}}
+const drawPlan=Floor.plan($('floorPlan'),i=>pick(i))
+const drawDay=Floor.day($('day'),()=>reset())
+function pick(i){z=i;$('myzone').value=i;reset()}
+const share=(part,whole)=>{const p=100*(1-part/whole);return Math.abs(p)<.5?'0%':(p>0?'−':'+')+n(Math.abs(p))+'%'}
+function costs(o){
+ // Equipment is compared with every light online and no temporary request.
+ const price=$('priceK').valueAsNumber,valid=Number.isFinite(price)&&price>=0&&price<=1e6
+ const plain={...o,outage:false},base=sim(plain).baselineKwh
+ const rows=[[document.querySelector('[data-row=base]'),base],...gear.map((input,i)=>[input.parentElement,sim({...plain,dimmable:i===1}).kwh])]
+ rows.forEach(([row,kwh],i)=>{
+  row.querySelector('.val').innerHTML=valid?won(kwh*price)+'<small> · '+energy(kwh)+'</small>':energy(kwh)
+  row.querySelector('em').textContent=i?share(kwh,base):say('기준','Base','基準')
+  row.querySelector('.bar i').style.setProperty('--w',100*Math.min(1,kwh/base)+'%')
+ })
+ const gap=rows[1][1]-rows[2][1]
+ $('costNote').textContent=!valid?say('단가를 0 이상으로 입력하세요.','Enter a unit price of 0 or more.','単価を0以上で入力してください。'):Math.abs(gap)<.05?say('이 정책에서는 장비에 따른 차이가 없습니다. 항상 100%로 켜기 때문입니다.','Equipment makes no difference under this policy because every light runs at 100%.','この方式では常に100%で点灯するため、機器による差はありません。'):say(`밝기 조절 장비는 켜기·끄기 전용보다 하루 ${won(gap*price)} 적게 듭니다. 장비 가격은 포함하지 않았습니다.`,`Dimming saves ${won(gap*price)} a day over on/off lights. Equipment prices are not included.`,`調光式はオン/オフ専用より1日${won(gap*price)}安くなります。機器の価格は含みません。`)
+ return {price,valid}
 }
 function render(){
- const o=inputs(),r=sim({...o,...active,hourly:true}),q=r.zones[z],power=r.kwh,save=r.baselineKwh-power
- $('scope').textContent=fmt(o.floors*960,0)+'등 · '+o.floors+'층'
- $('kw').textContent=fmt(r.kw)+' kW';$('kwh').textContent=fmt(power)+' kWh';$('base').textContent='기준 '+fmt(r.baselineKwh)+' kWh'
- $('diff').textContent=(save>=0?'−':'+')+fmt(Math.abs(100*save/r.baselineKwh))+'%';$('amount').textContent=fmt(Math.abs(save))+' kWh '+(save>=0?'감소':'증가')
- $('faults').textContent=r.offline+' / '+r.unknown
- $('feedback').textContent=(o.unknown||o.outage?'전 층 A1에 가상 장애 적용. 장애에 따른 저전력은 절감 실적으로 계산하지 마세요.':'각 구역을 눌러 제어 이유와 전력 차이를 확인하세요.')
- $('zones').innerHTML=r.zones.map((v,i)=>{
- let dots=''
- for(let j=0;j<48;j++){
- let x=j%8,y=Math.floor(j/8),l=r.lights[(Math.floor(i/5)*6+y)*40+(i%5)*8+x]
- dots+='<g transform="translate('+(6+12*x)+' '+(4+7*y)+')">'+(l.excluded?'<path d="M-3 0L0 -3L3 0L0 3Z" fill="#254652"/>':l.offline?'<path d="M-3 -3L3 3M-3 3L3 -3" stroke="#ad341b" stroke-width="2"/>':'<rect x="-4" y="-1.6" width="8" height="3.2" fill="'+(l.level?'#99600c':'#bbc9d0')+'"/>')+'</g>'
- }
- return '<button data-z="'+i+'" aria-pressed="'+(i===z)+'" style="--bg:hsl(44 94% '+(100-v.level*.27)+'%)"><b>'+zone(i)+' <span>'+v.level+'%</span></b><svg viewBox="0 0 96 44" aria-hidden="true">'+dots+'</svg><em>'+(v.people===null?'미상':v.people+'명')+'</em></button>'
- }).join('')
- $('zoneName').textContent=o.floor+'층 · '+zone(z)+'　'+o.hour+'시';$('reason').textContent=q.reason
- $('values').innerHTML=['재실|'+(q.people===null?'미상':q.people+'명'),'일광 보정값|'+q.daylight+'%p','설정 출력|'+q.level+'%','구역 전력|'+fmt(q.watts)+' W'].map(t=>'<div>'+t.split('|')[0]+'<b>'+t.split('|')[1]+'</b></div>').join('')
- syncFlow();preview()
- series=r.hours;window.hourlyView?.(series);impact(series,o.hour,r.kw,r.burn[z],r.offline)
- curve()
- $('compare').innerHTML=[['시간 예약','schedule',false],['재실 · 켜기/끄기','smart',false],['재실 · 밝기 조절','smart',true],['선택 정책 · 요청 포함',o.mode,o.dimmable]].map(([title,mode,dimmable],i)=>{
- const s=i===3?r:sim({...o,mode,dimmable})
- return '<tr><td>'+title+'</td><td>'+fmt(s.kwh)+' kWh</td><td>'+fmt(s.kwh-r.baselineKwh)+' kWh</td><td>'+fmt(s.kw)+' kW</td></tr>'
- }).join('')
+ const o=inputs(),r=sim({...o,...active,hourly:true}),q=r.zones[z],saved=r.baselineKwh-r.kwh
+ const {price,valid}=costs(o)
+ $('costLabel').textContent=say('하루 전기요금','Daily cost','1日の電気料金')
+ $('cost').textContent=r.offline||!valid?'—':won(r.kwh*price)
+ $('diff').textContent=r.offline?say('통신 장애 중 추정 보류','On hold during failure','通信障害中は推定保留'):Math.abs(saved)<.05?say('시간 예약과 같음','Same as the schedule','時間指定と同じ'):say(`예약보다 ${n(Math.abs(100*saved/r.baselineKwh))}% ${saved>0?'적음':'많음'}`,`${n(Math.abs(100*saved/r.baselineKwh))}% ${saved>0?'less':'more'} than the schedule`,`時間指定より${n(Math.abs(100*saved/r.baselineKwh))}%${saved>0?'少ない':'多い'}`)
+ $('nowLabel').textContent=say(`${o.hour}시 건물 전력`,`Power at ${o.hour}:00`,`${o.hour}時の建物電力`)
+ $('kw').textContent=power(r.kw)
+ $('nowNote').textContent=say('예약이면 ','Schedule ','時間指定なら ')+power(r.hours[o.hour][0])
+ $('faultLabel').textContent=say('확인이 필요한 조명','Lights to check','確認が必要な照明')
+ $('faults').textContent=n(Math.max(r.offline,r.unknown))+say('등','','灯')
+ $('faultNote').innerHTML=Floor.checks(r)
+ $('planNote').className=o.outage||o.unknown?'fault':''
+ $('planNote').textContent=o.outage?say('각 층 A1의 8등이 직전 출력에 멈췄습니다. 이때 줄어든 전력은 절감이 아닙니다.','8 lights in A1 on every floor hold their last output. Lower power here is not a saving.','各階A1の8灯が直前の出力で止まりました。このときの電力減は削減ではありません。'):o.unknown?say('각 층 A1의 재실을 알 수 없습니다. 빈 구역으로 보지 않고 켜 둡니다.','Occupancy in A1 is unknown on every floor. The lights stay on instead of assuming it is vacant.','各階A1の在室が不明です。不在とは見なさず点灯を保ちます。'):say('구역을 골라 밝기를 요청하세요. 통신 장애를 켜면 제어되지 않는 등이 ×로 바뀝니다.','Pick a zone to request a brightness. Turn on the failure to see lights that stop responding (×).','区画を選んで明るさを依頼します。通信障害を入れると制御できない灯が×になります。')
+ series=r.hours
+ $('zoneName').textContent=floorName(o.floor)+' · '+zone(z)
+ const reason=why(o,q,active,o.outage&&z===0)
+ $('because').textContent=reason
+ $('picked').innerHTML=Floor.picked(q,why(o,q,active))
+ $('values').innerHTML=[[say('재실','Occupancy','在室'),q.people===null?say('미상','Unknown','不明'):say(q.people+'명',String(q.people),q.people+'人')],[say('자연광','Daylight','昼光'),q.daylight+say('%p',' pts','pt')],[say('출력','Output','出力'),q.level+'%'],[say('구역 전력','Power','区画電力'),n(q.watts)+' W']].map(([a,b])=>'<div>'+a+'<b>'+b+'</b></div>').join('')
+ syncFlow(r);preview()
 }
 function proposal(){return {level:+$('level').value,minutes:+$('minutes').value,override:true}}
 function preview(){
- const o=inputs(),p=proposal(),b=sim(o),r=sim({...o,...p}),q=r.zones[z]
+ const p=pending||proposal()
  $('levelLabel').textContent=p.level+'%'
- const before=sim({...o,...active}).zones[z]
- $('preview').textContent='구역 전력 '+fmt(before.watts)+' → '+fmt(q.watts)+' W · '+(o.dimmable?'':'켜기/끄기 전용 → 점등 시 100%. ')+q.level+'% · '+p.minutes+'분 · 기본 정책 대비 '+fmt((r.kwh-b.kwh)*1000,1)+' Wh. '+(o.outage&&z===0?'통신 불가 8등 제외. ':'')+'고정등 1개 제외.'
+ $('preview').innerHTML=Floor.effect(inputs(),p,z)
  document.querySelectorAll('[data-level]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.level===p.level))
 }
-function record(t){let li=document.createElement('li');li.textContent=$('zoneName').textContent+' · '+t;$('log').prepend(li)}
-function syncFlow(){
- const wait=!!pending
- const shown=pending||active
- const state=wait?'검토 대기':active?'모의 적용 중':'대기 요청 없음'
+function record(text){const li=document.createElement('li');li.textContent=$('zoneName').textContent+' · '+String(inputs().hour).padStart(2,'0')+':00 · '+text;$('log').prepend(li)}
+const summary=p=>(inputs().dimmable?p.level:100)+'% · '+say(p.minutes+'분',p.minutes+' min',p.minutes+'分')
+function syncFlow(r=sim({...inputs(),...active,hourly:true})){
+ const o=inputs(),wait=!!pending,stage=wait?1:active?2:0
+ $('stages').innerHTML=[say('요청','Request','依頼'),say('운영자 검토','Review','管理者の確認'),say('적용 중','Applied','適用中')].map((name,i)=>'<li'+(i===stage?' aria-current="step"':'')+(i<stage?' class="done"':'')+'>'+name+'</li>').join('')
  $('ticket').className=wait?'wait':''
- $('ticket').textContent=state+(shown?' · '+$('zoneName').textContent+' · '+(inputs().dimmable?shown.level:100)+'% · '+shown.minutes+'분':'')+
-   (wait?' · 검토 중에는 위치와 조건이 고정됩니다.':notice)
- $('actionTitle').textContent=user?'내 자리 밝기 요청 · 구역 공유':'구역 밝기 미리보기'
- $('send').textContent=user?'밝기 요청 보내기':wait?'승인 후 모의 적용':'구역에 모의 적용'
- $('send').hidden=user && (wait||!!active)
- $('undo').disabled=!active||wait
- $('undo').textContent=user?'적용 철회':'기본 정책으로 복귀'
+ $('ticket').textContent=wait?$('zoneName').textContent+' · '+summary(pending)+say(' 요청이 검토를 기다립니다. 검토 중에는 위치와 조건이 고정됩니다.',' awaits review. Conditions are locked until then.',' の依頼が確認待ちです。確認が終わるまで場所と条件は固定されます。'):active?$('zoneName').textContent+' · '+summary(active)+say(' 적용 중입니다. 시각이나 구역을 바꾸면 끝납니다.',' is applied. Changing the time or zone ends it.',' を適用中です。時刻や区画を変えると終了します。'):notice||(user?say('원하는 밝기를 고르고 요청을 보내세요. 같은 구역 전체에 적용됩니다.','Choose a brightness and send a request. It applies to the whole zone.','明るさを選んで依頼を送ってください。区画全体に適用されます。'):say('대기 중인 요청이 없습니다. 이용자 화면에서 요청을 보내거나 여기서 바로 적용할 수 있습니다.','No request is waiting. Send one from the occupant view, or apply a setting here.','待機中の依頼はありません。利用者画面から依頼を送るか、ここで直接適用できます。'))
+ $('actionTitle').textContent=user?say('밝기 요청','Request brightness','明るさの依頼'):wait?say('요청 내용','Requested setting','依頼の内容'):say('구역 밝기 설정','Set zone brightness','区画の明るさ設定')
+ $('send').textContent=user?say('밝기 요청 보내기','Send request','依頼を送る'):wait?say('승인하고 적용','Approve and apply','承認して適用'):say('구역에 모의 적용','Apply (simulated)','区画に模擬適用')
+ $('send').hidden=user&&(wait||!!active)
+ $('undo').hidden=wait||(user&&!active)
+ $('undo').disabled=!active
+ $('undo').textContent=user?say('적용 철회','Withdraw','適用を取り消す'):say('기본 정책으로 복귀','Back to the policy','基本の方式に戻す')
  $('review').hidden=!user||!wait
+ $('review').textContent=say('운영자 화면에서 검토','Review as operator','管理者画面で確認')
  $('cancel').hidden=!wait
- $('cancel').textContent=user?'요청 취소':'반려'
- document.querySelectorAll('.ops select,#zoneBox input,#zoneBox select,#zones button,#mobile select,#request input,#request select,.tabs button').forEach(el=>el.disabled=wait||(user&&!!active&&el.closest("#request")!==null))
+ $('cancel').textContent=user?say('요청 취소','Cancel request','依頼を取り消す'):say('반려','Decline','却下')
+ document.querySelectorAll('.conditions :is(select,input),#hardware input,#zoneBox :is(.toggle input,#floor),#mobile select,#request :is(input,select),.presets button').forEach(el=>el.disabled=wait||(user&&!!active&&el.closest('#request')!==null))
+ drawPlan(r,{selected:z,sunUsed:!['schedule','clean'].includes(o.mode)&&o.dimmable,locked:wait,badge:wait?z:-1})
+ drawDay(r.hours,policyName(),wait)
 }
-function reset(){notice=active?' · 조건 변경으로 모의 적용을 종료했습니다.':'';active=null;render()}
-$('zones').onclick=e=>{let b=e.target.closest('[data-z]');if(b){z=+b.dataset.z;$('myzone').value=z;reset();if(innerWidth<880)$('zoneName').scrollIntoView({block:'center'})}}
-$('myzone').onchange=()=>{z=+$('myzone').value;reset()}
+function reset(){
+ notice=active?say('조건을 바꿔 모의 적용을 마쳤습니다.','The setting ended because a condition changed.','条件を変えたため模擬適用を終了しました。'):''
+ active=null;render()
+}
+$('myzone').onchange=()=>pick(+$('myzone').value)
 $('myfloor').onchange=()=>{$('floor').value=$('myfloor').value;reset()}
-for(let id of ['hour','floor','floors','mode','hardware','unknown','outage','weather'])$(id).onchange=()=>{floors();reset()}
+for(const id of ['floor','floors','mode','hardware','unknown','outage','weather'])$(id).addEventListener('change',()=>{floors();reset()})
+$('priceK').oninput=render
 $('level').oninput=$('minutes').onchange=preview
 document.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>{$('level').value=b.dataset.level;preview()})
 $('send').onclick=()=>{
  if(user){
-   if(active||pending)return
-   pending=proposal();notice='';record('검토 요청 '+pending.level+'%');syncFlow();$('review').focus()
+  if(active||pending)return
+  pending=proposal();notice='';record(say('요청 ','Requested ','依頼 ')+summary(pending));render();$('review').focus({preventScroll:true})
  }else{
-   const approved=!!pending
-   active=pending||proposal();pending=null;notice=''
-   render();record((approved?'승인 · ':'')+'모의 적용 '+(inputs().dimmable?active.level:100)+'% · '+active.minutes+'분')
-   $('undo').focus({preventScroll:true})
+  const approved=!!pending
+  active=pending||proposal();pending=null;notice=''
+  render();record((approved?say('승인 · ','Approved · ','承認 · '):'')+say('모의 적용 ','Applied ','模擬適用 ')+summary(active))
+  $('undo').focus({preventScroll:true})
  }
 }
 $('cancel').onclick=()=>{
- pending=null;notice=user?' · 요청을 취소했습니다.':' · 운영자가 요청을 반려했습니다.'
- record(notice);render();$('send').focus({preventScroll:true})
+ pending=null
+ record(user?say('요청 취소','Request cancelled','依頼を取り消し'):say('반려','Declined','却下'))
+ notice=user?say('요청을 취소했습니다.','The request was cancelled.','依頼を取り消しました。'):say('요청을 반려했습니다. 기본 정책을 유지합니다.','The request was declined. The policy stays in place.','依頼を却下しました。基本の方式を維持します。')
+ render();$('send').focus({preventScroll:true})
 }
-$('undo').onclick=()=>{active=null;notice=' · 기본 정책으로 복귀했습니다.';render();record('기본 정책 복귀');$('send').focus({preventScroll:true})}
-$('role').onclick=()=>{
- user=!user;document.body.classList.toggle('user',user)
- $('role').textContent=user?'운영자 화면':'이용자 화면'
- $('title').textContent=user?'내 자리 조명':'업무층 무선 조명'
- syncFlow();curve()
- if(pending)$('ticket').scrollIntoView({block:'center'})
- else window.scrollTo(0,0)
+$('undo').onclick=()=>{
+ active=null
+ record(say('기본 정책 복귀','Back to the policy','基本の方式に復帰'))
+ notice=say('기본 정책으로 돌아왔습니다.','The policy is back in control.','基本の方式に戻りました。')
+ render();$('send').focus({preventScroll:true})
 }
-$('review').onclick=()=>{$('role').click();$('send').focus({preventScroll:true})}
-$('csv').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['hour,scheduled_kw,policy_hourly_mean_kw\n'+series.map((r,i)=>[i,...r].join(',')).join('\n')],{type:'text/csv'}));a.download='lighting-day.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
-onresize=curve;render()
+function show(asUser){
+ user=asUser
+ document.body.classList.toggle('user',user)
+ $('role').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.view==='seat')===user))
+ $('title').textContent=user?'내 자리 조명':'조명 운영비와 밝기 요청'
+ syncFlow()
+ if(pending&&!user)$('desk').scrollIntoView({block:'center'})
+ else scrollTo(0,0)
+}
+$('role').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.view==='seat')}
+$('review').onclick=()=>{show(false);$('send').focus({preventScroll:true})}
+$('csv').onclick=()=>Floor.saveDay(series,'lighting-day.csv')
+$('hardware').setAttribute('tabindex','-1')
+floors();render()
 </script><script src="roles.js"></script></html>

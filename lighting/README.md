@@ -36,11 +36,13 @@ Select 동향 아침 in the Korean interface. Compare fixtures near the window w
 
 The twin compares the selected space with daylight compensation disabled under the same occupancy. The daily figure covers the working shift, as in the savings map, plus the hour on screen when a team stays late. Vacant rooms keep the minimum output during the shift and switch off after hours. An unknown sensor holds 80% all day. Manual settings apply to the selected hour in the daily estimate. The 115 spaces use 399 synthetic lights. Archived building observations are context only.
 
-The separate fleet experiment compares a timer with occupancy control across up to 48,000 virtual fixtures. Change the hour, inspect a zone and export the hourly curve. Instantaneous power is sampled at the start of the interval. Hourly energy integrates timed overrides. One light per group stays on. The impact panel suppresses estimates during simulated disconnection.
+The separate [policy comparison](https://labs.atrn.ai/demo/building-gym/lighting/) covers up to 48,000 virtual fixtures. Each of the five policies shows its own daily energy next to its name, with every light online. Select a zone on the floor plan to read why it has its output, drag the day line to another hour, or export the hourly curve. Instantaneous power is sampled at the start of the interval. Hourly energy integrates timed overrides. One light per group stays on. The day total and the savings panel show no estimate during simulated disconnection.
+
+[Running cost and brightness requests](https://labs.atrn.ai/demo/building-gym/campus/) uses the same floor model. It compares a timer, on/off fixtures and dimmable fixtures in KRW per day, then follows an occupant's request through operator review to a timed setting. Equipment prices are not included.
 
 Savings equal baseline minus modeled use. Negative values indicate extra consumption. Edit the illustrative flat electricity price, grid emissions factor, lamp hours and L70 rating. Hours count time lit, without a dimming multiplier. L70 is a lumen maintenance target. These estimates cannot establish actual savings, equipment failure, compliance or carbon credit issuance.
 
-Open either HTML file locally with lighting.js alongside it. Run `node test.js` here for the fleet checks. No metering, emergency control or device connection is used.
+Keep the folder layout when opening the HTML files locally, because the policy and request pages share `floor.js` and `floor.css` in the parent folder. Run `node test.js` here for the policy model checks. Run `node --test floor.test.cjs` in the parent folder to check that the reason beside each zone ends in the modelled output. No metering, emergency control or device connection is used.
 
 [Replay one simulated day](https://labs.atrn.ai/demo/building-gym/lighting/). Choose a bar to inspect average power for that hour, or press Play to follow the lighting controls through the day.
 

@@ -63,7 +63,7 @@ In **Savings**, select an hourly bar. Follow the room link to inspect the larges
 
 ### Wireless lighting
 
-[3D daylight twin](https://labs.atrn.ai/demo/building-gym/lighting/twin.html) · [48,000-light simulation](https://labs.atrn.ai/demo/building-gym/lighting/) · [Model and data credits](lighting/)
+[3D daylight twin](https://labs.atrn.ai/demo/building-gym/lighting/twin.html) · [Policy comparison up to 48,000 lights](https://labs.atrn.ai/demo/building-gym/lighting/) · [Running cost and brightness requests](https://labs.atrn.ai/demo/building-gym/campus/) · [Model and data credits](lighting/)
 
 [![Daylight simulation](lighting/twin.png)](https://labs.atrn.ai/demo/building-gym/lighting/twin.html)
 
