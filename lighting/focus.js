@@ -20,13 +20,13 @@ function refresh(){
  el('qsub').textContent=twin?el('value').textContent:el('diff').textContent+' / 일'
  el('qhelp').textContent=twin?'모의 조명 · 층 버튼으로 내부를 보고, 방을 선택해 출력 변화를 확인하세요.':el('zoneName').textContent+' · '+el('reason').textContent+' · 모의 전력'
  if(twin){
-el('qbuttons').firstChild.innerText=el('mapMode').innerText
+;[...el('qbuttons').children].forEach((b,i)=>b.setAttribute('aria-pressed',[el('mapMode'),document.querySelector('[data-view=stack]'),document.querySelector('[data-view=plan]')][i].getAttribute('aria-pressed')))
 el('applyPreview').disabled=el('level').disabled
 el('qsub').textContent=el('detail').textContent.split(' · ').pop()
 el('revertPreview').disabled=el('undo').disabled
 }else [...el('qbuttons').children].forEach((b,i)=>b.setAttribute('aria-pressed',el(['unknown','outage'][i]).checked))
 }
-const actions=twin?[['mapMode','자연광'],['[data-view=stack]','층 분해'],['[data-view=plan]','평면도']]:[['unknown','재실 미상'],['outage','통신 장애']]
+const actions=twin?[['mapMode','자연광 분포'],['[data-view=stack]','건물 전체'],['[data-view=plan]','평면도']]:[['unknown','재실 미상'],['outage','통신 장애']]
 for(let [s,label] of actions){let b=document.createElement('button');b.textContent=label;el('qbuttons').append(b);let target=s[0]==='['?document.querySelector(s):el(s);b.onclick=()=>{target.click();if(!twin)b.setAttribute('aria-pressed',target.checked);refresh()}}
 if(twin){
  const compare=document.createElement('button')

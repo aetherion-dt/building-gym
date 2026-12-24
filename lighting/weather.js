@@ -38,7 +38,7 @@
   $('fetchWeather').disabled=drill||busy
   const old=r&&(Date.now()-received>H||Date.now()-stamp>12*H)
   $('dataState').textContent=drill?'훈련 중 · 출력 고정':busy?'MET Norway 연결 중…':r?(old?'이전 예보 · 갱신 필요':'외부 예보 적용 중'):$('sky').value==='custom'?'CSV 적용 중':'예시 날씨 · 외부 예보 미적용'
-  $('dataState').style.color=r&&!old?'#00634e':'#6d5021'
+  $('dataState').className=r&&!old?'live':''
   $('timeStamp').textContent=message+(r?' 발표 '+fmt(stamp)+' · 수신 '+fmt(received)+' · UTC+'+offset+' 고정 · '+(new Date(stamp).getUTCFullYear())+'년':'')
   $('skyInfo').textContent=(r?fmt(r.time)+' · '+r.temp+' °C':'태양시 '+h+'시')+' · 운량 '+Math.round(clouds*100)+'%'
   $('sunInfo').textContent=(a>0?'고도 '+Math.round(a)+'° · 방위 '+b+'°':'해가 떠 있지 않음')+' · '+(angle==null?'창 미확인':'창 '+angle+'°')
@@ -59,12 +59,9 @@
   $('solarDial').innerHTML=svg
   const first=r?(Math.min(...rows.map(x=>x.time))/H+offset)%24:0
   const peak=Math.max(1,...range24.map(irradiance))
-  const watts=enabled=>frac(current)*avg(outputAt(current,h,enabled,false))*10
-  $('sunWatts').textContent=drill?'훈련 중 비교 보류':'선택 공간 자동 제어 · 자연광 연동 전 '+watts(false).toFixed(1)+' W → 연동 후 '+watts(true).toFixed(1)+' W'
   const order=range24.map(i=>(first+i)%24)
   $('solarHours').innerHTML=order.map(i=>'<button type="button" '+(drill?'disabled':'')+' data-time-index="'+i+'" aria-pressed="'+(i===h)+'" aria-label="'+i+'시 '+irradiance(i)+' W/m²"><i style="height:'+Math.max(3,irradiance(i)*100/peak)+'%"></i></button>').join('')
   $('rangeText').textContent=(r?fmt(rows[first].time)+' → '+fmt(rows[(first+23)%24].time):'00시 → 23시')+' · 막대를 눌러 시각 선택 · 구간 최고 '+Math.max(...range24.map(irradiance))+' W/m²'
-  if(r)$('weatherText').textContent='외부 운량 적용 · 불러온 시각부터 24시간 예보를 시각별로 표시합니다. 계절은 예보 날짜로 계산합니다.'
  }
  window.drawWeather=draw
  $('solarHours').onclick=e=>{
@@ -100,7 +97,7 @@
  function refreshLabel(){
   if(active()&&!busy&&!drill&&(Date.now()-received>H||Date.now()-stamp>12*H)){
    $('dataState').textContent='이전 예보 · 갱신 필요'
-   $('dataState').style.color='#6d5021'
+   $('dataState').className=''
   }
  }
  setInterval(refreshLabel,60000)

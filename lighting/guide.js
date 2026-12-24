@@ -1,7 +1,7 @@
 ;(()=>{
  const by=id=>document.getElementById(id)
  const twin=!!by('harvest')
- const num=n=>n.toLocaleString('ko-KR',{maximumFractionDigits:3})
+ const num=n=>n.toLocaleString('ko-KR',{maximumFractionDigits:Math.abs(n)<10?2:Math.abs(n)<1000?1:0})
  const scope=()=>twin?'공간 '+current.id:num(inputs().floors*960)+'등'
  const energy=()=>lastImpact[0].reduce((a,p)=>a+p[1],0)
  const info=()=>twin?[by('season'),by('facing'),by('sky'),by('presence')].map(s=>s.selectedOptions[0].text).join(' · ')+(by('harvest').checked?' · 일광 켬':' · 일광 끔'):
@@ -26,8 +26,8 @@
  new MutationObserver(compareNow).observe(by('metrics'),{childList:true})
  compareNow()
  const steps=twin?[
-  ['[data-case=morning]','‘동향 아침’을 누르세요. 창가와 안쪽의 조명 출력을 비교합니다.',()=>true,()=>by('lux').innerText.split('\n').slice(1,3).join(' / ')],
-  ['#mapMode','‘자연광 분포 보기’를 눌러 햇빛이 닿는 곳을 찾으세요.',()=>sunMap,()=>'금색은 자연광이 강한 곳입니다. 창가 등은 더 낮은 출력으로 작동합니다.'],
+  ['[data-case=morning]','‘동향 아침’을 누르세요. 창가와 안쪽의 조명 출력을 비교합니다.',()=>true,()=>by('lux').dataset.text],
+  ['#mapMode','‘자연광 분포’를 눌러 햇빛이 닿는 곳을 찾으세요.',()=>sunMap,()=>'금색은 자연광이 강한 곳입니다. 창가 등은 더 낮은 출력으로 작동합니다.'],
   ['#harvest','‘자연광 연동’을 꺼 보세요. 같은 방의 전력이 어떻게 달라질까요?',()=>!by('harvest').checked,()=>powerChange()],
   ['#harvest','‘자연광 연동’을 다시 켜 보세요.',()=>by('harvest').checked,()=>powerChange()],
   ['#presence','‘선택 공간 재실’을 ‘공실’로 바꿔 보세요.',()=>by('presence').value==='off',()=>'빈 방은 최소 출력 '+by('minimum').value+'%로 유지합니다. '+powerChange()]
@@ -40,7 +40,8 @@
   ['#outage','‘통신 장애’를 해제해 정상 운영으로 돌아가세요.',()=>!inputs().outage,()=>'절감 효과와 점검 시점이 다시 표시됩니다.']
  ]
  let index=-1,target,before,done=false
- function powerChange(){return '선택 공간 전력 '+num(before.kw*1000)+' → '+num(lastImpact[2]*1000)+' W'}
+ const watt=kw=>Math.round(kw*1000).toLocaleString('ko-KR')
+ function powerChange(){return '선택 공간 전력 '+watt(before.kw)+' → '+watt(lastImpact[2])+' W'}
  function changeDay(){return '하루 '+num(before.energy)+' → '+num(energy())+' kWh · '+num(Math.abs(before.energy-energy()))+' kWh '+(energy()>before.energy?'증가':energy()<before.energy?'감소':'변화 없음')}
  const bar=by('walk')
  // Keep the original controls and their handlers together with the live scene.
@@ -53,13 +54,12 @@
  }
  function meter(){
   if(!desk?.open)return
-  by('walkW').textContent=num(lastImpact[2]*1000)+' W'
+  by('walkW').textContent=watt(lastImpact[2])+' W'
   by('walkRoom').textContent=by('hh').textContent
  }
  if(desk){
   new MutationObserver(meter).observe(by('metrics'),{childList:true})
   const lang=document.documentElement.lang
-  by('moreLighting').textContent=lang==='ko'?'다른 조명 데모 ↓':lang==='ja'?'他の照明デモ ↓':'More lighting demos ↓'
   const words=lang==='ko'?['모의 시각','공간 전력','창가','안쪽','자연광','조명 출력']:
    lang==='ja'?['模擬時刻','室内電力','窓側','奥側','昼光','照明出力']:['Local time (sim.)','Room power','Window','Interior','Daylight','Output']
   by('walkRoom').before(document.createElement('small'))

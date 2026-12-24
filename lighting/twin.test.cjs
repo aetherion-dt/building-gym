@@ -1,0 +1,57 @@
+// Runs the page's own script against a stub document, so the numbers on screen are what is checked.
+const {test}=require('node:test')
+const assert=require('node:assert/strict')
+const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path')
+const html=fs.readFileSync(path.join(__dirname,'twin.html'),'utf8')
+const script=html.split('<script>\n')[1].split('</script>')[0]
+const {studyInputs,combinedLoad}=require('./daylight-study.js')
+const pairedLoad=require('./paired-load.js')
+function page(){
+ const elements={}
+ const stub=()=>new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?()=>'':k===Symbol.iterator?[][Symbol.iterator].bind([]):t[k]??(t[k]=k==='children'?Array.from({length:24},stub):k==='length'?0:stub()),set:(t,k,v)=>{t[k]=v;return true},apply:()=>stub()})
+ const select=id=>{
+  const body=html.split(`<select id="${id}"`)[1]?.split('</select>')[0]
+  return body&&[...body.matchAll(/<option value="([^"]*)"([^>]*)>/g)]
+ }
+ const element=id=>elements[id]??=(()=>{
+  const e=stub(),options=select(id),input=html.match(new RegExp(`<input[^>]*id="${id}"[^>]*>`))?.[0]
+  if(options?.length)e.value=(options.find(o=>o[2].includes('selected'))??options[0])[1]
+  if(input){e.value=input.match(/value="([^"]*)"/)?.[1]??'';e.valueAsNumber=+e.value;e.checked=/ checked/.test(input)}
+  return e
+ })()
+ const document={getElementById:element,querySelector:stub,querySelectorAll:()=>[],createElement:stub,documentElement:{lang:'ko',dataset:{}}}
+ const context={document,location:{search:''},innerWidth:1440,addEventListener(){},requestAnimationFrame:()=>1,cancelAnimationFrame(){},setInterval,clearInterval,URLSearchParams,MutationObserver:class{observe(){}},ResizeObserver:class{observe(){}}}
+ context.window=context.parent=context
+ context.attachOrbit=()=>({reset(){},enable(){},read:()=>({}),bar:stub()})
+ vm.runInNewContext(script+';globalThis.page={all,lookup,choose,renew,outputAt,solar,daylightOutput,duty,impact:()=>lastImpact}',context)
+ return {...context.page,set(values){for(const [id,v] of Object.entries(values))element(id)[typeof v==='boolean'?'checked':'value']=v;context.page.renew()},text:id=>element(id).textContent}
+}
+const total=(p,k)=>p.impact()[0].reduce((s,pair)=>s+pair[k],0)
+
+test('the daily figure of a room matches the savings map',()=>{
+ const p=page(),room=p.lookup.get(45)
+ for(const sky of ['patch','clear']){
+  p.set({sky})
+  const hours=Array.from({length:24},(_,h)=>({h,on:p.duty(h),temp:12}))
+  const map=combinedLoad(studyInputs([room],{hours,light:p.solar,output:p.daylightOutput},pairedLoad))
+  assert.ok(Math.abs(total(p,0)-map.lights.base)<1e-9,sky+' before')
+  assert.ok(Math.abs(total(p,1)-map.lights.active)<1e-9,sky+' after')
+ }
+ assert.equal(p.impact()[3],10,'lit during the ten-hour shift only')
+})
+test('vacant rooms switch off after hours while an occupied room stays lit',()=>{
+ const p=page()
+ p.set({hour:'22',presence:'on'})
+ const lit=p.all.filter(r=>p.outputAt(r,22,true).some(Boolean))
+ assert.deepEqual(Array.from(lit,r=>r.id),[45])
+ p.set({hour:'14',presence:'off'})
+ assert.ok(p.outputAt(p.lookup.get(45),14,true).every(v=>v===10),'low level during the shift')
+})
+test('an unknown sensor holds the light all day instead of counting as vacant',()=>{
+ const p=page()
+ p.set({presence:'lost'})
+ assert.ok(p.impact()[0].every(pair=>Math.abs(pair[1]-84*.03*.8)<1e-9))
+})
+test('one preset changes one room, not the colour of the building',()=>{
+ assert.doesNotMatch(script,/data-power[^\n]*\$\('temp'\)/)
+})

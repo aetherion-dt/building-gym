@@ -26,13 +26,15 @@ The [heat balance](paired-load.js) starts both cases at 22 °C, uses a one-minut
 
 In the default example the modeled daily lighting saving is 17.37 kWh. Heating demand rises and cooling demand falls. Net savings are 13.16 kWh in the cold preset and 21.32 kWh in the warm preset. Fixture locations, occupancy and savings are simulated. The model excludes equipment cycling losses and interactions between rooms.
 
-Run `node daylight-study.test.cjs` and `node paired-load.test.cjs` from this directory to check hourly totals, shift boundaries and agreement with the operations heat model.
+Run `node --test daylight-study.test.cjs paired-load.test.cjs twin.test.cjs` from this directory to check hourly totals, shift boundaries, agreement with the operations heat model and agreement between the twin page and the savings map.
 
 ![TalTech geometry with simulated lighting](twin.png)
 
 Use 안내 따라 체험하기 for a guided walkthrough of either demo. The twin also plays four times of day on the same east-facing room. Save a setting as A under 절감 효과 보기 and change a condition to compare daily energy within the same room or fleet size. The comparison stays in memory until reload.
 
-Select 동향 아침 in the Korean interface. Compare fixtures near the window with those deeper in the room, then change the sky, orientation or occupancy. The twin compares the selected space with daylight compensation disabled under the same occupancy. Manual settings apply to the selected hour in the daily estimate. The 115 spaces use 399 synthetic lights. Archived building observations are context only.
+Select 동향 아침 in the Korean interface. Compare fixtures near the window with those deeper in the room, then change the sky, orientation or occupancy. A wide screen shows all four floors beside an enlarged view of the chosen floor. On a phone the room and building totals stay in view above the controls that change them.
+
+The twin compares the selected space with daylight compensation disabled under the same occupancy. The daily figure covers the working shift, as in the savings map, plus the hour on screen when a team stays late. Vacant rooms keep the minimum output during the shift and switch off after hours. An unknown sensor holds 80% all day. Manual settings apply to the selected hour in the daily estimate. The 115 spaces use 399 synthetic lights. Archived building observations are context only.
 
 The separate fleet experiment compares a timer with occupancy control across up to 48,000 virtual fixtures. Change the hour, inspect a zone and export the hourly curve. Instantaneous power is sampled at the start of the interval. Hourly energy integrates timed overrides. One light per group stays on. The impact panel suppresses estimates during simulated disconnection.
 
