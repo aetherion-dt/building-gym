@@ -65,3 +65,10 @@ test('every page opens with the same title size, side margins and bar height',()
  // The operations room draws its own bar: 44px controls from 6px below the top, 56px with the line.
  assert.match(read('operations/view.css'),/header\{[^}]*min-height:56px;padding:6px 0 5px;[^}]*\}\nheader :is\(select,button\)\{min-height:44px\}/)
 })
+
+test('only Korean keeps its words whole, so Japanese can wrap',()=>{
+ for(const file of ['floor.css','lighting/twin.css','operations/view.css']){
+  const css=fs.readFileSync(path.join(__dirname,file),'utf8')
+  assert.deepEqual([...css.matchAll(/([^{}\n]*)\{[^}]*word-break:keep-all/g)].map(m=>m[1]),['body:lang(ko)'],file)
+ }
+})

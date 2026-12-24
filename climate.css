@@ -72,6 +72,7 @@ html[data-theme=dark] #dayChart .at{fill:#5b4a25}
 #week{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:8px}
 #floorPage #week button{display:flex;align-items:center;justify-content:center;gap:9px;padding:5px 4px;min-height:46px}
 #floorPage #week button[aria-pressed=true]{background:var(--paper);color:var(--ink);border-color:var(--key);box-shadow:inset 0 0 0 2px var(--key)}
+#week b{white-space:nowrap}
 #week i{display:flex;align-items:flex-end;gap:2px;height:30px}
 #week s{width:8px;min-height:1px;border-radius:2px 2px 0 0;outline:1px solid var(--paper)}
 

@@ -10,7 +10,8 @@ html[data-theme=dark]{
  --unlit:#12263a;--lit:#8a6410;--lamp:#ffd569;--lamp-off:#4a637c;--glass:#3d7a9e;color-scheme:dark
 }
 *,:before,:after{box-sizing:border-box}
-body{margin:0;color:var(--ink);background:var(--ground);font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums;word-break:keep-all}
+body{margin:0;color:var(--ink);background:var(--ground);font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+body:lang(ko){word-break:keep-all}
 [hidden]{display:none!important}
 #floorPage{max-width:1440px;margin:auto;padding:10px max(12px,3%) 28px}
 #floorPage :is(h1,h2,h3,p,ol){margin:0}

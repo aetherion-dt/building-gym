@@ -2,6 +2,7 @@
 ;(()=>{
  const params=new URLSearchParams(location.search)
  const lang=(params.get('lang')||window.labLocale?.lang||document.documentElement.lang||'ko').slice(0,2)
+ document.documentElement.lang=lang
  const say=(ko,en,ja)=>lang==='en'?en:lang==='ja'?ja:ko
  const n=(v,d=0)=>v.toLocaleString({ko:'ko-KR',ja:'ja-JP'}[lang]??'en-US',{minimumFractionDigits:d,maximumFractionDigits:d})
  const range=count=>Array.from({length:count},(_,i)=>i)

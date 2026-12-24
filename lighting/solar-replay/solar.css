@@ -85,3 +85,6 @@ html[data-theme=dark] .solar svg .missed{stroke:#ffd569}
  #floorPage#floorPage #now p:first-child{min-height:3em}
  #limitDay{min-height:4.5em}
 }
+@media(max-width:350px){
+ #floorPage .choice small{grid-column:1/-1;grid-row:auto;padding-left:24px}
+}
