@@ -1,0 +1,52 @@
+/* Sunlight and window lights on nine real buildings. Shares floor.css. */
+.sites .layout{display:grid;gap:10px;margin-top:10px;grid-template-columns:minmax(300px,356px) minmax(0,1fr);align-items:stretch}
+.sites .side{display:flex;flex-direction:column;gap:10px}
+.timeHead{display:flex;align-items:center;gap:8px}
+.timeHead label{margin-left:auto;font-size:14px;color:var(--soft)}
+#floorPage #dayPlay{min-width:112px}
+#at{font-size:21px;letter-spacing:-.02em}
+.timeTrack{height:52px;position:relative}
+.timeTrack svg{position:absolute;inset:0 12px;width:calc(100% - 24px);height:36px;overflow:visible}
+#floorPage .timeTrack #hour{position:absolute;bottom:-4px;left:0;width:100%;height:32px;margin:0;appearance:auto;-webkit-appearance:auto}
+.times{display:flex;justify-content:space-between;margin-top:-4px}
+#floorPage .times button{border:0;background:none;color:var(--key);font-size:14px;min-width:44px;padding:4px}
+.sites .note{margin-top:auto}
+.sites .stage{display:flex;flex-direction:column}
+#floorPage #city{font-weight:650;min-width:112px}
+#floorPage #info{font-size:14px}
+.badge{margin-left:auto;font-size:13px;font-weight:600;color:var(--key);background:var(--wash);border-radius:7px;padding:4px 9px}
+#scene{position:relative;flex:1;height:clamp(360px,calc(100dvh - 330px),700px);margin-top:8px;border-radius:12px;overflow:hidden}
+#scene canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#solarRay{position:absolute;pointer-events:none;overflow:visible}
+#beam{animation:sunbeam 1.2s linear infinite}
+@keyframes sunbeam{to{stroke-dashoffset:-24}}
+#scene .tools{position:absolute;right:8px;bottom:8px}
+#scene .orbitBar{width:auto;padding:0}
+#scene .orbitHint{display:none}
+#floorPage #osm{position:absolute;left:8px;bottom:8px;font-size:12px;line-height:20px;color:#244653;background:#ffffffe0;border-radius:6px;padding:0 6px}
+.sites .key{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--soft);margin-top:8px}
+.sites .key i{width:64px;height:11px;border-radius:6px;background:linear-gradient(90deg,#235870,#ffb23d)}
+.sites .foot p{margin:0 0 10px;padding:0!important}
+.sites.compact :is(.titleRow,.ls){display:none}
+@media(max-width:1020px){
+ .sites .layout{grid-template-columns:minmax(0,1fr)}
+ .sites .stage{order:-1}
+ #scene{flex:none;height:clamp(280px,42dvh,520px)}
+}
+@media(max-width:560px){
+ #scene{height:296px;margin-top:6px}
+ .sites .key{margin-top:4px}
+ #floorPage #osm{bottom:56px}
+}
+@media(prefers-reduced-motion:reduce){#beam{animation:none}}
+@media print{#scene,.ls{display:none}}
+@media(min-width:380px) and (max-width:560px){.sites .readout>div>span{min-height:0}}
+#floorPage :is(small,.readout>div>span,.conditions label,.key,.ls span,.badge){font-size:14px}
+#floorPage #info{line-height:1.3}
+@media(max-width:560px){#floorPage .readout small{min-height:3em}}
+@media(max-width:350px){#floorPage .readout small{min-height:4.5em}}
+#floorPage#floorPage .readout strong{color:var(--key)}
+@media(max-width:560px){
+ .sites .key{flex-wrap:wrap}
+ #floorPage .badge{flex-basis:100%;margin:2px 0 0;white-space:nowrap}
+}

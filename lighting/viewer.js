@@ -3858,7 +3858,7 @@ northButton.id='northView'
 northButton.type='button'
 const solarLabels={
  ko:['북쪽을 위로 정렬','일출 전 · 직사광 없음','일몰 후 · 직사광 없음','태양이 머리 위에 있습니다','현지 태양시'],
- en:['Turn north up','Before sunrise · No direct sunlight','After sunset · No direct sunlight','Sun directly overhead','Local solar time'],
+ en:['Turn north up','Before sunrise, no direct sun','After sunset, no direct sun','Sun directly overhead','Local solar time'],
  ja:['北を上に戻す','日の出前 · 直射日光なし','日没後 · 直射日光なし','太陽は真上にあります','現地太陽時']
 }
 const labels=solarLabels[document.documentElement.lang]||solarLabels.ko

@@ -1,18 +1,36 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; connect-src 'none'"><title>BLE 조명 수신망 · Aetherion</title><link rel="stylesheet" href="../common/spatial.css"><script src="../common/orbit.js"></script>
-<link rel="stylesheet" href="ble.css">
-<main><section><header><b>탈린공대 · 조명 수신망</b><select id="room" aria-label="공간"></select></header>
-<div id="view"><canvas aria-label="가상 기기에서 천장 조명을 거쳐 게이트웨이로 전달되는 BLE 관측"></canvas>
-<div class="key"><i></i>수신　<i></i>대기　<i></i>지연</div>
-<div class="tools"><button id="pause">정지 Ⅱ</button></div></div>
-<div class="caption">실제 BIM · 가상 조명 배치　/　조명을 눌러 신호 확인</div></section>
-<aside><h1>조명이 센서가 되는 과정</h1>
-<div id="steps"><button data-mode="normal">입실</button><button data-mode="left">기기 방치</button><button data-mode="stale">수신 장애</button><button data-mode="empty">퇴실</button></div>
-<p id="guide" role="status"></p>
-<div class="stats"><div>정상 수신기<b id="online"></b></div><div>인원 센서<b id="people"></b></div><div>조명 제안<b id="power"></b></div></div>
-<div class="row"><b id="decision"></b><button id="move">기기 이동 →</button></div>
-<div class="row"><select id="lamp" aria-label="조명 수신기"></select><span id="detail"></span></div>
-<button id="fault">이 수신기 끄기</button>
-<details><summary>게이트웨이 기록 불러오기</summary><p>현재 공간의 수신기별 집계 JSON을 이 탭에서만 재생합니다. 기기 식별자를 넣지 마세요. 시간은 초 단위이며 30초가 지난 관측은 보류합니다.</p>
-<button id="save">현재 예시 저장</button> <input id="input" aria-label="JSON 기록" type="file" accept=".json"><p id="message" role="status"></p></details>
-<small>모의 신호 · 장비 제어 없음 · <a href="NOTICE.md">출처 CC BY 4.0</a></small></aside></main>
-<script src="ble.js"></script><script src="ble-rooms.js"></script><script src="ble-view.js"></script></html>
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; img-src 'self' file:; connect-src 'none'"><title>BLE lighting receivers · Aetherion</title>
+<link rel="stylesheet" href="../floor.css"><link rel="stylesheet" href="../common/spatial.css"><link rel="stylesheet" href="ble.css">
+<main id="floorPage" class="ble" translate="no">
+<div class="titleRow"><div><h1 data-en="Person, or a device left behind?" data-ja="人か、置き忘れの機器か">사람인지 두고 간 기기인지 구분하기</h1><p data-en="Simulated signals. No real BLE hardware was measured." data-ja="信号は模擬です。実際のBLE機器では測定していません。">신호는 모의입니다. 실제 BLE 장비로 측정하지 않았습니다.</p></div></div>
+<div class="readout" role="status">
+ <div><span data-en="Anyone here?" data-ja="人はいる？">사람이 있나요?</span><strong id="decision"></strong><small id="people"></small></div>
+ <div><span data-en="Lights hearing a device" data-ja="機器の信号を受けた照明">기기 신호를 들은 조명</span><strong id="heard"></strong><small id="onTime"></small></div>
+ <div><span data-en="Suggested output" data-ja="照明の提案">조명 제안</span><strong id="power"></strong><small id="powerNote"></small></div>
+</div>
+<div class="layout">
+<section class="box side">
+ <h2 data-en="Situation" data-ja="状況">상황</h2>
+ <div id="steps" role="group">
+  <button type="button" data-mode="normal"><b data-en="Arrival" data-ja="入室">입실</b><span></span></button>
+  <button type="button" data-mode="left"><b data-en="Left behind" data-ja="置き忘れ">기기 방치</b><span></span></button>
+  <button type="button" data-mode="stale"><b data-en="Signal loss" data-ja="受信障害">수신 장애</b><span></span></button>
+  <button type="button" data-mode="empty"><b data-en="Departure" data-ja="退室">퇴실</b><span></span></button>
+ </div>
+ <p id="guide" role="status"></p>
+</section>
+<section class="box stage">
+ <div class="cardHead"><h2 data-en="TalTech" data-ja="タリン工科大">탈린공대</h2><select id="room"></select><button type="button" id="move" class="primary" data-en="Move device" data-ja="機器を移動">기기 이동</button></div>
+ <div id="view"><canvas></canvas><button type="button" id="pause"></button></div>
+ <div class="key"><span><i></i><em data-en="Hears a device" data-ja="機器の信号あり">기기 신호 있음</em></span><span><i></i><em data-en="No device" data-ja="機器の信号なし">기기 신호 없음</em></span><span><i></i><em data-en="No fresh report" data-ja="報告なし・遅延">보고 없음·지연</em></span></div>
+ <div class="receiver"><select id="lamp"></select><span id="report"></span><button type="button" id="fault"></button></div>
+</section>
+</div>
+<details class="box" id="replay"><summary data-en="Replay a gateway record" data-ja="ゲートウェイの記録を再生">게이트웨이 기록 재생하기</summary>
+ <p class="note" data-en="Choose a JSON file with one entry per receiver in this room. It stays in this tab. Do not include device identifiers. Times are in seconds, and reports older than 30 seconds are put on hold." data-ja="この部屋の受信機ごとの集計JSONを選びます。ファイルはこのタブの中だけで使います。機器の識別子は入れないでください。時刻は秒単位で、30秒を超えた報告は保留します。">이 방의 수신기별 집계 JSON을 고르세요. 파일은 이 탭에서만 씁니다. 기기 식별자는 넣지 마세요. 시간은 초 단위이며 30초가 지난 보고는 보류합니다.</p>
+ <div class="files"><button type="button" id="save" data-en="Save this example" data-ja="この例を保存">지금 예시 저장</button><label class="button"><span data-en="Choose JSON" data-ja="JSONを選ぶ">JSON 고르기</span><input id="input" type="file" accept=".json"></label></div>
+ <p id="message" role="status"></p>
+</details>
+<nav class="ls"><a href="index.html"><strong data-en="Lighting policies" data-ja="照明方式の比較">조명 정책 비교</strong><span data-en="Virtual building, up to 48,000 lights" data-ja="仮想建物 · 最大48,000灯">가상 건물 · 최대 48,000등</span></a><a href="twin.html"><strong data-en="3D lighting twin" data-ja="3D照明ツイン">3D 조명 트윈</strong><span data-en="Real BIM, 115 spaces on 4 floors" data-ja="実在BIM · 4フロア115空間">실제 BIM · 4개 층 115공간</span></a><a href="solar-replay/index.html"><strong data-en="Sunlight data gap" data-ja="日射記録の途切れ">햇빛 기록 끊김</strong><span data-en="How fast to dim again" data-ja="照明を戻す速さ">조명을 되돌리는 속도</span></a><a href="../campus/fleet.html"><strong data-en="Three buildings to check" data-ja="3棟の照明点検">3개 동 조명 점검</strong><span data-en="20,000 lights in order of effect" data-ja="2万灯を影響の大きい順に">2만 등 · 급한 순</span></a></nav>
+<div class="foot"><span data-en="Room shape from a public BIM model of TalTech. Light positions, people, devices and signals are simulated, and nothing is controlled." data-ja="部屋の形はタリン工科大の公開BIMモデルです。照明の位置、人、機器、信号は模擬で、機器は制御しません。">방 모양은 탈린공대의 공개 BIM 모델입니다. 조명 위치, 사람, 기기, 신호는 모의이며 장비를 제어하지 않습니다.</span> <a href="NOTICE.md">CC BY 4.0</a></div>
+</main>
+<script src="../common/orbit.js"></script><script src="../floor.js"></script><script src="ble.js"></script><script src="ble-rooms.js"></script><script src="ble-view.js"></script></html>

@@ -16,7 +16,7 @@ function refresh(){
  if(!document.body.classList.contains('quick'))return
  for(let [c,o] of refs){const list=options(o);if(c.dataset.list!==list){c.innerHTML=list;c.dataset.list=list}c.value=o.value;c.disabled=!!o.disabled}
  time.value=el('hour').value;time.disabled=el('hour').disabled
- el('qname').textContent=twin?'탈린공대 · 3D':'조명 운영실'
+ el('qname').textContent=twin?'탈린공대 · 3D':'조명 정책 비교'
  el('qnum').textContent=(+time.value)+'시  ·  '+el(twin?'total':'kw').textContent
  el('qsub').textContent=twin?el('value').textContent:el('diff').textContent
  el('qhelp').textContent=twin?'모의 조명 · 층 버튼으로 내부를 보고, 방을 선택해 출력 변화를 확인하세요.':el('zoneName').textContent+' · '+el('because').textContent
