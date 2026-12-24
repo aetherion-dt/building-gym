@@ -99,17 +99,17 @@ This partial example leaves 83 receivers unreported. Supply a report for every r
 
 This repository owns the adapter. Run `node lighting/sync-ble.cjs ../occupancy-engine ../room-intelligence --check` to check offline copies. Omit the final flag to synchronize the two files in each checkout. The test file is shared as well.
 
-## [3D lighting at 10 sites](https://labs.atrn.ai/demo/building-gym/lighting/studio.html)
+## [3D lighting at nine sites](https://labs.atrn.ai/demo/building-gym/lighting/studio.html)
 
-Switch between the operating console, TalTech and nine façade studies. Change time and occupancy to compare simulated output. Only TalTech includes room geometry. See [model and image credits](lighting/NOTICE.md). [Check 20,000 simulated fixtures](https://labs.atrn.ai/demo/building-gym/campus/fleet.html) in order of effect: people in too little light first, then zones without an occupancy signal, then lights that burn for nobody.
+Switch between the policy comparison, the TalTech building, nine façade studies and the wireless receivers. Change time and occupancy to compare simulated output. Only TalTech includes room geometry. See [model and image credits](lighting/NOTICE.md). [Check 20,000 simulated fixtures](https://labs.atrn.ai/demo/building-gym/campus/fleet.html) in order of effect: people in too little light first, then zones without an occupancy signal, then lights that burn for nobody.
 
 Compare [Tokyo](https://labs.atrn.ai/demo/building-gym/lighting/studio.html?site=tokyo), [Kyoto](https://labs.atrn.ai/demo/building-gym/lighting/studio.html?site=kyoto), [New York](https://labs.atrn.ai/demo/building-gym/lighting/studio.html?site=ny), [Chicago](https://labs.atrn.ai/demo/building-gym/lighting/studio.html?site=chi), [Marina Bay](https://labs.atrn.ai/demo/building-gym/lighting/studio.html?site=sg) and [Raffles City](https://labs.atrn.ai/demo/building-gym/lighting/studio.html?site=sg2). These six models extrude mapped footprints using reported heights and level counts. Window bands are synthetic. [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) · [ODbL data](lighting/footprints.json).
 
 ![Three towers and roof deck at Marina Bay, with simulated perimeter lighting](docs/marina.jpg)
 
-This interactive example uses simulated operations. It sends no commands to building equipment. · 세계 10곳 3D 조명
+This interactive example uses simulated operations. It sends no commands to building equipment. · 세계 9곳 3D 조명
 
-[![3D lighting at 10 sites](docs/campus.jpg)](https://labs.atrn.ai/demo/building-gym/lighting/studio.html)
+[![3D lighting at nine sites](docs/campus.jpg)](https://labs.atrn.ai/demo/building-gym/lighting/studio.html)
 
 ## Quick start
 
