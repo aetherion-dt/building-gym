@@ -10,7 +10,7 @@ html[data-theme=dark]{
 *{box-sizing:border-box}
 body{margin:0;color:var(--ink);background:var(--ground);font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
 body:lang(ko){word-break:keep-all}
-#twin{max-width:1440px;margin:auto;padding:0 max(12px,3%) 28px}
+#twin{max-width:1312px;margin:auto;padding:0 clamp(12px,3vw,36px) 28px}
 #twin :is(h1,h2,p,ul){margin:0}
 #twin h2{font-size:18px;line-height:1.35;letter-spacing:-.02em}
 #twin a{color:var(--key)}

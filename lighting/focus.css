@@ -1,6 +1,6 @@
 
 body.quick main{display:none!important}body:not(.quick) #workspace{display:none}
-#workspace{max-width:1440px;margin:auto;padding:4px max(12px,3%) 14px;display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:14px;align-items:start;background:var(--ground,#f9faf8);height:100dvh;overflow:auto}
+#workspace{max-width:1312px;margin:auto;padding:4px clamp(12px,3vw,36px) 14px;display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:14px;align-items:start;background:var(--ground,#f9faf8);height:100dvh;overflow:auto}
 #workspace *{box-sizing:border-box}#workViz{min-width:0;border-radius:16px;overflow:hidden;background:white;position:sticky;top:0}#workViz canvas{height:calc(100dvh - 30px);min-height:250px}
 #workBox{background:white;border-radius:16px;padding:17px}#workspace button,#workspace select{min-height:44px;font:inherit;font-size:14px;padding:6px 10px;border-radius:10px;border:1px solid #c1d1d6;background:#fff;color:#173746}
 #workspace .qgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}#workspace .qgrid select{display:block;width:100%;margin-top:4px}

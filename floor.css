@@ -13,7 +13,7 @@ html[data-theme=dark]{
 body{margin:0;color:var(--ink);background:var(--ground);font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
 body:lang(ko){word-break:keep-all}
 [hidden]{display:none!important}
-#floorPage{max-width:1440px;margin:auto;padding:10px max(12px,3%) 28px}
+#floorPage{max-width:1312px;margin:auto;padding:10px clamp(12px,3vw,36px) 28px}
 #floorPage :is(h1,h2,h3,p,ol){margin:0}
 #floorPage h2{font-size:18px;line-height:1.35;letter-spacing:-.02em}
 #floorPage h3{font-size:15px;line-height:1.4}

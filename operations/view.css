@@ -16,7 +16,7 @@ small{font-size:13px;font-weight:600;color:var(--muted)}
 summary{cursor:pointer;padding:12px 0;font-weight:650}
 
 /* Bar, margins and title have the same measurements as the shared bar of the other demos. */
-header,main{width:calc(min(100%,1440px) - max(24px,6%));margin:auto}
+header,main{width:min(1240px,100% - clamp(24px,6vw,72px));margin:auto}
 header{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:56px;padding:6px 0 5px;font-weight:650;border-bottom:1px solid var(--line)}
 header :is(select,button){min-height:44px}
 header nav,header .right{display:flex;align-items:center;gap:8px}
