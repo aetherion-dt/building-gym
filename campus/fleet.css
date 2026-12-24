@@ -1,0 +1,67 @@
+/* Lights to check in three buildings. Shares floor.css. */
+.fleet .layout{display:grid;gap:10px;margin-top:10px;grid-template-columns:minmax(300px,356px) minmax(0,1fr);grid-template-rows:auto 1fr;align-items:start}
+.fleet .side{grid-row:1/3}
+.fleet .side .cardHead+.choices{margin-bottom:6px}
+.fleet .side h2{font-size:16px}
+.fleet .choice .val{min-width:5.4em}
+#extra{border-top:1px solid var(--line)}
+#extra summary small{display:block;font-weight:500}
+#extra .conditions{padding-bottom:6px}
+.fleet .day{border:0;margin:0;padding:0}
+#audit .cardHead small{font-size:14px}
+.find{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:4px 0 8px}
+#floorPage .find input{min-width:0;width:100%;min-height:42px;padding:6px 10px;border:1px solid var(--line);border-radius:9px;font:15px system-ui;color:var(--ink);background:var(--paper)}
+.pick{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:10px 16px}
+#list{height:280px}
+#floorPage #list button{display:grid;grid-template-columns:auto auto minmax(0,1fr);align-items:center;gap:0 10px;width:100%;height:56px;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:4px 8px;text-align:left;background:none;color:var(--ink)}
+#floorPage #list button[aria-pressed=true]{background:var(--wash);box-shadow:inset 4px 0 0 var(--key)}
+#list b{font-size:15px}
+#list span{font-weight:500;font-size:14px;line-height:1.35}
+#list em{font-style:normal;font-weight:700;color:var(--key)}
+.tag{font-style:normal;font-size:13px;line-height:22px;min-width:46px;text-align:center;border-radius:6px;padding:0 6px;background:var(--wash);color:var(--soft)}
+#floorPage .u0{background:var(--warn-wash);color:var(--warn)}
+#floorPage .u1{background:#fdf0c9;color:#6a4a00}
+html[data-theme=dark] #floorPage .u1{background:#4b3d14;color:#ffdc8a}
+.pager{display:grid;grid-template-columns:1fr 5em 1fr;align-items:center;text-align:center;gap:8px;margin-top:8px}
+#floorPage#floorPage #detail{background:var(--wash)!important;border-radius:12px;padding:12px 14px;display:grid;gap:8px;align-content:start;min-height:384px}
+#detail .why{font-weight:600;color:var(--ink);line-height:1.45;min-height:2.9em}
+.cells{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cells>div{background:var(--paper);border-radius:9px;padding:6px 11px;font-size:13px;color:var(--soft)}
+.cells b{display:block;font-size:17px;line-height:1.35;color:var(--ink)}
+#detail .note{min-height:4.5em}
+.act{display:flex;flex-wrap:wrap;align-items:center;gap:0 16px}
+#floorPage .act button{flex:1 1 100%}
+.act a{display:inline-flex;align-items:center;min-height:42px;font-size:14px;font-weight:600}
+.fieldView :is(#totals,.side,.result){display:none}
+.fleet.fieldView{max-width:900px!important}
+.fleet.fieldView .layout{grid-template-columns:minmax(0,1fr)}
+@media(max-width:1020px){
+ .fleet .layout{grid-template-columns:minmax(0,1fr);grid-template-rows:none}
+ .fleet .side{grid-row:auto}
+ .fleet #audit{order:-1;scroll-margin-top:150px}
+ #issueNote .nb{display:block}
+}
+@media(min-width:621px) and (max-width:1020px){
+ .fleet .side{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr auto;grid-auto-flow:column;gap:0 24px}
+ .fleet .side #extra{grid-column:1/-1;grid-row:3}
+}
+@media(max-width:700px){
+ .pick{grid-template-columns:minmax(0,1fr)}
+ #floorPage#floorPage #detail{min-height:294px;padding:10px 12px}
+ .cells{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+ .cells>div{padding:6px 7px;font-size:12.5px;letter-spacing:-.03em}
+ .cells b{font-size:15px}
+ #detail .note{min-height:3em}
+ #floorPage #list button{grid-template-columns:auto minmax(0,1fr);align-content:center;gap:1px 9px;height:62px;padding:4px 6px 4px 12px}
+ #list span{grid-column:1/-1;font-size:14px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #list{height:310px}
+ #extra summary small{display:inline;margin-left:6px}
+ #audit .cardHead{flex-wrap:wrap;gap:0}
+ #audit .cardHead small{flex-basis:100%}
+}
+@media(max-width:350px){
+ #floorPage#floorPage #detail{min-height:413px}
+ .cells{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #list span{letter-spacing:-.04em}
+ .fleet .readout small{min-height:3em}
+}

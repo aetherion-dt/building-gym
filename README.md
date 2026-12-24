@@ -101,7 +101,7 @@ This repository owns the adapter. Run `node lighting/sync-ble.cjs ../occupancy-e
 
 ## [3D lighting at 10 sites](https://labs.atrn.ai/demo/building-gym/lighting/studio.html)
 
-Switch between the operating console, TalTech and nine façade studies. Change time and occupancy to compare simulated output. Only TalTech includes room geometry. See [model and image credits](lighting/NOTICE.md). [Try 20,000 simulated fixtures](https://labs.atrn.ai/demo/building-gym/campus/fleet.html) and undo a policy change.
+Switch between the operating console, TalTech and nine façade studies. Change time and occupancy to compare simulated output. Only TalTech includes room geometry. See [model and image credits](lighting/NOTICE.md). [Check 20,000 simulated fixtures](https://labs.atrn.ai/demo/building-gym/campus/fleet.html) in order of effect: people in too little light first, then zones without an occupancy signal, then lights that burn for nobody.
 
 Compare [Tokyo](https://labs.atrn.ai/demo/building-gym/lighting/studio.html?site=tokyo), [Kyoto](https://labs.atrn.ai/demo/building-gym/lighting/studio.html?site=kyoto), [New York](https://labs.atrn.ai/demo/building-gym/lighting/studio.html?site=ny), [Chicago](https://labs.atrn.ai/demo/building-gym/lighting/studio.html?site=chi), [Marina Bay](https://labs.atrn.ai/demo/building-gym/lighting/studio.html?site=sg) and [Raffles City](https://labs.atrn.ai/demo/building-gym/lighting/studio.html?site=sg2). These six models extrude mapped footprints using reported heights and level counts. Window bands are synthetic. [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) · [ODbL data](lighting/footprints.json).
 

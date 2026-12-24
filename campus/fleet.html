@@ -1,104 +1,135 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>동별 조명 비교 · Aetherion</title>
-<style>
-*{box-sizing:border-box}body{margin:auto;max-width:1140px;background:#f3f6f8;color:#162f45;padding:20px;font:16px/1.55 system-ui;font-variant-numeric:tabular-nums;word-break:keep-all}
-header,.line,.tools{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-header{border-bottom:2px solid;padding-bottom:14px}a,small{color:#415e72}h1{font-size:30px;margin:18px 0 4px}h2{font-size:19px;margin:0 0 10px}
-section{background:white;border:1px solid #d5e0e6;border-radius:14px;padding:20px;margin:14px 0}
-button,input,select{font:inherit;color:inherit;background:white;border:1px solid #94aaba;border-radius:8px;padding:10px;min-height:48px;max-width:100%}
-button{cursor:pointer;font-weight:600}button:disabled{cursor:default;opacity:.6}label{font-size:14px;flex:1;min-width:120px}select,input{display:block;width:100%;font-size:16px}
-.primary{background:#00675e;color:white;border-color:#00675e}
-strong{display:block;font-size:32px;letter-spacing:-.04em}p{margin:8px 0}
-.track{height:12px;background:#edf1f4;margin:5px 0 10px}.track i{height:100%;display:block;background:#64788a}.track:last-child i{background:#008274}
-.grid{display:grid;grid-template-columns:1.3fr 1fr;gap:16px}
-#list button{display:flex;width:100%;justify-content:space-between;align-items:center;border:0;border-radius:0;border-bottom:1px solid #dce3e7;font-size:15px}
-#list button[aria-pressed=true]{background:#e3f4ef;border-left:4px solid #007165}
-#msg{color:#00675e;font-weight:600}#detail{background:#edf4f8;padding:16px;border-radius:10px;align-self:start}
-#actions{display:flex;gap:8px;margin-top:10px}#actions button{flex:auto}
-:focus-visible{outline:3px solid #206bd4;outline-offset:2px}
-@media(max-width:740px){body{padding:12px}section{padding:14px}.grid{display:block}h1{font-size:24px}strong{font-size:26px}.tools{display:grid;grid-template-columns:1fr 1fr}#detail{margin-top:12px}#actions{position:sticky;bottom:0;background:white;padding:6px 0}}
-
-.sitePaths{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
-.sitePaths a{display:flex;flex-direction:column;justify-content:center;min-height:54px;padding:9px 12px;background:#e6eff4;color:#153d57;text-decoration:none;border-radius:8px;font:650 15px/1.45 system-ui}
-.sitePaths a.bim{background:#075552;color:white}
-.sitePaths a:hover{text-decoration:underline}
-.sitePaths a:focus-visible{outline:3px solid #1369de;outline-offset:2px}
-.sitePaths span{font:13px/1.5 system-ui}
-body.user .sitePaths{display:none}
-@media(max-width:520px){.sitePaths a{font-size:14px;padding:8px}.sitePaths span{font-size:12px}}
-
-#panel:not([hidden]){display:grid;grid-template-columns:minmax(0,1.25fr) minmax(324px,1fr);gap:12px 26px;align-items:start}
-.result{grid-area:1/1/3/2;align-self:center;min-width:0}
-.settings,#actions{grid-column:2}
-.settings .tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-.settings label{min-width:0;color:#425a6a}
-.settings select{color:#132e42}
-#actions{position:static;padding:0;margin:0;align-self:end}
-#actions button{flex:1;min-height:50px;font-weight:650}
-#extra{margin-top:10px;border-top:1px solid #dbe4e8}
-summary{min-height:46px;padding:11px 0;cursor:pointer;font-size:14px;font-weight:650}
-#conditions{font-size:13px;font-weight:400;color:#455e70}
-#scope{margin:0 0 8px;color:#435c6f;font-size:14px}
-#msg{background:#e7f5f1;padding:10px;border-radius:7px;font-size:15px}
-#bars .line{font-size:15px;gap:4px}
-.track{border-radius:3px;overflow:hidden}
-@media(max-width:759px){
- #panel:not([hidden]){grid-template-columns:100%;gap:8px}
- .settings,.result,#actions{grid-area:auto}
- #extra{margin-top:6px}
- #panel{padding:12px}
- #bars strong{font-size:24px}
- #scope{margin-bottom:4px}
- #msg{padding:8px;font-size:14px}
- #actions button{padding:6px}
- .settings select{padding:6px}
-}
-@media(max-width:759px) and (max-height:690px){
- body{padding:8px}
- header{font-size:13px;padding-bottom:5px}
- .sitePaths{margin:5px 0}
- .sitePaths a{padding:4px 6px;min-height:44px;font-size:13px}
- .sitePaths span{font-size:11px}
- h1{font-size:20px;margin:3px 0}
- body>small{font-size:12px}
- #panel{margin:6px 0;padding:8px}
- #panel:not([hidden]){gap:4px}
- #scope,#msg{font-size:12px}
- .track{height:8px;margin:2px 0 6px}
- #bars strong{font-size:21px}
- #conditions{font-size:11px}
-}
-header{border:0;font-size:14px;padding-bottom:0}
-.sitePaths{display:flex;flex-wrap:wrap;margin:4px 0 14px;gap:16px}
-.sitePaths a,.sitePaths a.bim{padding:0;background:none;color:#466074;font:550 14px system-ui;min-height:44px}
-.sitePaths a span{display:none}
-h1{letter-spacing:-.04em;margin-top:4px}
-#panel{border:0;box-shadow:0 3px 16px #21374b08;padding:20px}
-#msg{background:none;padding:0;color:#465c6d;font-weight:550}
-#msg b{display:block;font-size:clamp(28px,4vw,40px);line-height:1.3;color:#007465;letter-spacing:-.04em;margin:3px 0 16px}
-#msg b.rise{color:#a04317}
-#bars strong{font-size:16px}
-#bars .track{height:7px}
-#scope{font-size:13px;line-height:1.6;margin-top:12px}
-#actions #undo{background:#f0f4f7;border:0;color:#3c5267;flex:.6}
-#actions #apply{flex:1.4}#actions #apply:disabled{background:#e6efed;color:#2c5b54}#actions #apply:disabled+#undo{background:#086454;color:white}
-#dayProfile summary{font-size:14px;color:#256155}
-@media(max-width:759px){.result{order:-1}#panel{padding:16px}#msg{font-size:14px}#actions button{padding-inline:5px}#extra summary{font-size:14px}}
-</style>
-<header><b>Aetherion　/　조명 운영</b><small>가상 단지 · A / B / C</small></header><div class="sitePaths" role="navigation" aria-label="조명 실험 이동"><a href="index.html?role=desk">조명 관리실 →<span>가상 단일 건물</span></a><a class="bim" href="../lighting/studio.html">TalTech BIM 3D →<span>실건물 형상 · 가상 조명</span></a></div>
-<h1>조명 전력 비교</h1><small>가상 단지 · 실제 조명은 바뀌지 않습니다</small>
-<section id="panel">
-<div class="settings"><div class="tools">
-<label>적용 범위<select id="building"><option value="all">전체 동</option><option>A</option><option>B</option><option>C</option></select></label><label>비교 정책<select id="policy"><option value="smart">재실 + 일광</option><option value="presence">재실만</option></select></label></div>
-<details id="extra"><summary>세부 조건 <span id="conditions"></span></summary><div class="tools">
-<label>구역 용도<select id="kind"><option value="all">전체 구역</option><option value="office">업무 공간</option><option value="meeting">회의실</option></select></label><label>날씨<select id="weather"><option>맑음</option><option>흐림</option></select></label><label>시각<select id="hour"></select></label><label>재실 신호<select id="missing"><option>일부 누락</option><option>모두 정상</option></select></label></div></details></div>
-<div class="result"><div id="msg" role="status"></div><div id="bars"></div><p id="scope"></p></div>
-<div id="actions"><button class="primary" id="apply">모의 적용</button><button id="undo">비교 초기화</button></div>
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>3개 동 조명 점검 · Aetherion</title>
+<link rel="stylesheet" href="../floor.css"><link rel="stylesheet" href="fleet.css">
+<main id="floorPage" class="fleet" translate="no">
+<div class="titleRow"><div><h1 id="title" data-en="Lights to check in three buildings" data-ja="3棟の照明点検">3개 동 조명 점검</h1><p id="lead" data-en="Virtual campus, 20,000 lights · no real light is switched" data-ja="仮想キャンパス2万灯 · 実際の照明は変わりません">가상 단지 2만 등 · 실제 조명은 바뀌지 않습니다</p></div></div>
+<div id="totals" class="readout">
+ <div><small data-en="Electricity a day" data-ja="1日の電力量">하루 전력량</small><strong id="kwh"></strong><span id="diff"></span></div>
+ <div><small id="nowLabel"></small><strong id="kw"></strong><span id="nowNote"></span></div>
+ <div><small data-en="Zones to check" data-ja="点検する区画">점검할 구역</small><strong id="issues"></strong><span id="issueNote"></span></div>
+</div>
+<div class="layout">
+<section class="box side">
+ <div class="cardHead"><h2 data-en="Building" data-ja="建物">건물</h2><small data-en="Electricity a day" data-ja="1日の電力量">하루 전력량</small></div>
+ <div id="building" class="choices" role="radiogroup"></div>
+ <div class="cardHead"><h2 data-en="Lighting policy" data-ja="照明方式">조명 정책</h2></div>
+ <div id="policy" class="choices" role="radiogroup"></div>
+ <details id="extra"><summary><span><span data-en="More conditions" data-ja="詳細条件">세부 조건</span><small id="conditions"></small></span></summary><div class="conditions">
+  <label><span data-en="Zone use" data-ja="区画の用途">구역 용도</span><select id="kind"><option value="all" data-en="All zones" data-ja="すべて">전체 구역</option><option value="office" data-en="Offices" data-ja="執務室">업무 공간</option><option value="meeting" data-en="Meeting rooms" data-ja="会議室">회의실</option></select></label>
+  <label><span data-en="Weather" data-ja="天気">날씨</span><select id="weather"><option value="sun" data-en="Clear" data-ja="晴れ">맑음</option><option value="cloud" data-en="Cloudy" data-ja="曇り">흐림</option></select></label>
+  <label class="across"><span data-en="Occupancy signal" data-ja="在室信号">재실 신호</span><select id="missing"><option value="some" data-en="Some missing" data-ja="一部欠測">일부 누락</option><option value="none" data-en="All online" data-ja="すべて正常">모두 정상</option></select></label>
+ </div></details>
 </section>
-<section id="audit"><h2>구역별 장애 추적</h2>
-<div class="tools"><label>동·층·구역 검색<input id="query" type="search" placeholder="예: C-48 또는 A-01-03"></label>
-<label>점검 대상<select id="filter"><option value="issue">미해결 전체</option><option value="new">미확인 장애</option><option value="offline">통신 장애</option><option value="missing">재실 누락</option><option value="all">전체 구역</option></select></label></div>
-<p id="count" role="status"></p><div class="grid"><div><div id="list"></div><div class="line"><button id="prev">이전</button><small id="page"></small><button id="more">다음</button></div></div>
-<div id="detail" tabindex="-1"></div></div></section>
-<details><summary>합성 조건 및 계산 기준</summary>동별 20·32·48층, 층마다 업무 12구역(13등 2곳, 12등 10곳)과 회의실 6구역(각 9등)입니다. 30 W 등기구의 출력에 비례한 순간 전력을 합산합니다. 예약은 07–22시 점등합니다. 재실 시 일광 정책은 85%에서 창가 거리·날씨·시각에 따른 보정값을 빼고 최소 15%를 유지합니다. 재실만 적용하면 100%입니다. 빈 구역은 소등하고 재실 누락 시 100%, 통신 장애 등은 두 안 모두 60% 고정입니다. 모의 적용은 비교안 선택 상태만 유지하며 실제 권한 확인이나 제어는 없습니다.</details>
-<script src="fleet.js"></script><script src="fleet-ui.js"></script></html>
+<section class="box result"><div id="day"></div></section>
+<section class="box" id="audit">
+ <div class="cardHead"><h2 data-en="Which zones first?" data-ja="どこから点検する？">어디부터 점검할까요?</h2><small id="count" role="status"></small></div>
+ <div class="find">
+  <select id="filter"><option value="issue" data-en="All zones to check" data-ja="点検する区画すべて">점검할 구역 전체</option><option value="new" data-en="Not checked yet" data-ja="未確認のみ">아직 확인 안 한 구역</option><option value="offline" data-en="Light offline" data-ja="通信断の照明">통신 끊긴 조명</option><option value="missing" data-en="No occupancy signal" data-ja="在室信号なし">재실 신호 없음</option><option value="all" data-en="Every zone" data-ja="全区画">모든 구역</option></select>
+  <input id="query" type="search">
+ </div>
+ <div class="pick"><div><div id="list"></div><div class="pager"><button id="prev"></button><small id="page"></small><button id="more"></button></div></div>
+ <div id="detail" tabindex="-1"></div></div>
+</section>
+</div>
+<div class="ls-note"><a id="desk" href="index.html?role=desk" data-en="Running cost and brightness requests →" data-ja="運営費と明るさの依頼 →">운영비와 밝기 요청 →</a> <a href="../lighting/index.html" data-en="Compare policies in one building →" data-ja="1棟で方式を比べる →">한 건물에서 정책 비교 →</a> <a href="../lighting/studio.html" data-en="Real buildings in 3D →" data-ja="実在の建物を3Dで見る →">실제 건물 3D →</a></div>
+<div class="foot"><details><summary data-en="How it is calculated" data-ja="計算の条件">계산 조건</summary>
+<p data-en="Building A has 20 floors, B 32 and C 48. Each floor has 12 office zones (two with 13 lights, ten with 12) and 6 meeting rooms with 9 lights each. Power is proportional to the output of 30 W lights, and each hourly value holds for one hour. Weather stays the same all day." data-ja="A棟は20階、B棟は32階、C棟は48階です。各階に執務区画が12（13灯が2、12灯が10）、9灯の会議室が6つあります。電力は30 Wの照明の出力に比例し、各時刻の値が1時間続くとします。天気は1日中同じです。">A동은 20층, B동은 32층, C동은 48층입니다. 층마다 업무 구역 12곳(13등 2곳, 12등 10곳)과 9등짜리 회의실 6곳이 있습니다. 전력은 30 W 조명의 출력에 비례하고, 시각별 값이 1시간 동안 이어진다고 봅니다. 날씨는 하루 내내 같습니다.</p>
+<p data-en="The schedule keeps every light on from 07:00 to 22:00. Occupancy + daylight runs occupied zones at 85% less daylight, never below 15%. Occupancy only runs them at 100%. Vacant zones are off. Without an occupancy signal the lights stay at 100%. A light that lost contact stays at 60% under every policy." data-ja="時間指定は07–22時に全灯をつけます。在室＋昼光は、人がいる区画を85%から昼光分を引いた明るさにし、15%を下回りません。在室のみでは100%です。不在の区画は消灯します。在室信号がないと100%のまま保ちます。通信が切れた照明はどの方式でも60%で止まります。">시간 예약은 07–22시에 모든 조명을 켭니다. 재실 + 일광은 사람이 있는 구역을 85%에서 자연광만큼 뺀 밝기로 켜고 15% 아래로는 낮추지 않습니다. 재실만은 100%로 켭니다. 빈 구역은 끕니다. 재실 신호가 없으면 100%로 켜 둡니다. 통신이 끊긴 조명은 어느 정책에서나 60%에 멈춥니다.</p></details></div>
+</main>
+<script src="../floor.js"></script><script src="fleet.js"></script><script src="fleet-view.js"></script>
+<script>
+const $=id=>document.getElementById(id)
+const {say,n,power,energy,policies,lang}=Floor
+if(lang!=='ko')document.querySelectorAll('[data-en]').forEach(e=>{e.textContent=e.dataset[lang]})
+const params=new URLSearchParams(location.search),field=params.get('view')==='field',checked=new Set()
+const names={schedule:policies.schedule,smart:policies.smart,presence:say('재실만','Occupancy only','在室のみ')}
+const towers={all:say('전체','All','すべて'),A:say('A동 · 20층','A · 20 floors','A棟 · 20階'),B:say('B동 · 32층','B · 32 floors','B棟 · 32階'),C:say('C동 · 48층','C · 48 floors','C棟 · 48階')}
+const row=(group,value,label)=>'<label class="choice'+(value==='schedule'?' fixed':'')+'">'+(value==='schedule'?'':'<input type="radio" name="'+group+'" value="'+value+'">')+'<b>'+label+'</b><span class="val"></span><em></em><span class="bar"><i></i></span></label>'
+$('building').innerHTML=Object.entries(towers).map(([value,label])=>row('building',value,label)).join('')
+$('policy').innerHTML=['schedule','presence','smart'].map(value=>row('policy',value,names[value])).join('')
+$('building').ariaLabel=say('건물','Building','建物');$('policy').ariaLabel=say('조명 정책','Lighting policy','照明方式')
+$('filter').ariaLabel=say('보여 줄 구역','Zones to show','表示する区画');$('query').ariaLabel=$('query').placeholder=say('구역 번호 · 예: C-48','Zone number, e.g. C-48','区画番号 · 例: C-48')
+$('prev').textContent=say('이전','Previous','前へ');$('more').textContent=say('다음','Next','次へ')
+const chosen=group=>document.querySelector('[name='+group+']:checked').value
+const pickRadio=(group,value)=>{document.querySelector('[name='+group+'][value='+value+']').checked=true}
+pickRadio('building','all');pickRadio('policy','smart')
+const drawDay=Floor.day($('day'),()=>draw())
+let week,key,data,items=[],page=0,open=0
+function fill(group,value,kwh,share,width){
+ const box=group==='policy'&&value==='schedule'?$('policy').firstElementChild:document.querySelector('[name='+group+'][value='+value+']').parentElement
+ box.querySelector('.val').textContent=energy(kwh);box.querySelector('em').textContent=share;box.querySelector('i').style.setProperty('--w',width+'%')
+}
+function draw(){
+ const building=chosen('building'),policy=chosen('policy'),hour=+$('hour').value
+ const conditions={kind:$('kind').value,cloud:$('weather').value==='cloud',missing:$('missing').value==='some'}
+ if(key!==JSON.stringify(conditions)){key=JSON.stringify(conditions);week=Fleet.day(conditions)}
+ data=campus({...conditions,building,policy,hour})
+ const hours=week[policy][building],sum=(b,p,k)=>Fleet.total(week[p][b],k),before=Fleet.total(hours,0),after=Fleet.total(hours,1)
+ $('kwh').textContent=energy(after)
+ $('diff').textContent=say('예약보다 ','vs schedule ','時間指定比 ')+Fleet.less(after,before)
+ $('nowLabel').textContent=say(hour+'시 전력','Power at '+hour+':00',hour+'時の電力')
+ $('kw').textContent=power(hours[hour][1])
+ $('nowNote').textContent=say('예약이면 ','Schedule ','時間指定なら ')+power(hours[hour][0])
+ const issues=data.rows.filter(r=>Fleet.urgency(r)<3).length
+ $('issues').textContent=n(issues)+say('곳','','区画')
+ $('issueNote').innerHTML=Floor.checks({offline:data.faults,unknown:data.unknown})
+ Fleet.buildings.forEach(b=>fill('building',b,sum(b,policy,1),Fleet.less(sum(b,policy,1),sum(b,policy,0)),100*sum(b,policy,1)/Math.max(1,sum('all',policy,1))))
+ const base=sum(building,'smart',0)
+ fill('policy','schedule',base,say('기준','Base','基準'),100)
+ for(const p of ['smart','presence'])fill('policy',p,sum(building,p,1),Fleet.less(sum(building,p,1),base),100*Math.min(1,sum(building,p,1)/base))
+ $('conditions').textContent=['kind','weather','missing'].map(id=>$(id).selectedOptions[0].textContent).join(' · ')
+ drawDay(hours,names[policy])
+ list(true)
+}
+function list(keep){
+ const query=$('query').value.trim().toUpperCase(),mode=$('filter').value
+ const rows=data.rows.filter(r=>r.id.includes(query)&&(mode==='all'||(mode==='offline'?r.failed.length:mode==='missing'?r.people===null:Fleet.urgency(r)<3&&(mode==='issue'||!checked.has(r.id)))))
+ items=mode==='all'?rows:Fleet.order(rows)
+ if(!keep)page=open=0
+ page=Math.min(page,Math.max(0,Math.ceil(items.length/5)-1))
+ show()
+}
+function show(){
+ const rows=items.slice(5*page,5*page+5)
+ open=Math.min(open,Math.max(0,rows.length-1))
+ $('count').textContent=items.length?say(`${n(items.length)}곳 · ${$('hour').value}시 · ${$('filter').value==='all'?'번호 순':'급한 순'}`,`${n(items.length)} zones at ${$('hour').value}:00, ${$('filter').value==='all'?'by number':'most urgent first'}`,`${n(items.length)}区画 · ${$('hour').value}時 · ${$('filter').value==='all'?'番号順':'急ぐ順'}`):say('맞는 구역이 없습니다','No matching zone','該当する区画がありません')
+ $('list').innerHTML=rows.map((r,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===open}"><i class="tag u${Fleet.urgency(r)}">${Fleet.tags[Fleet.urgency(r)]}</i><b>${r.id}</b><span>${checked.has(r.id)?'<em>'+say('확인함','Checked','確認済み')+'</em> ':''}${Fleet.reason(r)}</span></button>`).join('')
+ $('prev').disabled=!page;$('more').disabled=5*page+5>=items.length
+ $('page').textContent=items.length?page+1+' / '+Math.ceil(items.length/5):'—'
+ detail(rows[open])
+}
+function detail(r){
+ $('detail').innerHTML=''
+ if(!r)return
+ const floor=data.rows.filter(z=>z.b===r.b&&z.f===r.f),watts=k=>n(floor.reduce((sum,z)=>sum+z[k],0))+' W',level=r.id.slice(0,4)
+ const cell=(label,value)=>'<div>'+label+'<b>'+value+'</b></div>'
+ $('detail').innerHTML='<h3>'+r.id+' · '+(r.meeting?say('회의실','Meeting room','会議室'):say('업무 공간','Office','執務室'))+'</h3><p class="why">'+Fleet.reason(r)+'</p><div class="cells">'
+  +cell(say('재실','People','在室'),r.people===null?say('미상','Unknown','不明'):say(r.people+'명',r.people,r.people+'人'))
+  +cell(say('계획 밝기','Plan','計画'),r.level+'%')
+  +cell(say('자연광','Daylight','昼光'),r.sun+say('%p',' pts','pt'))
+  +cell(say('구역 전력','Power','電力'),n(r.after)+' W')
+  +'</div><p class="note">'+(r.failed.length?say(`통신이 끊긴 조명: ${r.count}등 중 ${r.failed.join(', ')}번`,`Light offline: no. ${r.failed.join(', ')} of ${r.count}`,`通信断の照明: ${r.count}灯のうち${r.failed.join(', ')}番`):say('조명 통신은 모두 정상입니다.','All lights answer.','照明の通信はすべて正常です。'))
+  +'<br>'+say(`${r.b}동 ${r.f}층 전체 `,`Building ${r.b}, floor ${r.f}: `,`${r.b}棟${r.f}階の合計 `)+watts('after')+say(` · 예약이면 ${watts('before')}`,`, schedule ${watts('before')}`,` · 時間指定なら${watts('before')}`)+'</p><div class="act"><button type="button" id="mark"></button>'
+  +'<a href="https://labs.atrn.ai/demo/occupancy-engine/campus/scale.html?role=desk&amp;level='+level+'" target="_blank" rel="noopener">'+say('이 층의 재실 ↗','People on this floor ↗','この階の在室 ↗')+'</a><a href="https://labs.atrn.ai/demo/room-intelligence/campus/campus.html?role=desk&amp;level='+level+'" target="_blank" rel="noopener">'+say('이 층의 회의실 ↗','Rooms on this floor ↗','この階の会議室 ↗')+'</a></div>'
+ const mark=$('mark')
+ mark.disabled=Fleet.urgency(r)===3
+ mark.textContent=checked.has(r.id)?say('확인 표시 지우기','Clear the mark','確認の印を消す'):say('확인함으로 표시','Mark as checked','確認済みにする')
+ mark.onclick=()=>{checked.has(r.id)?checked.delete(r.id):checked.add(r.id);if($('filter').value==='new'){list(true);$('filter').focus({preventScroll:true})}else{show();$('mark').focus({preventScroll:true})}}
+}
+$('list').onclick=e=>{const button=e.target.closest('button');if(button){open=+button.dataset.i;show();$('list').children[open].focus({preventScroll:true})}}
+$('prev').onclick=()=>{page--;open=0;show()}
+$('more').onclick=()=>{page++;open=0;show()}
+$('query').oninput=$('filter').onchange=()=>list()
+for(const id of ['building','policy','kind','weather','missing'])$(id).addEventListener('change',draw)
+$('hour').value=14
+if(field){
+ $('floorPage').classList.add('fieldView')
+ $('title').textContent=say('현장 장애 조회','Look up faults on site','現場の障害検索')
+ $('lead').textContent=say('가상 단지 · 14시 기준','Virtual campus at 14:00','仮想キャンパス · 14時時点')
+ $('desk').href='index.html?role=field';$('desk').textContent=say('한 건씩 점검하기 →','Check one request →','1件ずつ点検 →')
+}
+const level=params.get('level')||''
+const linked=!field&&/^[ABC]-[0-9]{2}$/.test(level)&&+level.slice(2)>0&&+level.slice(2)<={A:20,B:32,C:48}[level[0]]
+if(linked){$('query').value=level+'-';$('filter').value='all'}
+draw()
+if(linked)requestAnimationFrame(()=>$('audit').scrollIntoView())
+</script></html>
