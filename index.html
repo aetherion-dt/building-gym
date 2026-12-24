@@ -20,6 +20,7 @@
    <label class="across"><span data-ko="온도 신호" data-ja="温度信号">Temperature signal</span><select id="temperature"><option value="online" data-ko="정상" data-ja="正常">Online</option><option value="morning" data-ko="매일 05–11시 끊김" data-ja="毎日05–11時に途絶">Lost 05–11 daily</option><option value="offline" data-ko="계속 끊김" data-ja="ずっと途絶">Offline</option></select></label>
    <label class="across"><span data-ko="모의 일주일 번호 · 바꾸면 날씨와 출퇴근 시각이 달라집니다" data-ja="模擬週の番号 · 変えると天気と出退勤の時刻が変わります">Simulated week number · changes the weather and working hours</span><input id="seed" type="number" min="0" max="4294967295" required value="42"></label>
   </div>
+  <label class="toggle"><input type="checkbox" id="air"><span data-ko="사무실 그림의 바람 움직이기" data-ja="図の気流を動かす">Move the air in the drawing</span></label>
   <p id="signalNote" class="note"></p>
  </details>
 </section>
@@ -140,8 +141,12 @@ $('week').onclick=e=>{const at=[...$('week').children].indexOf(e.target.closest(
 $('dayChart').onclick=e=>{const box=$('dayChart').getBoundingClientRect();$('hour').value=Math.floor(24*(e.clientX-box.left)/box.width);hourly()}
 $('hour').oninput=hourly
 for(const id of fields)$(id).oninput=draw
+const air=()=>view?.airflow($('air').checked),still=()=>{$('air').checked=!reduced.matches;air()}
+$('air').onchange=air
+reduced.addEventListener('change',still)
+$('air').parentElement.hidden=!view
 for(const event of ['pointerdown','keydown'])document.addEventListener(event,e=>{if(timer&&e.isTrusted&&e.target!==$('playWeek'))pause()},true)
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&timer)pause()})
 new ResizeObserver(hourly).observe($('dayChart'))
-label();draw()
+label();draw();still()
 </script></html>

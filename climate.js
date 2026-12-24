@@ -79,6 +79,8 @@
   policies(run).forEach(policy=>hours.forEach(j=>{
    if(uncomfortable(run,policy,from+j))s+=`<circle class="miss" cx="${((j+.5)*u).toFixed(1)}" cy="${y(policy.trace[from+j].temp).toFixed(1)}" r="4"/>`
   }))
+  const lost=hours.find(j=>run.inputs[from+j].reading===null||run.inputs[from+j].tempMissing)
+  if(lost!==undefined)s+=word(Math.max(52,Math.min(lost*u+2,w-90)),20,say('신호 끊김','Signal lost','信号断'),'axis')
   return s+[20,24].map(t=>word(2,y(t)-4,t+'\u00a0°C','axis')).join('')
  }
  // One small pair of bars per day: the whole week at a glance.

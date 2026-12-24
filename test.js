@@ -60,6 +60,8 @@ for(const lang of ['ko','en','ja']){
     for(let day=0;day<7;day++)for(const width of [280,900]){
       const drawing=Climate.chart(run,day,20,width,140)
       assert.doesNotMatch(drawing,/NaN|Infinity|undefined/)
+      // A day with a lost signal says so in words, not only by color.
+      assert.equal(/신호 끊김|Signal lost|信号断/.test(drawing),drawing.includes('class="lost"'))
       dots+=drawing.split('class="miss"').length-1
     }
     assert.equal(dots,2*(bad[0]+bad[1]))
@@ -177,3 +179,8 @@ for(const presenceFirst of [true,false]){
   assert.equal(sunday.heat,0) // Empty Sunday, setback restored
   console.log(p+' presence / '+t+' temperature',totals)
 }
+
+// Visitors who ask for less motion see still air until they switch it on.
+const home=require('node:fs').readFileSync(require('node:path').join(__dirname,'index.html'),'utf8')
+assert(home.includes('id="air"')&&home.includes("$('air').checked=!reduced.matches"))
+console.log('Reduced motion check passed')

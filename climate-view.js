@@ -67,7 +67,7 @@
  window.officeView=(host,names)=>{
   const view=window.createSpatial?.(host,{lang,title:say('두 사무실 단면','Cutaway of the two offices','2室の断面'),target:[0,2.5,1.95],yaw:-9,pitch:30,span:[14.2,7.5],distance:31,panLimit:8,aspect:2.05,mobileAspect:1.75})
   if(!view)return null
-  let rows,person,states,phase=0,last=0,frame,visible=false,moving=true
+  let rows,person,states,phase=0,last=0,frame,visible=false,moving=false
   const draw=()=>view.draw(g=>rows.forEach((row,i)=>office(g,i,row,person,phase,names[i],states[i])))
   function tick(now){
    if(now-last>=65){phase=(now/540)%1;last=now;draw()}
