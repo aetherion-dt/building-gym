@@ -71,6 +71,47 @@ test('units, decimal commas and title rows are not misread',()=>{
  same([...new Set(whole.rows.map(r=>r.kw))].sort((a,b)=>a-b),[20,1500]);assert.equal(whole.unit,'')
  assert.equal(own.readMeterFile(files.Wh).unit,'Wh')
 })
+test('a thousands comma is never read as a decimal comma',()=>{
+ const base=t=>{const d=new Date(t),h=d.getUTCHours();return d.getUTCDay()%6&&h>=8&&h<18?1905:366},dash=([y,m,d,h,i])=>`${y}-${m}-${d} ${h}:${i}`
+ const expected=own.readMeterFile(plainLines(28,60,base)).rows.map(r=>[r.stamp,r.kw]),table=(mark,write)=>'일시'+mark+'전력(kW)\n'+lines(28,60,(p,v)=>dash(p)+mark+write(v),base)
+ for(const [mark,write] of [[';',v=>v.toLocaleString('en')],[';',v=>v.toLocaleString('de')],['\t',v=>v.toLocaleString('en')],[',',v=>`"${v.toLocaleString('en')}"`],[';',v=>v.toFixed(3).replace('.',',')]])same(own.readMeterFile(table(mark,write)).rows.map(r=>[r.stamp,r.kw]),expected)
+ // Figures below ten with three decimals show themselves by a leading zero, in any line of the file.
+ same([...new Set(own.readMeterFile(table(';',v=>v>999?'1,905':'0,366')).rows.map(r=>r.kw))],[.366,1.905])
+ // Nothing in the file tells 1,905 from 1.905, or the comma split the number in two.
+ same(code(table(';',v=>v>999?'2,905':'1,366'),'comma'),{text:'1,366'})
+ same(code(table(',',v=>v.toLocaleString('en')),'split'),{line:10,text:'2026-06-01 08:00,1,905'})
+ // An empty or written cell after the last heading is no thousand.
+ same(own.readMeterFile(table(',',v=>v+',')).rows.length,28*24);same(own.readMeterFile(table(',',v=>v+',ok')).rows.length,28*24)
+})
+test('the load is told from limits, forecasts and peaks, and two loads are refused',()=>{
+ const dash=([y,m,d,h,i])=>`${y}-${m}-${d} ${h}:${i}`,table=(names,write)=>'일시,'+names+'\n'+lines(28,60,(p,v)=>dash(p)+','+write(v))
+ const expected=own.readMeterFile(plainLines(28)).rows.map(r=>[r.stamp,r.kw])
+ for(const [names,write,taken] of [
+  ['목표전력(kW),현재전력(kW),예측전력(kW)',v=>`900,${v},${v*1.1}`,'현재전력(kW)'],
+  ['계약전력(kW),사용전력량(kWh),현재전력(kW)',v=>`1000,${v},${v}`,'현재전력(kW)'],
+  ['사용량(kWh),최대수요(kW),무효전력(지상)',v=>`${v},${v*1.3},1`,'사용량(kWh)'],
+  ['Limit kW,Main kW',v=>`500,${v}`,'Main kW'],
+  ['Rated kW,Main kW',v=>`500,${v}`,'Main kW'],
+  ['최대수요(kW)',v=>v,'최대수요(kW)']
+ ]){const file=own.readMeterFile(table(names,write));same([names,file.name,file.rows.map(r=>[r.stamp,r.kw])],[names,taken,expected])}
+ same(code(table('동관(kW),서관(kW)',v=>`${v},${v+1}`),'several'),{names:['동관(kW)','서관(kW)']})
+ same(code(table('목표전력(kW)',()=>900),'flat'),{text:'목표전력(kW)'})
+})
+test('hours in columns are named as the reason',()=>{
+ const hours=Array.from({length:24},(_,h)=>h),days=write=>Array.from({length:30},(_,d)=>`2026-09-${pad(d+1)},`+hours.map(write).join(',')).join('\n')
+ for(const [head,write] of [[hours.map(h=>h+1+'시').join(','),h=>h+.5],[hours.map(h=>h+1+'시').join(','),h=>h+10],[hours.map(h=>pad(h)+':00').join(','),h=>h+.5]])same(code('일자,'+head+'\n'+days(write),'wide').names.length,24)
+})
+test('01:00 to 24:00 names the end of each hour',()=>{
+ const expected=own.readMeterFile(plainLines(28)).rows.map(r=>[r.stamp,r.kw]),r=own.readMeterFile('일자,시간,전력(kW)\n'+lines(28,60,([y,m,d,h],v)=>`${y}-${m}-${d},${+h+1},${v}`))
+ same(r.rows.map(r=>[r.stamp,r.kw]),expected)
+ const quarter=own.readMeterFile('일자,시간,사용량(kWh)\n'+lines(28,15,([y,m,d,h,i],v)=>{const at=+h*60+ +i+15;return `${y}-${m}-${d},${pad(Math.floor(at/60))}:${pad(at%60)},${v/4}`}))
+ same(quarter.rows.map(r=>[r.stamp,r.kw]),expected)
+})
+test('a day or more of zeros is pointed out',()=>{
+ const off=Date.UTC(2026,5,20),write=([y,m,d,h,i],v)=>`${y}-${m}-${d} ${h}:${i},${v}`
+ const read=length=>own.readMeterFile('time,kW\n'+lines(40,60,write,t=>t>=off&&t<off+length*36e5?0:5+new Date(t).getUTCHours())).zeros
+ same(read(72),{hours:72,from:'2026-06-20T00'});same(read(0),{hours:0})
+})
 test('several meters in one file are refused, not averaged',()=>{
  code('time,meter,kW\n'+lines(30,60,([y,m,d,h,i],v)=>['A','B'].map((id,k)=>`${y}-${m}-${d} ${h}:${i},${id},${v*(k+1)}`).join('\n')),'repeat')
 })
@@ -102,7 +143,7 @@ test('a wrong file is refused with its reason',()=>{
  code('time,kW\n'+lines(60,60,([y,m,d,h,i],v)=>`${y}-${m}-${d} ${h}:${i},${v}`).split('\n').filter((_,i)=>i<72||i>1390).join('\n'),'sparse')
 })
 test('every refusal is explained in the reader’s language',()=>{
- const detail={line:3,text:'abc',names:['north','south'],hours:24,days:20},codes=['size','excel','columns','time','clock','power','order','interval','counter','repeat','short','sparse','zero']
+ const detail={line:3,text:'abc',names:['north','south'],hours:24,days:20},codes=['size','excel','columns','time','clock','power','several','flat','wide','comma','split','order','interval','counter','repeat','short','sparse','zero']
  for(const lang of ['en','ko','ja']){
   const {problemText}=load(lang),messages=codes.map(c=>problemText({code:c,detail}))
   assert.equal(new Set(messages).size,codes.length)
