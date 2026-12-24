@@ -41,7 +41,7 @@ body{margin:0;color:var(--ink);background:var(--ground);font:15px/1.5 system-ui,
 #twin .layout{display:grid;grid-template-columns:minmax(0,1fr) 364px;grid-template-rows:auto auto 1fr;gap:10px;align-items:start}
 #twin :is(.sceneCard,.readout,.timeCard){grid-column:1;min-width:0}
 #twin .panel{grid-column:2;grid-row:1/4;align-self:stretch;min-width:0;padding:14px;display:flex;flex-direction:column;gap:12px}
-#twin .sceneCard{overflow:hidden}
+#twin .sceneCard{overflow:hidden;container-type:inline-size}
 .sceneBar{display:flex;align-items:center;gap:8px 16px;padding:8px 10px}
 #views{display:flex;gap:3px;background:var(--wash);border-radius:11px;padding:3px}
 #twin #views button{border-color:transparent;background:transparent;min-height:40px;white-space:nowrap}
@@ -51,6 +51,8 @@ body{margin:0;color:var(--ink);background:var(--ground);font:15px/1.5 system-ui,
 #legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 #legend .sunScale{width:64px;background:linear-gradient(90deg,#243f5a,#ffca4e)}
 #twin #mapMode{white-space:nowrap}
+/* The color key moves to its own row before it can push the map button out of the card. */
+@media(min-width:700px){@container (max-width:860px){.sceneBar{flex-wrap:wrap}#legend{order:3;flex-basis:100%}#twin #mapMode{margin-left:auto}}}
 .stage{position:relative;isolation:isolate;background:radial-gradient(ellipse at 50% 38%,var(--stage-a),var(--stage-b))}
 .stage canvas{display:block;width:100%;height:420px;cursor:grab}
 .stage canvas:active{cursor:grabbing}

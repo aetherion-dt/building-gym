@@ -335,6 +335,20 @@ article,#owner aside{padding:18px 20px}
  @keyframes showComparison{from{opacity:.4}}
 }
 
+/* Two columns with little room: keep the numbers and drop the small pictures beside them. */
+@media(max-width:820px),(min-width:1001px) and (max-width:1320px){#metrics em{display:none}}
+@media(min-width:681px) and (max-width:790px),(min-width:1001px) and (max-width:1240px){
+ #seatBar,#airSpark{display:none}
+ .time{gap:10px}
+ .timeline{padding-inline:12px}
+ #instruments{grid-template-columns:1.45fr 1fr .9fr;gap:8px;padding-inline:8px}
+ .dial{padding-left:38px}
+ #ring{width:30px}#ring:after{inset:6px}
+ #traceTools{flex-wrap:wrap}
+ #traceTools .tabs button{white-space:nowrap}
+ #powerKey,#energyRead{order:3;flex-basis:100%}
+}
+
 /* One column: the drawing takes the full width, the two side cards sit below. */
 @media(max-width:1000px){
  #desk .layout{grid-template-columns:minmax(0,1fr)}
