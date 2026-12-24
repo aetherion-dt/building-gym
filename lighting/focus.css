@@ -41,3 +41,4 @@ body.quick main{display:none!important}body:not(.quick) #workspace{display:none}
 /* Dark controls in the framed views */
 html[data-theme=dark] #workspace#workspace :is(button,select):not(.cell){background:#142639;color:#eff6ff;border-color:#38536c}
 html[data-theme=dark] #workspace#workspace :is(button[aria-pressed=true]:not(.cell),#applyPreview,#compareLights){background:#78e0c7;color:#0c272d;border-color:#78e0c7}
+@media(max-width:345px){#workspace .qgrid select{font-size:13px;letter-spacing:-.03em;padding-inline:8px 20px}}

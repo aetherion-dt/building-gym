@@ -14,7 +14,9 @@ time.oninput=()=>{el('hour').value=time.value;el('hour').dispatchEvent(new Event
 const options=o=>o.tagName==='SELECT'?o.innerHTML:Array.from(o.querySelectorAll('label'),l=>'<option value="'+l.querySelector('input').value+'">'+l.querySelector('b').textContent+'</option>').join('')
 function refresh(){
  if(!document.body.classList.contains('quick'))return
- for(let [c,o] of refs){const list=options(o);if(c.dataset.list!==list){c.innerHTML=list;c.dataset.list=list}c.value=o.value;c.disabled=!!o.disabled}
+ for(let [c,o] of refs){
+  // The closed list has room for the name. The area stays in the full settings.
+  const list=options(o).replace(/　[\d.,]+ m²/g,'');if(c.dataset.list!==list){c.innerHTML=list;c.dataset.list=list}c.value=o.value;c.disabled=!!o.disabled}
  time.value=el('hour').value;time.disabled=el('hour').disabled
  el('qname').textContent=twin?'탈린공대 · 3D':'조명 정책 비교'
  el('qnum').textContent=(+time.value)+'시  ·  '+el(twin?'total':'kw').textContent
