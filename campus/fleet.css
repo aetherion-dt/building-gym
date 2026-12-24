@@ -14,11 +14,11 @@
 #floorPage .find input{min-width:0;width:100%;min-height:42px;padding:6px 10px;border:1px solid var(--line);border-radius:9px;font:15px system-ui;color:var(--ink);background:var(--paper)}
 .pick{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:10px 16px}
 #list{height:280px}
-#floorPage #list button{display:grid;grid-template-columns:auto auto minmax(0,1fr);align-items:center;gap:0 10px;width:100%;height:56px;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:4px 8px;text-align:left;background:none;color:var(--ink)}
+#floorPage #list button{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:center;align-items:center;gap:1px 9px;position:relative;width:100%;height:56px;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:4px 8px 4px 12px;text-align:left;background:none;color:var(--ink)}
 #floorPage #list button[aria-pressed=true]{background:var(--wash);box-shadow:inset 4px 0 0 var(--key)}
 #list b{font-size:15px}
-#list span{font-weight:500;font-size:14px;line-height:1.35}
-#list em{font-style:normal;font-weight:700;color:var(--key)}
+#list span{grid-column:1/-1;font-weight:500;font-size:14px;line-height:1.3}
+#list em{position:absolute;right:8px;top:7px;font-style:normal;font-weight:700;color:var(--key)}
 .tag{font-style:normal;font-size:13px;line-height:22px;min-width:46px;text-align:center;border-radius:6px;padding:0 6px;background:var(--wash);color:var(--soft)}
 #floorPage .u0{background:var(--warn-wash);color:var(--warn)}
 #floorPage .u1{background:#fdf0c9;color:#6a4a00}
@@ -53,9 +53,8 @@ html[data-theme=dark] #floorPage .u1{background:#4b3d14;color:#ffdc8a}
  .cells>div{padding:6px 7px;font-size:12.5px;letter-spacing:-.03em}
  .cells b{font-size:15px}
  #detail .note{min-height:3em}
- #floorPage #list button{grid-template-columns:auto minmax(0,1fr);align-content:center;gap:1px 9px;height:62px;padding:4px 6px 4px 12px;position:relative}
- #list span{grid-column:1/-1;font-size:14px;line-height:1.3}
- #list em{position:absolute;right:8px;top:9px}
+ #floorPage #list button{height:62px;padding-right:6px}
+ #list em{top:9px}
  #list{height:310px}
  #extra summary small{display:inline;margin-left:6px}
  #audit .cardHead{flex-wrap:wrap;gap:0}
