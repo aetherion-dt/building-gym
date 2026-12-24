@@ -461,3 +461,7 @@ article,#owner aside{padding:18px 20px}
 @media(pointer:coarse){
  #speed,#traceTools .tabs button,.ticks button{min-height:40px}
 }
+/* An iPhone enlarges the page when a field with smaller text gets the focus. */
+@media(max-width:640px){
+ select,input:not([type=range],[type=checkbox],[type=radio]){font-size:16px!important}
+}

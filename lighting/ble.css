@@ -57,3 +57,4 @@ html[data-theme=dark] .ble{--heard:#5fd8bf;--quiet:#7d93a5;--late:#ff9a5c}
  .ble .readout small{min-height:3em}
  #floorPage #report{min-height:3em}
 }
+@media(max-width:340px){#floorPage #room{padding-left:4px}}

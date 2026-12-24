@@ -1,5 +1,5 @@
 <!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>3개 동 조명 점검 · Aetherion</title>
-<link rel="stylesheet" href="../floor.css"><link rel="stylesheet" href="fleet.css">
+<link rel="stylesheet" href="../floor.css"><link rel="stylesheet" href="fleet.css"><link rel="stylesheet" href="../select.css">
 <main id="floorPage" class="fleet" translate="no">
 <div class="titleRow"><div><h1 id="title" data-en="Lights to check in three buildings" data-ja="3棟の照明点検">3개 동 조명 점검</h1><p id="lead" data-en="Virtual campus, 20,000 lights · no real light is switched" data-ja="仮想キャンパス2万灯 · 実際の照明は変わりません">가상 단지 2만 등 · 실제 조명은 바뀌지 않습니다</p></div></div>
 <div id="totals" class="readout">
@@ -47,7 +47,7 @@ const row=(group,value,label)=>'<label class="choice'+(value==='schedule'?' fixe
 $('building').innerHTML=Object.entries(towers).map(([value,label])=>row('building',value,label)).join('')
 $('policy').innerHTML=['schedule','presence','smart'].map(value=>row('policy',value,names[value])).join('')
 $('building').ariaLabel=say('건물','Building','建物');$('policy').ariaLabel=say('조명 정책','Lighting policy','照明方式')
-$('filter').ariaLabel=say('보여 줄 구역','Zones to show','表示する区画');$('query').ariaLabel=$('query').placeholder=say('구역 번호 · 예: C-48','Zone number, e.g. C-48','区画番号 · 例: C-48')
+$('filter').ariaLabel=say('보여 줄 구역','Zones to show','表示する区画');$('query').ariaLabel=$('query').placeholder=say('구역 예: C-48','Zone, e.g. C-48','区画 例: C-48')
 $('prev').textContent=say('이전','Previous','前へ');$('more').textContent=say('다음','Next','次へ')
 const chosen=group=>document.querySelector('[name='+group+']:checked').value
 const pickRadio=(group,value)=>{document.querySelector('[name='+group+'][value='+value+']').checked=true}

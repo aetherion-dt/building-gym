@@ -1,0 +1,9 @@
+/* Drop-down lists as tall as the fields beside them: Safari ignores min-height and padding on native ones.
+   The arrow is drawn in the text color, so it stays visible in light and dark. */
+select{
+ -webkit-appearance:none;appearance:none;
+ background-image:linear-gradient(45deg,#0000 41%,currentColor 44% 56%,#0000 59%),linear-gradient(-45deg,#0000 41%,currentColor 44% 56%,#0000 59%)!important;
+ background-size:6px 6px!important;background-repeat:no-repeat!important;
+ background-position:right 13.6px center,right 9px center!important;
+ padding-right:24px!important;overflow:hidden;white-space:nowrap;text-overflow:ellipsis
+}

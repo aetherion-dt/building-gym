@@ -33,3 +33,19 @@ test('a temporary setting and an offline light are both named',()=>{
  const {why}=load('en'),o={mode:'smart',hour:14,outage:true,dimmable:true},q=Lighting.simulate({...o,override:true,level:90,minutes:30}).zones[0]
  assert.match(why(o,q,{level:90},true),/90%.*8 offline lights/)
 })
+
+test('drop-down lists share one style that Safari sizes like the fields beside them',()=>{
+ const fs=require('node:fs'),path=require('node:path')
+ const css=fs.readFileSync(path.join(__dirname,'select.css'),'utf8')
+ assert.match(css,/-webkit-appearance:none;appearance:none/)
+ assert.match(css,/currentColor/)
+ const pages=['index.html',...['campus','lighting','lighting/solar-replay','operations'].flatMap(dir=>fs.readdirSync(path.join(__dirname,dir)).filter(name=>name.endsWith('.html')).map(name=>dir+'/'+name))]
+ assert.equal(pages.length,10)
+ for(const page of pages){
+  const html=fs.readFileSync(path.join(__dirname,page),'utf8'),link='href="'+'../'.repeat(page.split('/').length-1)+'select.css"'
+  if(html.includes('<select'))assert(html.includes(link),page)
+ }
+ assert(fs.readFileSync(path.join(__dirname,'operations/history-view.css'),'utf8').startsWith('@import url(../select.css);'))
+ // An iPhone enlarges the page when a field below 16px gets the focus.
+ assert.match(fs.readFileSync(path.join(__dirname,'operations/view.css'),'utf8'),/@media\(max-width:640px\)\{\s*select,input:not\([^)]*\)\{font-size:16px!important\}/)
+})
