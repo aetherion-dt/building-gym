@@ -16,7 +16,7 @@ Compare power and indoor temperatures across weather-matched hours at two roofto
 
 [**Try the demo ↗**](https://labs.atrn.ai/demo/building-gym/) · [English guide](https://labs.atrn.ai/building-gym/) · [한국어](https://labs.atrn.ai/ko/building-gym/) · [日本語](https://labs.atrn.ai/ja/building-gym/)
 
-[Replay a week of HVAC control](https://labs.atrn.ai/demo/building-gym/). Play the 168 simulated hours or select an hour on the temperature chart to compare the two policies at that instant. The summary reports the full week.
+[Replay a week of HVAC control](https://labs.atrn.ai/demo/building-gym/). Two identical offices share one simulated week. Choose summer, winter, weak heat or a lost presence sensor, then play the 168 hours or select any hour to see what each office is doing. The totals cover the full week.
 
 ### Multi-building operations
 
@@ -73,9 +73,9 @@ In **Savings**, select an hourly bar. Follow the room link to inspect the larges
 
 Building controls engineers and researchers can compare two thermostat policies in a local, single-zone building energy simulation. Both policies face the same synthetic weather and occupancy schedule. Switch off either sensor and the simulator still scores comfort against the underlying room temperature and occupancy.
 
-![Summer policy table and hourly temperature chart showing 106.27 kWh and zero discomfort hours for Always on versus 70.57 kWh and six discomfort hours for Occupancy](docs/comfort-energy.png)
+![Two simulated offices on a summer evening: Always on uses 106.3 kWh a week with no uncomfortable hours, Only when occupied uses 70.6 kWh with six](docs/comfort-energy.png)
 
-**Reading the chart.** The solid teal line rises while the room is empty. Only temperatures outside the shaded 20–24 °C band during the occupancy bars count toward discomfort. With seed 42, waiting until arrival to cool saves 35.71 kWh over the week but leaves 6 of 44 occupied hours outside the band.
+**Reading the chart.** The teal line rises while the room is empty. The shaded box is the 20–24 °C range during working hours, and each red dot is an occupied hour outside it. With seed 42, waiting until arrival to cool saves 35.7 kWh over the week but leaves 6 of 44 occupied hours outside the range.
 
 ## [BLE lighting receivers](https://labs.atrn.ai/demo/building-gym/lighting/studio.html#ble)
 
@@ -113,7 +113,7 @@ This interactive example uses simulated operations. It sends no commands to buil
 
 ## Quick start
 
-**Dashboard.** Open `index.html` locally with `gym.js` alongside it. Change **Temp signal** to **Lost 05–11 daily** and watch the discomfort count change. The chart shows hourly end temperatures over seven days.
+**Dashboard.** Open `index.html` from a local copy of this repository. Under **Change the conditions**, set **Temperature signal** to **Lost 05–11 daily** and watch the uncomfortable hours change. The chart shows end-of-hour temperatures for one day. The buttons below it select the other days.
 
 **Command line.** Install Node.js if needed and verify that `node --version` works. Run the following from the repository root. The CLI and tests use only built-in modules and local files. The dashboard runs offline in a browser without Node.js.
 
@@ -144,7 +144,7 @@ node test.js
 
 The suite checks seeded repeatability, energy and discomfort totals, capacity limits, sensor outages and recovery. It exercises dashboard calculations with a simulated document. No browser driver or package installation is required. A successful run exits with status 0 and prints both recovery orders.
 
-For a manual browser check, open `index.html` at the defaults and compare the policy rows with the screenshot. Set only **Temp signal** to **Lost 05–11 daily**. Expect 101.93 kWh and 14 discomfort hours for Always on, and 67.11 kWh and 22 hours for Occupancy. Return the signal to **Online** to restore the original values.
+For a manual browser check, open `index.html` at the defaults and compare the two totals with the screenshot. Set only **Temperature signal** to **Lost 05–11 daily**. Expect 101.9 kWh and 14 uncomfortable hours for Always on, and 67.1 kWh and 22 hours for Only when occupied. Return the signal to **Online** to restore the original values.
 
 The tables below use seed 42, summer, 6 kW and seven days. Round CLI totals to two decimal places. For a capacity failure case, run `node gym.js 42 winter 2`. Both policies miss the comfort band for all 44 occupied hours.
 
@@ -171,9 +171,9 @@ node gym.js 42 summer 6 7 morning --trace
 node gym.js 42 summer 6 7 offline
 ```
 
-The same seed preserves weather, actual occupancy and internal gains. Only the reported presence changes. Pink marks indicate missing readings. Always on ignores the signal. Occupancy relaxes the target only on an explicit empty reading. A null reading immediately restores 21–23 °C until valid data returns. Actual presence still determines discomfort.
+The same seed preserves weather, actual occupancy and internal gains. Only the reported presence changes. Pink marks indicate missing readings. Always on ignores the signal. Only when occupied relaxes the target only on an explicit empty reading. A null reading immediately restores 21–23 °C until valid data returns. Actual presence still determines discomfort.
 
-| Signal | Missing hours | Always on (kWh / discomfort h) | Occupancy (kWh / discomfort h) |
+| Signal | Missing hours | Always on (kWh / discomfort h) | Only when occupied (kWh / discomfort h) |
 | --- | ---: | ---: | ---: |
 | online | 0 | 106.27 / 0 | 70.57 / 6 |
 | morning (05:00 to before 11:00 daily) | 42 | 106.27 / 0 | 81.19 / 0 |
@@ -194,7 +194,7 @@ node gym.js 42 summer 6 7 offline morning
 node gym.js 42 summer 6 7 offline offline
 ```
 
-| Presence | Temperature | Always on (kWh / discomfort h) | Occupancy (kWh / discomfort h) |
+| Presence | Temperature | Always on (kWh / discomfort h) | Only when occupied (kWh / discomfort h) |
 | --- | --- | ---: | ---: |
 | online | morning | 101.93 / 14 | 67.11 / 22 |
 | morning | morning | 101.93 / 14 | 67.11 / 22 |
@@ -212,7 +212,7 @@ node gym.js 42 summer 6 7 early morning
 node gym.js 42 summer 6 7 morning early
 ```
 
-| First signal back at 07:00 | Second at 11:00 | Always on (kWh / discomfort h) | Occupancy (kWh / discomfort h) |
+| First signal back at 07:00 | Second at 11:00 | Always on (kWh / discomfort h) | Only when occupied (kWh / discomfort h) |
 | --- | --- | ---: | ---: |
 | Presence | Temperature | 101.93 / 14 | 67.11 / 22 |
 | Temperature | Presence | 105.94 / 0 | 78.31 / 0 |

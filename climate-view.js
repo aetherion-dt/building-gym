@@ -1,12 +1,7 @@
+/* The two offices side by side. Each one shows its own state at the selected hour. */
 ;(()=>{
- const lang=(new URLSearchParams(location.search).get('lang')||window.labLocale?.lang||navigator.language).slice(0,2)
- const t=(ko,en,ja)=>lang==='ko'?ko:lang==='ja'?ja:en
- const names=[t('상시 운전','Always on','常時運転'),t('재실 제어','Occupancy','在室連動')]
- const modes=[t('냉방','Cooling','冷房'),t('정지','Off','停止'),t('난방','Heating','暖房')]
- const motion=matchMedia('(prefers-reduced-motion: reduce)')
- let moving=!motion.matches
- let panel,view,slider,stage,summary,cards,traces,inputs,visible=false,frame,last=0,phase=0
- function office(g,index,row,person){
+ const {say,lang}=window.Floor
+ function office(g,index,row,person,phase,name,state){
    const origin=index?0.35:-6.35
    const box=(x,y,z,w,d,h,c)=>g.box(origin+x,y,z,w,d,h,c)
    const round=(x,y,z,r,h,c)=>g.cylinder(origin+x,y,z,r,h,c)
@@ -60,91 +55,34 @@
    if(active){
      for(const lane of [-1,0,1]){
        const point=(s,side)=>[origin+4.64+lane*(.42+.5*s)-.86*s+side,4.42-3.6*s,2.51-.86*s*s-.18*s]
-       for(let n=0;n<8;n++){
-         const u=(n+phase)/8,v=u+.074
+       for(let i=0;i<8;i++){
+         const u=(i+phase)/8,v=u+.074
          g.face(point(u,-.047),point(v,-.047),point(v,.047),point(u,.047),air)
        }
      }
    }
-   g.label('room'+index,[origin+2.9,4.75,3.45],names[index],row.temp.toFixed(1)+' °C',policy)
+   g.label('room'+index,[origin+2.9,4.75,4.1],name,state,policy)
  }
- function draw(){
-   const i=+slider.value
-   view.draw(g=>traces.forEach((trace,j)=>office(g,j,trace[i],inputs[i].occupied)))
- }
- function tick(now){
+ // Returns null without WebGL. The page then writes the same states as text.
+ window.officeView=(host,names)=>{
+  const view=window.createSpatial?.(host,{lang,title:say('두 사무실 단면','Cutaway of the two offices','2室の断面'),target:[0,2.5,1.95],yaw:-9,pitch:30,span:[14.2,7.5],distance:31,panLimit:8,aspect:2.05,mobileAspect:1.75})
+  if(!view)return null
+  let rows,person,states,phase=0,last=0,frame,visible=false,moving=true
+  const draw=()=>view.draw(g=>rows.forEach((row,i)=>office(g,i,row,person,phase,names[i],states[i])))
+  function tick(now){
    if(now-last>=65){phase=(now/540)%1;last=now;draw()}
    frame=requestAnimationFrame(tick)
- }
- function update(){
+  }
+  function update(){
    cancelAnimationFrame(frame)
-   if(!view||panel.hidden||stage.hidden||!traces)return
-   const i=+slider.value,input=inputs[i]
-   summary.textContent=[
-     t('외기','Outside','外気')+' '+input.outdoor.toFixed(1)+' °C',
-     input.occupied?t('재실','Occupied','在室'):t('빈방','Empty','空室'),
-     input.reading===null?t('재실 신호 누락','Occupancy signal lost','在室信号欠測'):'',
-     input.tempMissing?t('온도 신호 누락','Temperature signal lost','温度信号欠測'):''
-   ].filter(Boolean).join(' · ')
-   traces.forEach((trace,j)=>{
-     const r=trace[i]
-     cards[j].textContent=names[j]+' · '+modes[1+Math.sign(r.heat)]
-     const value=document.createElement('strong')
-     value.textContent=r.temp.toFixed(1)+' °C · '+(Math.abs(r.heat)/3).toFixed(2)+' kW'
-     cards[j].append(value)
-   })
+   if(!rows)return
    draw()
-   if(visible&&moving&&traces.some(trace=>trace[i].heat!==0))frame=requestAnimationFrame(tick)
- }
- function mount(){
-   const chart=document.getElementById('chart')
-   slider=document.querySelector('#hourlyView input')
-   if(!slider||!window.createSpatial)return
-   panel=document.createElement('div')
-   panel.id='climatePanel'
-   panel.lang=lang
-   panel.translate=false
-   panel.innerHTML='<nav><button type="button"></button><button type="button"></button></nav><div><p></p><div></div><div class="cvReadings"><div></div><div></div></div><p></p></div>'
-   chart.before(panel)
-   stage=panel.lastChild
-   const [three,two]=panel.firstChild.children
-   three.textContent=t('3D 사무실','3D offices','3Dオフィス')
-   two.textContent=t('168시간 그래프','168-hour chart','168時間グラフ')
-   summary=stage.firstChild
-   cards=stage.children[2].children
-   stage.lastChild.textContent=t('같은 단일 구역의 두 모의 결과입니다. 시간 말 온도와 소비전력을 표시하며 기류는 냉난방 동작만 나타냅니다.','Two simulations of one zone. End-of-hour temperature and electrical power. Air streams indicate heating or cooling only.','同じ単一区画の2通りの模擬結果です。各時間帯の終了時の温度と消費電力を表示し、気流は冷暖房の動作のみを示します。')
-   view=window.createSpatial(stage.children[1],{lang,title:t('사무실 단면','Office cutaway','オフィス断面'),target:[0,2.5,1.6],yaw:-9,pitch:31,span:[15.8,8.3],distance:31,panLimit:8,aspect:2.05,mobileAspect:1.45})
-   if(!view){panel.remove();return}
-   function toggle(on){
-     stage.hidden=flow.hidden=!on
-     chart.closest('.plot').classList.toggle('cvSpatial',on)
-     three.setAttribute('aria-pressed',String(on))
-     two.setAttribute('aria-pressed',String(!on))
-     update()
-   }
-   three.onclick=()=>toggle(true)
-   two.onclick=()=>toggle(false)
-   const flow=document.createElement('button')
-   flow.type='button'
-   flow.textContent=t('기류 모션','Air motion','気流の動き')
-   function setFlow(enabled){
-     moving=enabled
-     flow.setAttribute('aria-pressed',String(moving))
-     update()
-   }
-   panel.firstChild.append(flow)
-   flow.onclick=()=>setFlow(!moving)
-   flow.setAttribute('aria-pressed',String(moving))
-   toggle(true)
-   new MutationObserver(update).observe(document.querySelector('#hourlyView b'),{childList:true})
-   new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;update()}).observe(stage.children[1])
-   motion.addEventListener('change',()=>setFlow(!motion.matches))
- }
- window.climateView=(data,records)=>{
-   traces=data;inputs=records
-   if(!panel&&data)mount()
-   if(!view)return
-   panel.hidden=!data
-   update()
+   if(visible&&moving&&rows.some(row=>row.heat!==0))frame=requestAnimationFrame(tick)
+  }
+  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;update()}).observe(host)
+  return {
+   show(both,occupied,text){rows=both;person=occupied;states=text;update()},
+   airflow(on){moving=on;update()}
+  }
  }
 })()

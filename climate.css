@@ -1,0 +1,140 @@
+/* Heating and cooling comparison: situation, answer, two offices, one day. Shares floor.css. */
+.climate{--p0:#b4662b;--p1:#147469;--bad:#c02f1d}
+html[data-theme=dark] .climate{--p0:#f0a06a;--p1:#62d3bb;--bad:#ff8f7a}
+.climate .layout{display:grid;gap:10px;grid-template-columns:minmax(300px,356px) minmax(0,1fr);grid-template-rows:auto 1fr;align-items:start}
+.climate .side{display:grid;gap:10px}
+.climate .side .cardHead{min-height:0}
+.climate .stage{grid-column:2;grid-row:1/3}
+.climate .how{display:grid;gap:8px;font-size:14px}
+.climate .how details p{color:var(--soft);padding-bottom:8px}
+
+/* Situations: each button carries its own result. */
+#trials{display:grid;gap:6px}
+#floorPage #trials button{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;text-align:left;min-height:48px;padding:6px 14px}
+#trials button>b{font-size:15px}
+#trials button>span{font-size:14px;font-weight:500}
+#trials button span span{opacity:.85}
+#floorPage #answer{font-size:17px;line-height:1.45;font-weight:650;min-height:4.35em;letter-spacing:-.01em;text-wrap:pretty}
+#floorPage :is(#answer,#totals strong){color:var(--ink)}
+#floorPage #answer.fault{color:var(--warn)}
+#own{border-top:1px solid var(--line)}
+#own summary>span{padding:4px 0}
+#own summary small{display:block;font-weight:500}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:13px;color:var(--soft);padding:4px 0 8px}
+#floorPage .fields :is(select,input){display:block;width:100%;margin-top:3px}
+#signalNote{min-height:4.5em;font-size:13px}
+
+/* Weekly totals sit on top of the office they belong to. */
+#totals{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#totals>div{border:1px solid var(--line);border-top:5px solid var(--c);border-radius:10px;padding:8px 14px;display:grid;grid-template-columns:auto 1fr;gap:0 18px;align-items:baseline}
+#totals>div:first-child{--c:var(--p0)}
+#totals>div+div{--c:var(--p1)}
+#totals>div>b{font-size:16px;color:var(--ink)}
+#totals p{display:flex;align-items:baseline;justify-content:flex-end;gap:10px;color:var(--ink)}
+#totals strong{font-size:26px;line-height:1.25;letter-spacing:-.03em;white-space:nowrap}
+#totals em{font-style:normal;font-weight:700;font-size:16px;color:var(--key)}
+#totals :is(span,small){font-size:14px;color:var(--soft)}
+#totals small{order:1}
+#totals>div>span{order:2;text-align:right}
+#totals span b{color:var(--ink)}
+#totals .miss{color:var(--bad)}
+
+#offices{margin-top:8px}
+.climate .spatialView{--orb-plane:var(--wash);border-color:transparent}
+.climate#floorPage .spatialStage{aspect-ratio:auto;height:clamp(200px,31vh,360px)}
+.climate#floorPage .spatialStage .spatialLabels>*{font-size:14px;max-width:49%;padding:4px 10px}
+.climate#floorPage .spatialLabels [data-scene] small{font-size:13px;font-weight:650;color:var(--orb-ink)}
+#floorPage #offices .orbitKeys button:not([data-orbit=home]){padding:0}
+#offices>p{padding:6px 2px;font-size:14px}
+
+/* One day: temperatures above, power below, the slider under the hour it selects. */
+.climate .day{border:0;margin-top:8px;padding:0}
+.climate .dayTop>div:not(.dayKey){display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px}
+#place{font-size:14px;color:var(--soft)}
+.short{display:none}
+.climate .dayKey{margin:2px 0 0;justify-content:flex-start}
+.climate .dayKey i{width:12px;height:12px}
+.dayKey .miss{border-radius:50%;background:var(--bad)}
+.k0{background:var(--p0)}.k1{background:var(--p1)}
+#dayChart{display:block;width:100%;height:clamp(150px,20vh,200px);cursor:pointer;overflow:visible}
+#dayChart text{font:500 12px system-ui,sans-serif;fill:var(--soft)}
+#dayChart .axis{paint-order:stroke;stroke:var(--paper);stroke-width:4px;stroke-linejoin:round}
+#dayChart .mid{text-anchor:middle;font-size:14px}
+#dayChart .at{fill:#ffe0a3}
+html[data-theme=dark] #dayChart .at{fill:#5b4a25}
+#dayChart .grid{stroke:var(--line);stroke-dasharray:3 4}
+#dayChart .work{fill:var(--p1);fill-opacity:.13;stroke:var(--p1);stroke-opacity:.45}
+#dayChart .lost{fill:#d44583}
+#dayChart polyline{fill:none;stroke-width:2.6;stroke-linejoin:round}
+#dayChart .t0{stroke:var(--p0)}#dayChart .t1{stroke:var(--p1)}
+#dayChart .p0{fill:var(--p0)}#dayChart .p1{fill:var(--p1)}
+#dayChart .miss{fill:var(--bad);stroke:var(--paper);stroke-width:1.5}
+#week{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:8px}
+#floorPage #week button{display:flex;align-items:center;justify-content:center;gap:9px;padding:5px 4px;min-height:46px}
+#floorPage #week button[aria-pressed=true]{background:var(--paper);color:var(--ink);border-color:var(--key);box-shadow:inset 0 0 0 2px var(--key)}
+#week i{display:flex;align-items:flex-end;gap:2px;height:30px}
+#week s{width:8px;min-height:1px;border-radius:2px 2px 0 0;outline:1px solid var(--paper)}
+
+@media(max-width:1020px){
+ .climate .layout{grid-template-columns:minmax(0,1fr);grid-template-rows:none}
+ .climate .stage{grid-column:1;grid-row:auto}
+ #floorPage.climate .side{background:none!important;border:0;padding:0;gap:8px}
+ .climate .side .cardHead{display:none}
+ #own summary small{display:inline;margin-left:4px}
+ #trials{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #floorPage #trials button{grid-template-columns:1fr;justify-items:center;gap:0;padding:5px 2px;text-align:center}
+ #trials button span span{display:none}
+ #floorPage #answer{font-size:16px;min-height:1.45em}
+ #totals>div{grid-template-columns:minmax(0,1fr)}
+ #totals p{justify-content:flex-start}
+ #totals>div>span{text-align:left;order:1}
+ #totals small{order:2}
+}
+@media(max-width:760px){#floorPage #answer{min-height:2.9em}}
+@media(max-width:560px){
+ .climate .titleRow{margin-bottom:8px}
+ #trials{gap:5px}
+ #trials button>b{font-size:14px;white-space:nowrap;letter-spacing:-.03em}
+ #floorPage #answer{font-size:15px;min-height:2.9em}
+ #floorPage #own summary{min-height:40px}
+ .climate .orbitBar .orbitHint{display:none}
+ #floorPage #offices .orbitKeys :is(button,select){font-size:13px}
+ #floorPage #offices .orbitKeys :is(select,[data-orbit=home]){padding:0 7px}
+ #offices .orbitKeys select{max-width:112px}
+ #floorPage.climate .stage{padding:8px}
+ #totals{gap:6px}
+ #totals>div{padding:5px 9px 7px;border-top-width:4px}
+ #totals>div>b{font-size:14px}
+ #totals p{gap:0 6px;flex-wrap:wrap}
+ #totals strong{font-size:19px}
+ #totals em{font-size:14px}
+ #totals>div>span{font-size:13px}
+ #totals small{font-size:12.5px;line-height:1.35}
+ #offices{margin-top:6px}
+ .climate#floorPage .spatialStage{height:176px}
+ .climate#floorPage .spatialStage .spatialLabels>*{font-size:13px;padding:3px 6px}
+ .climate#floorPage .spatialLabels [data-scene] small{font-size:12.5px}
+ #floorPage .dayPlay{min-width:80px}
+ .long{display:none}
+ .short{display:inline}
+ .climate .dayTop{flex-wrap:wrap;gap:4px 10px}
+ .climate .dayTop>div:not(.dayKey){flex:1;display:grid}
+ .climate .dayTime{font-size:17px;line-height:1.3}
+ #place{font-size:13px;line-height:1.3}
+ .climate .dayKey{flex-direction:row;gap:0 9px;font-size:12.5px}
+ .climate .dayKey i{margin-right:4px}
+ #dayChart{height:134px}
+ #floorPage #week button{flex-direction:column;gap:3px;min-height:56px}
+ #week i{height:22px}
+}
+@media(max-width:350px){
+ .climate#floorPage .spatialStage .spatialLabels>*{white-space:normal}
+ .climate .spatialLabels strong{display:none!important}
+ #floorPage #trials button{padding:5px 0;line-height:1.2}
+ #trials button>b{font-size:13px;letter-spacing:-.05em;white-space:normal}
+ #totals strong{font-size:18px}
+ #totals em{flex-basis:100%;min-height:1.5em}
+ #totals>div>span{min-height:3em}
+ #place{min-height:2.6em}
+}
+@media print{#offices,#playWeek,#hour,#own,.ls,.ls-note{display:none}}

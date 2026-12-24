@@ -25,35 +25,72 @@ for(const run of [summer,evaluate(42,'winter',2),evaluate(8,'winter',6,365)]){
     if(run.capacity===2)assert.equal(hours,44)
   }
 }
-// Exercise UI logic at two chart widths with a minimal DOM.
-const elements={seed:{value:42,checkValidity:()=>true},limit:{value:6,checkValidity:()=>true},weather:{value:'summer'},chart:{clientWidth:280,setAttribute(k,v){this[k]=v}}}
-elements.sensor={value:'online'}
-elements.temperature={value:'online'}
-const buttons=['0','1','2'].map(test=>({
-  dataset:{test},setAttribute(key,value){this[key]=String(value)}
-}))
-const context={window:{},document:{
-  getElementById:id=>elements[id]??={},
-  querySelectorAll(selector){
-    assert.equal(selector,'#trials button')
-    return buttons
+// The page's own wording and numbers, in every language.
+const page=fs.readFileSync('index.html','utf8')
+function load(lang){
+  const context={URLSearchParams,location:{search:'?lang='+lang},document:{documentElement:{lang:'en'}},matchMedia:()=>({matches:false})}
+  context.window=context
+  vm.createContext(context)
+  for(const file of ['floor.js','climate.js'])vm.runInContext(fs.readFileSync(file,'utf8'),context)
+  return context.Climate
+}
+const numbers=text=>[...text.matchAll(/\d+(?:\.\d+)?/g)].map(m=>+m[0]).sort((x,y)=>x-y)
+for(const lang of ['ko','en','ja']){
+  const Climate=load(lang)
+  // [conditions, kWh, kWh, change, uncomfortable hours, numbers in the sentence]
+  for(const [args,a,b,share,bad,said] of [
+    [[42,'summer',6],'106.3','70.6','−34%',[0,6],[34,44,6]],
+    [[42,'winter',6],'205.6','160.9','−22%',[0,13],[22,44,13]],
+    [[42,'winter',2],'112.0','109.3','−2%',[44,44],[2]],
+    [[42,'summer',6,7,'offline'],'106.3','106.3','0%',[0,0],[]],
+    [[42,'summer',6,7,'morning'],'106.3','81.2','−24%',[0,0],[24]],
+    [[42,'summer',6,7,'online','morning'],'101.9','67.1','−34%',[14,22],[34,14,22]],
+    [[42,'summer',6,7,'online','offline'],'0.0','0.0','0%',[44,44],[44]],
+    [[42,'winter',0],'0.0','0.0','0%',[44,44],[44]]
+  ]){
+    const run=evaluate(...args),t=Climate.totals(run)
+    assert.deepEqual([Climate.energy(t.a.kwh),Climate.energy(t.b.kwh),Climate.change(t.share),t.a.bad,t.b.bad],[a+'\u00a0kWh',b+'\u00a0kWh',share,...bad],args.join())
+    // The percentage follows from the two printed totals.
+    assert.equal(t.share,+a?Math.round(100*(a-b)/a):0)
+    const answer=Climate.answer(run)
+    assert.deepEqual(numbers(lang==='ja'?answer.replace('2室',''):answer),said.sort((x,y)=>x-y),answer)
+    if(lang!=='ko')assert.doesNotMatch(answer,/[가-힣]/)
+    // Every uncomfortable hour is one dot, and no coordinate is missing.
+    let dots=0
+    for(let day=0;day<7;day++)for(const width of [280,900]){
+      const drawing=Climate.chart(run,day,20,width,140)
+      assert.doesNotMatch(drawing,/NaN|Infinity|undefined/)
+      dots+=drawing.split('class="miss"').length-1
+    }
+    assert.equal(dots,2*(bad[0]+bad[1]))
+    const week=Climate.week(run)
+    for(const k of [0,1]){
+      assert.equal(week.reduce((sum,day)=>sum+day[k].bad,0),bad[k])
+      assert(Math.abs(week.reduce((sum,day)=>sum+day[k].kwh,0)-[a,b][k])<.36)
+    }
   }
-}}
-vm.runInNewContext(fs.readFileSync('gym.js','utf8')+'\n'+fs.readFileSync('index.html','utf8').split('<script>')[1].split('</script>')[0],context)
-assert.match(elements.aware.innerHTML,/70.57/)
-const pressed=()=>buttons.map(button=>button['aria-pressed'])
-assert.deepEqual(pressed(),['true','false','false'])
-elements.chart.clientWidth=900
-elements.trials.onclick({target:buttons[1]})
-assert.deepEqual(pressed(),['false','true','false'])
-assert.match(elements.base.innerHTML,/44 h discomfort/)
-assert.doesNotMatch(elements.chart.innerHTML,/NaN|Infinity/)
-elements.trials.onclick({target:buttons[2]})
-assert.deepEqual(pressed(),['false','false','true'])
-assert.match(elements.status.textContent,/Presence missing 168 h/)
-elements.trials.onclick({target:buttons[0]})
-assert.deepEqual(pressed(),['true','false','false'])
-assert.match(elements.aware.innerHTML,/70.57/)
+  // The opening hour shows one office running and the other one off.
+  const {title,rooms}=Climate.moment(evaluate(),2*24+20)
+  assert.match(title,/20:00$/)
+  assert.match(rooms[0],/0\.7.kW · 23\.0.°C$/)
+  assert.doesNotMatch(rooms[1],/kW/)
+}
+// "Over 400 other summer weeks the saving was 30–38% with 1–10 uncomfortable hours", all within three hours of arrival.
+const weeks=Array.from({length:400},(_,seed)=>evaluate(seed))
+const saving=weeks.map(r=>Math.round(100*(1-r.occupancy.kWh/r.baseline.kWh))),missed=weeks.map(r=>r.occupancy.discomfort)
+assert.deepEqual([saving,missed].map(list=>[Math.min(...list),Math.max(...list)]),[[30,38],[1,10]])
+assert.match(page.replaceAll('\u2060',''),/30–38% with 1–10 uncomfortable hours/)
+for(const run of [...weeks,...weeks.map(r=>evaluate(r.seed,'winter'))]){
+  let since=-1
+  run.inputs.forEach(({occupied},i)=>{
+    since=occupied?since+1:-1
+    if(occupied&&Math.abs(run.occupancy.trace[i].temp-22)>2)assert(since<3)
+  })
+}
+// Every element the script asks for exists, and every text has its two translations.
+const script=page.split('<script>')[1]
+for(const [,id] of script.matchAll(/\$\('(\w+)'\)/g))assert(page.includes('id="'+id+'"'),id)
+assert.equal(page.split('data-ko="').length,page.split('data-ja="').length)
 console.log('Simulation and display checks passed')
 
 assert.throws(()=>evaluate(42,'summer',6,7,'unknown'))

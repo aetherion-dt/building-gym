@@ -1,152 +1,147 @@
-<!doctype html><html lang="en"><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Building Gym · Aetherion</title><link rel="stylesheet" href="hourly.css"><script src="hourly.js"></script>
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#f3f6f7;color:#152c40;font:16px/1.45 system-ui;font-variant-numeric:tabular-nums}
-main{max-width:1120px;margin:24px auto;background:white;padding:28px 44px;border:1px solid #dbe2e6}
-header,.row,.legend{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-header,label,.head,small{font:600 12px/1.5 system-ui;letter-spacing:.065em;color:#506374}
-header{border-bottom:2px solid #18344b;padding-bottom:15px}
-header b{color:#18344b;letter-spacing:.13em}
-header b:before{content:"";display:inline-block;width:20px;height:13px;border:solid #007566;border-width:0 6px;box-sizing:border-box;background:linear-gradient(90deg,transparent 25%,#007566 25% 75%,transparent 75%);transform:skew(-18deg);margin-right:10px;vertical-align:-1px}
-h1{font-size:clamp(28px,4vw,42px);letter-spacing:-.045em;margin:16px 0 12px;line-height:1.2}
-.metric{display:grid;grid-template-columns:38% 31% 31%;align-items:baseline;text-align:right;padding:7px 12px;border-bottom:1px solid #d6dfe4}
-.metric>:first-child{text-align:left}
-.head{background:#eff3f6}
-h2{font-size:19px;letter-spacing:-.02em;margin:0}
-.metric strong,.hours{font-size:32px;font-weight:600;line-height:1.28;letter-spacing:-.03em}
-.metric small{grid-column:1/-1;letter-spacing:0}
-.gold{color:#914610}.mint{color:#006c60}
-.key:before{content:"";display:inline-block;width:28px;border-top:3px dashed currentColor;vertical-align:middle;margin-right:10px}
-.mint .key:before,.mint.key:before{border-top-style:solid}
-#status{margin:10px 0 22px;font-size:15px;font-weight:550}
-.plot{border-top:1px solid #c3d0d7;padding:16px 0}
-.legend{justify-content:center;gap:10px 24px;font-size:14px;font-weight:600}
-.bar:before{content:"";display:inline-block;width:18px;height:6px;background:#475e71;margin-right:8px;vertical-align:middle}
-svg{width:100%;display:block;font-family:system-ui}
-.controls{display:grid;grid-template-columns:1fr 1.3fr 1.3fr 1fr 1fr;gap:12px;border-top:1px solid #c3d0d7;padding-top:16px}
-select,input{font:15px system-ui;color:inherit;background:white;border:1px solid #aebfc9;border-radius:4px;width:100%;padding:8px;margin-top:5px;height:42px}
-label{min-width:0;letter-spacing:.035em}
-footer{color:#475e71;font-size:14px;margin-top:16px}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-@media(max-width:800px){
- main{margin:0;border:0;padding:18px 4%}
- .controls{grid-template-columns:repeat(2,minmax(0,1fr))}
- .controls label:first-child{grid-column:1/-1}
- select,input{font-size:16px;padding:4px}
-}
-@media(max-width:600px){
- header,.head,small{font-size:10px;letter-spacing:0}
- header{gap:4px}header b{letter-spacing:.02em}
- h2{font-size:16px}.metric h2{font-size:14px}
- .metric{grid-template-columns:38% 29% 33%;padding:8px 3px}
- .metric strong,.hours{font-size:22px}
- .metric small{font-size:11px}
- .key:before{width:14px;margin-right:5px;border-width:2px}
- .legend{font-size:12px;gap:8px}
- #status,footer{font-size:13px}
- .plot .row{gap:4px}
-}
-@page{size:A4;margin:13mm}
-@media print{
- body{background:white;print-color-adjust:exact}
- main{margin:0;padding:0;border:0}
- .controls{grid-template-columns:1fr 1.4fr 1.4fr 1fr 1fr}
- .controls label:first-child{grid-column:auto}
- input,select{appearance:none;border:0;padding:0;font-size:13px;height:24px}
- label{font-size:10px}
- svg{max-height:280px}
-}
-#trials{display:flex;gap:5px;margin:10px 0}#trials button{cursor:pointer;font:600 14px system-ui;flex:1;background:white;border-radius:9px;color:#18534f;border:1px solid #b8cfcd;min-height:44px}#trials button[aria-pressed=true]{background:#086958;color:white}#impact{padding:10px 13px;background:#eef6f5;color:#174e48;border-radius:10px;font-size:15px}
-</style>
-<main class="gym"><header><b>AETHERION / BUILDING GYM</b><span>SYNTHETIC · 168 HOURS</span></header>
-<h1>HVAC energy and comfort</h1>
-<div class="workbench"><div class="totals"><div id="trials" aria-label="Compare operating conditions"><button data-test="0">Summer</button><button data-test="1">Winter · 2 kW</button><button data-test="2">Sensor outage</button></div>
-<div class="metric head"><span>POLICY</span><span>ENERGY · kWh</span><span>DISCOMFORT · h</span></div>
-<section class="metric gold" id="base"></section><section class="metric mint" id="aware"></section>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Building Gym · Aetherion</title>
+<link rel="stylesheet" href="floor.css"><link rel="stylesheet" href="common/spatial.css"><link rel="stylesheet" href="climate.css">
+<main id="floorPage" class="climate" translate="no">
+<div class="titleRow"><div><h1 data-ko="빈 사무실 냉난방 비교" data-ja="無人オフィスの冷暖房比較">Heating and cooling an empty office</h1><p data-ko="똑같은 사무실 두 곳, 같은 일주일 · 모의 계산" data-ja="同じオフィス2室、同じ1週間 · 模擬計算">Two identical offices, the same week · simulated</p></div></div>
+<div class="layout">
+<section class="box side">
+ <div class="cardHead"><h2 data-ko="상황" data-ja="状況">Situation</h2><small data-ko="전력 · 불편한 시간" data-ja="電力 · 不快な時間">Electricity · uncomfortable</small></div>
+ <div id="trials" role="group">
+  <button type="button"><b data-ko="여름" data-ja="夏">Summer</b><span></span></button>
+  <button type="button"><b data-ko="겨울" data-ja="冬">Winter</b><span></span></button>
+  <button type="button"><b data-ko="약한 난방" data-ja="弱い暖房">Weak heat</b><span></span></button>
+  <button type="button"><b data-ko="센서 끊김" data-ja="センサー断">Sensor lost</b><span></span></button>
+ </div>
+ <p id="answer" role="status"></p>
+ <details id="own"><summary><span><span data-ko="조건 바꾸기" data-ja="条件を変える">Change the conditions</span> <small id="conditions"></small></span></summary>
+  <div class="fields">
+   <label><span data-ko="날씨" data-ja="天気">Weather</span><select id="weather"><option value="summer" data-ko="여름" data-ja="夏">Summer</option><option value="winter" data-ko="겨울" data-ja="冬">Winter</option></select></label>
+   <label><span data-ko="냉난방 능력 (kW)" data-ja="冷暖房能力 (kW)">Capacity (kW)</span><input id="limit" type="number" required min="0" max="20" step=".5" value="6"></label>
+   <label class="across"><span data-ko="재실 신호" data-ja="在室信号">Presence signal</span><select id="sensor"><option value="online" data-ko="정상" data-ja="正常">Online</option><option value="morning" data-ko="매일 05–11시 끊김" data-ja="毎日05–11時に途絶">Lost 05–11 daily</option><option value="offline" data-ko="계속 끊김" data-ja="ずっと途絶">Offline</option></select></label>
+   <label class="across"><span data-ko="온도 신호" data-ja="温度信号">Temperature signal</span><select id="temperature"><option value="online" data-ko="정상" data-ja="正常">Online</option><option value="morning" data-ko="매일 05–11시 끊김" data-ja="毎日05–11時に途絶">Lost 05–11 daily</option><option value="offline" data-ko="계속 끊김" data-ja="ずっと途絶">Offline</option></select></label>
+   <label class="across"><span data-ko="모의 일주일 번호 · 바꾸면 날씨와 출퇴근 시각이 달라집니다" data-ja="模擬週の番号 · 変えると天気と出退勤の時刻が変わります">Simulated week number · changes the weather and working hours</span><input id="seed" type="number" min="0" max="4294967295" required value="42"></label>
+  </div>
+  <p id="signalNote" class="note"></p>
+ </details>
+</section>
+<section class="box stage">
+ <div id="totals">
+  <div><b></b><p><strong></strong> <em></em></p><span></span><small data-ko="빈 시간에도 21–23 °C 유지" data-ja="常に21–23 °C">Always 21–23 °C</small></div>
+  <div><b></b><p><strong></strong> <em></em></p><span></span><small data-ko="비면 16–29 °C 안에서 꺼 둠" data-ja="無人時は16–29 °C">If empty, 16–29 °C</small></div>
+ </div>
+ <div id="offices"></div>
+ <div class="day">
+  <div class="dayTop"><button type="button" id="playWeek" class="dayPlay" aria-pressed="false"></button><div><b class="dayTime" id="moment"></b><span id="place"></span></div></div>
+  <svg id="dayChart" role="img"></svg>
+  <input type="range" id="hour" min="0" max="23" step="1" value="20">
+  <div class="dayTicks" id="ticks"></div>
+  <div class="dayKey" id="key"></div>
+  <div id="week" role="group"></div>
+ </div>
+</section>
+<section class="box how">
+ <h2 data-ko="결과를 읽는 법" data-ja="結果の読み方">How to read this</h2>
+ <p data-ko="불편한 시간은 사람이 있는데 20–24 °C를 벗어난 시간입니다. 빈 시간에 끄면 출근 직후 몇 시간에 몰립니다." data-ja="不快な時間は、人がいるのに20–24 °Cを外れた時間です。無人のときに止めると、出勤直後の数時間に集中します。">An uncomfortable hour has people in the room and ends outside 20–24 °C. Switching off while empty puts them in the first hours after arrival.</p>
+ <p data-ko="이 일주일은 난수로 만든 예입니다. 번호를 바꾼 여름 400주에서는 전력을 30⁠–⁠38% 덜 썼고, 불편한 시간은 1⁠–⁠10시간이었습니다." data-ja="この1週間は乱数で作った例です。番号を変えた夏の400週では、電力量は30⁠–⁠38%減り、不快な時間は1⁠–⁠10時間でした。">This week is one random example. Over 400 other summer weeks the saving was 30⁠–⁠38% with 1⁠–⁠10 uncomfortable hours.</p>
+ <p data-ko="실제 건물의 온도나 전력을 잰 값이 아닙니다." data-ja="実際の建物の温度や電力を測った値ではありません。">Nothing here was measured in a real building.</p>
+ <details><summary data-ko="계산 조건" data-ja="計算の条件">How it is calculated</summary>
+  <p data-ko="사무실은 한 덩어리로 계산합니다. 1 °C를 바꾸는 데 열 3 kWh가 들고, 바깥과 1 °C 차이가 날 때마다 0.2 kW가 드나듭니다. 사람이 있으면 0.8 kW가 더해집니다. 전력은 냉난방 열량의 3분의 1입니다. 평일 08–10시에 출근하고 17–19시에 퇴근하며 주말은 비어 있습니다." data-ja="オフィスは一つの塊として計算します。1 °C変えるのに熱3 kWhが必要で、外気との差1 °Cごとに0.2 kWが出入りします。人がいると0.8 kWが加わります。電力は冷暖房熱量の3分の1です。平日は08–10時に出勤し17–19時に退勤、週末は無人です。">Each office is a single mass: 3 kWh of heat per °C, and 0.2 kW through the walls for every °C of difference to the outside. People add 0.8 kW. Electricity is one third of the heat moved. People arrive between 08:00 and 10:00 on weekdays, leave between 17:00 and 19:00, and stay away at weekends.</p>
+  <p data-ko="재실 신호가 끊기면 사람이 있다고 보고 21–23 °C를 지킵니다. 온도 신호가 끊기면 두 곳 모두 다시 연결될 때까지 멈춥니다." data-ja="在室信号が切れると、人がいるとみなして21–23 °Cを保ちます。温度信号が切れると、復旧するまで2室とも止まります。">When the presence signal is lost, the room counts as occupied and is held at 21–23 °C. When the temperature signal is lost, both offices stop until it returns.</p>
+ </details>
+</section>
 </div>
-<section class="plot"><div class="row"><h2>Simulated room temperature · °C</h2><small>COMFORT BAND · 20–24 °C</small></div>
-<svg id="chart" preserveAspectRatio="none" role="img" aria-label="Simulated hourly room temperatures from Monday to Sunday"></svg>
-<div class="legend"><span class="gold key">Always on</span><span class="mint key">Occupancy</span><span class="bar">Occupied hours</span></div></section>
-<div class="outcome"><div id="sensorDelta"></div><div id="impact" aria-live="polite"></div><p id="status" role="status"></p></div></div>
-<div class="controls"><label>WEATHER<select id="weather"><option value="summer">Summer</option><option value="winter">Winter</option></select></label>
-<label>PRESENCE SIGNAL<select id="sensor"><option value="online">Online</option><option value="morning">Lost 05–11 daily</option><option value="offline">Offline</option></select></label><label>TEMP SIGNAL<select id="temperature"><option value="online">Online</option><option value="morning">Lost 05–11 daily</option><option value="offline">Offline</option></select></label><label>SEED<input id="seed" type="number" min="0" max="4294967295" required value="42"></label>
-<label>THERMAL LIMIT · kW<input id="limit" type="number" required min="0" max="20" step=".5" value="6"></label></div>
-<footer>Always on targets 21–23 °C. Occupancy widens the range to 16–29 °C while empty. Discomfort counts occupied hours ending outside 20–24 °C. Try winter at 2 kW to see insufficient heating capacity.</footer><a data-campus-entry href="lighting/studio.html" style="display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:8px 16px;box-sizing:border-box;background:#064f50;color:#fff;font:600 15px/1.4 system-ui;text-decoration:none;border-radius:10px;margin:8px 0"><span>세계 10곳 · 3D 조명 스튜디오 / Lighting Studio</span><span aria-hidden="true">→</span></a></main>
-<link rel="stylesheet" href="common/spatial.css">
-<link rel="stylesheet" href="climate-view.css">
-<script src="common/orbit.js"></script>
-<script src="common/spatial.js"></script>
-<script src="climate-view.js"></script>
-<script src="gym.js"></script><script>
+<nav class="ls"><a href="operations/index.html"><strong data-ko="건물 운영실" data-ja="建物の運用室">Operations room</strong><span data-ko="3D 5개 층 · 역할별 화면" data-ja="3Dの5階建て · 役割別の画面">Five floors in 3D, by role</span></a><a href="lighting/index.html"><strong data-ko="조명 정책 비교" data-ja="照明方式の比較">Lighting policies</strong><span data-ko="가상 건물 · 최대 48,000등" data-ja="仮想建物 · 最大48,000灯">Virtual building, up to 48,000 lights</span></a><a href="lighting/twin.html"><strong data-ko="3D 조명 트윈" data-ja="3D照明ツイン">3D lighting twin</strong><span data-ko="실제 BIM · 4개 층 115공간" data-ja="実在BIM · 4フロア115空間">Real BIM, 115 spaces on 4 floors</span></a><a href="campus/fleet.html"><strong data-ko="3개 동 조명 점검" data-ja="3棟の照明点検">Three buildings</strong><span data-ko="어디부터 점검할까요?" data-ja="どこから点検する？">Which lights to check first</span></a></nav>
+<div class="ls-note"><a href="lighting/studio.html" data-ko="조명 화면을 한곳에서 보기 →" data-ja="照明の画面をまとめて見る →">All lighting views in one place →</a> <a href="https://github.com/aetherion-dt/building-gym">GitHub ↗</a></div>
+</main>
+<script src="common/orbit.js"></script><script src="common/spatial.js"></script><script src="floor.js"></script><script src="gym.js"></script><script src="climate.js"></script><script src="climate-view.js"></script>
+<script>
 const $=id=>document.getElementById(id)
-const trials=[['summer',6,'online'],['winter',2,'online'],['summer',6,'offline']]
-$('trials').onclick=e=>{
- if(!e.target.dataset.test)return
- const [weather,power,signal]=trials[e.target.dataset.test]
- $('weather').value=weather;$('limit').value=power;$('sensor').value=signal;$('temperature').value='online';draw()
+const {say,lang,range}=Floor
+document.documentElement.lang=lang
+if(lang!=='en')document.querySelectorAll('[data-ko]').forEach(e=>{e.textContent=e.dataset[lang]})
+const trials=[['summer',6,'online'],['winter',6,'online'],['winter',2,'online'],['summer',6,'offline']]
+const buttons=[...$('trials').children],cards=[...$('totals').children],fields=['weather','limit','sensor','temperature','seed']
+const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+const view=window.officeView?.($('offices'),Climate.names)
+let day=2,run,timer
+$('trials').ariaLabel=say('비교할 상황','Situation to compare','比べる状況')
+$('hour').ariaLabel=say('시각','Time','時刻')
+$('week').ariaLabel=say('요일','Day of the week','曜日')
+$('key').innerHTML=Climate.names.map((name,i)=>'<span><i class="k'+i+'"></i>'+name+'</span>').join('')+'<span><i class="miss"></i>'+say('불편한 시간','Uncomfortable','不快な時間')+'</span>'
+$('ticks').innerHTML=[0,6,12,18].map(h=>'<span>'+say(h+'시',String(h).padStart(2,'0')+':00',h+'時')+'</span>').join('')
+$('week').innerHTML=Climate.days.map(name=>'<button type="button"><b>'+(lang==='en'?name.slice(0,3):name[0])+'</b><i></i></button>').join('')
+cards.forEach((card,i)=>{card.children[0].textContent=Climate.names[i]})
+function hourly(){
+ if(!run)return
+ const i=24*day+ +$('hour').value,now=Climate.moment(run,i)
+ $('moment').textContent=now.title
+ $('place').textContent=now.place
+ $('hour').setAttribute('aria-valuetext',[now.title,now.place,...now.rooms.map((state,k)=>Climate.names[k]+' '+state)].join(', '))
+ if(view)view.show([run.baseline.trace[i],run.occupancy.trace[i]],run.inputs[i].occupied,now.rooms)
+ else $('offices').innerHTML=now.rooms.map((state,k)=>'<p><b>'+Climate.names[k]+'</b> '+state+'</p>').join('')
+ const w=$('dayChart').clientWidth,h=$('dayChart').clientHeight
+ $('dayChart').setAttribute('viewBox','0 0 '+w+' '+h)
+ $('dayChart').innerHTML=Climate.chart(run,day,+$('hour').value,w,h)
+ $('dayChart').ariaLabel=Climate.days[day]+' · '+say('시간별 온도와 전력','temperature and power by the hour','時間ごとの温度と電力')
+ ;[...$('week').children].forEach((button,k)=>button.setAttribute('aria-pressed',k===day))
 }
 function draw(){
- $('impact').textContent=''
- document.querySelectorAll('#trials button').forEach((button,i)=>{
-  const [w,p,s]=trials[i]
-  button.setAttribute('aria-pressed',w===$('weather').value&&p===+$('limit').value&&s===$('sensor').value&&$('temperature').value==='online')
+ const valid=['seed','limit'].every(id=>$(id).checkValidity()),seed=+$('seed').value
+ const state=[$('weather').value,+$('limit').value,$('sensor').value],temperature=$('temperature').value
+ if($('seed').checkValidity())trials.forEach(([weather,limit,sensor],i)=>{
+  const t=Climate.totals(evaluate(seed,weather,limit,7,sensor))
+  buttons[i].children[1].innerHTML='<b>'+Climate.change(t.share)+'</b><span> · '+Climate.count(t.b.bad)+'</span>'
+  buttons[i].setAttribute('aria-pressed',valid&&temperature==='online'&&trials[i].every((v,k)=>v===state[k]))
  })
- $('sensorDelta').innerHTML=''
- const valid=['seed','limit'].every(id=>$(id).checkValidity())
+ $('conditions').textContent=[$('weather').selectedOptions[0].textContent,state[1]+' kW',state[2]==='online'&&temperature==='online'?say('신호 정상','signals online','信号正常'):say('신호 끊김','signal lost','信号断')].join(' · ')
+ $('answer').className=valid?'':'fault'
  if(!valid){
-   window.hourlyView?.(null)
-   window.climateView?.(null)
-   $('status').textContent='Enter an integer seed from 0 to 4294967295 and a limit from 0 to 20 in half steps.'
-   for(const id of ['base','aware','chart']) $(id).innerHTML=''
-   return
+  $('answer').textContent=say('능력은 0–20 kW를 0.5 단위로, 번호는 0–4294967295의 정수로 입력하세요.','Enter a capacity of 0–20 kW in steps of 0.5 and a whole week number from 0 to 4294967295.','能力は0–20 kWを0.5刻み、番号は0–4294967295の整数で入力してください。')
+  cards.forEach(card=>{card.querySelector('strong').textContent='—';card.querySelector('em').textContent='';card.children[2].textContent='\u00a0'})
+  $('signalNote').textContent=''
+  return
  }
- const args=[+$('seed').value,$('weather').value,+$('limit').value]
- const {baseline:a,occupancy:b,inputs,missingHours,tempMissingHours}=evaluate(...args,7,$('sensor').value,$('temperature').value)
- const online=evaluate(...args)
- function card(id,title,r){
-   $(id).innerHTML='<h2 class="key">'+title+'</h2><strong>'+r.kWh.toFixed(2)+'</strong><span class="hours"><span aria-hidden="true">'+r.discomfort+'</span><span class="sr">'+r.discomfort+' h discomfort</span></span>'
-
- }
- card('base','Always on',a);card('aware','Occupancy',b)
- const delta=b.discomfort-a.discomfort
- $('impact').textContent=(a.kWh?Math.abs(100*(a.kWh-b.kWh)/a.kWh).toFixed(1)+'% '+(a.kWh>=b.kWh?'less':'more')+' energy':'Zero baseline')+' · '+(delta===0?'No change in discomfort':Math.abs(delta)+' '+(delta>0?'more':'fewer')+' discomfort hours')
- const signed=n=>n>0?'+'+n:String(n)
- $('status').textContent='Occupancy vs. always on · '+signed(+(b.kWh-a.kWh).toFixed(2))+' kWh  ·  '+signed(b.discomfort-a.discomfort)+' h discomfort over '+inputs.filter(i=>i.occupied).length+' occupied hours.'
- if(missingHours) $('status').textContent+=' · Presence missing '+missingHours+' h (pink). Occupancy requests 21–23 °C.'
- if(tempMissingHours) $('status').textContent+=' · Temperature unknown '+tempMissingHours+' h (blue). Both policies suspend HVAC until the next valid reading.'
- if(missingHours || tempMissingHours){
-   for(const [id,r,ref] of [['base',a,online.baseline],['aware',b,online.occupancy]]){
-     const compact=window.matchMedia?.('(max-width:619px) and (max-height:610px)').matches
-     const target=compact?$('sensorDelta'):$(id)
-     target.innerHTML+='<small>'+(compact?'<b>'+(id==='base'?'Always on':'Occupancy')+'</b> · ':'')+'vs both online: '+signed(+(r.kWh-ref.kWh).toFixed(2))+' kWh · '+signed(r.discomfort-ref.discomfort)+' h discomfort</small>'
-   }
- }
- const svg=$('chart'),w=Math.max(280,svg.clientWidth),dx=(w-34)/168
- svg.setAttribute('viewBox','0 0 '+w+' 270')
- const temps=[...a.trace,...b.trace].map(i=>i.temp)
- const low=Math.floor(Math.min(16,...temps)/4)*4,high=Math.ceil(Math.max(28,...temps)/4)*4
- const x=i=>30+i*dx,y=t=>220-192*(t-low)/(high-low)
- let s='<rect x="30" width="'+(w-34)+'" y="'+y(24)+'" height="'+(y(20)-y(24))+'" fill="#e1efeb"/>'
- function label(u,v,t){s+='<text x="'+u+'" y="'+v+'" fill="#415769" font-size="12">'+t+'</text>'}
- for(let t=low;t<=high;t+=4){
-   label(2,y(t)+4,t)
-   s+='<path stroke="#94a7b4" opacity=".5" d="M30 '+y(t)+' H'+w+'"/>'
- }
- inputs.forEach((i,j)=>{
-   if(j%24===0)s+='<path stroke="#d3dce1" d="M'+x(j)+' 28V220"/>'
-   if(i.tempMissing)s+='<rect x="'+x(j)+'" y="3" width="'+(dx+.1)+'" height="5" fill="#236db6"/>'
-   if(i.reading===null)s+='<rect x="'+x(j)+'" y="11" width="'+(dx+.1)+'" height="5" fill="#d44583"/>'
-   if(i.occupied)s+='<rect x="'+x(j)+'" y="230" width="'+(dx+.1)+'" height="5" fill="#475e71"/>'
-   if(j%24===0)label(x(j+12)-10,253,['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][j/24])
+ run=evaluate(seed,state[0],state[1],7,state[2],temperature)
+ const t=Climate.totals(run)
+ $('answer').textContent=Climate.answer(run)
+ cards.forEach((card,i)=>{
+  const {kwh,bad}=i?t.b:t.a
+  card.querySelector('strong').textContent=Climate.energy(kwh)
+  card.querySelector('em').textContent=i?Climate.change(t.share):''
+  card.children[2].innerHTML=say('불편한 근무시간 ','Uncomfortable ','不快な勤務時間 ')+'<b class="'+(bad?'miss':'')+'">'+Climate.count(bad)+'</b>'
  })
- for(const [r,color] of [[a,'#914610'],[b,'#006c60']])
-   s+='<polyline fill="none" stroke="'+color+'" stroke-width="'+(r===a?'3.5" stroke-dasharray="7 4':'2.2')+'" points="'+r.trace.map((i,j)=>x(j+.5)+','+y(i.temp)).join(' ')+'"/>'
- svg.innerHTML=s
- window.hourlyView?.([a.trace,b.trace],inputs,x,y)
- window.climateView?.([a.trace,b.trace],inputs)
+ const normal=Climate.totals(evaluate(seed,state[0],state[1]))
+ $('signalNote').textContent=run.missingHours||run.tempMissingHours
+  ?say('두 신호가 모두 정상이면 ','With both signals online: ','両方の信号が正常なら ')+[normal.a,normal.b].map((p,i)=>Climate.names[i]+' '+Climate.energy(p.kwh)+' · '+say('불편 ','uncomfortable ','不快 ')+Climate.count(p.bad)).join(', ')
+  :say('신호를 끊으면 정상일 때의 결과와 비교합니다.','Lose a signal to compare with the result when both are online.','信号を切ると、正常なときの結果と比べます。')
+ const week=Climate.week(run),most=Math.max(.1,...week.flat().map(p=>p.kwh))
+ ;[...$('week').children].forEach((button,k)=>{
+  button.children[1].innerHTML=week[k].map((p,i)=>'<s class="k'+i+'" style="height:'+(100*p.kwh/most).toFixed(1)+'%"></s>').join('')
+  button.ariaLabel=[Climate.days[k],...week[k].map((p,i)=>Climate.names[i]+' '+Climate.energy(p.kwh)+' · '+say('불편 ','uncomfortable ','不快 ')+Climate.count(p.bad))].join(', ')
+ })
+ hourly()
 }
-window.onresize=window.oninput=draw
-draw()
+const label=()=>{
+ $('playWeek').innerHTML=timer?say('정지','Pause','停止'):'<span class="long">'+say('일주일 재생','Play week','1週間を再生')+'</span><span class="short">'+say('재생','Play','再生')+'</span>'
+ $('playWeek').setAttribute('aria-pressed',!!timer)
+}
+const pause=()=>{clearInterval(timer);timer=null;label()}
+function step(){
+ const i=(24*day+ +$('hour').value+1)%168
+ day=Math.floor(i/24);$('hour').value=i%24;hourly()
+}
+$('playWeek').onclick=()=>{if(timer)return pause();timer=setInterval(step,reduced.matches?1500:600);label();step()}
+$('trials').onclick=e=>{
+ const at=buttons.indexOf(e.target.closest('button'))
+ if(at<0)return
+ ;[$('weather').value,$('limit').value,$('sensor').value]=trials[at]
+ $('temperature').value='online';draw()
+}
+$('week').onclick=e=>{const at=[...$('week').children].indexOf(e.target.closest('button'));if(at>=0){day=at;hourly()}}
+$('dayChart').onclick=e=>{const box=$('dayChart').getBoundingClientRect();$('hour').value=Math.floor(24*(e.clientX-box.left)/box.width);hourly()}
+$('hour').oninput=hourly
+for(const id of fields)$(id).oninput=draw
+for(const event of ['pointerdown','keydown'])document.addEventListener(event,e=>{if(timer&&e.isTrusted&&e.target!==$('playWeek'))pause()},true)
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&timer)pause()})
+new ResizeObserver(hourly).observe($('dayChart'))
+label();draw()
 </script></html>
