@@ -39,3 +39,6 @@ test('the twin tour opens its result with the room occupied again',()=>{
  require('node:vm').runInNewContext('let index=4,target,restoreControl,returnY=0;'+part+';finish(true)',{by,desk,twin:true,bar:{},say:ko=>ko,schedule(){},restoreScene(){},Event:class{constructor(type){this.type=type}}})
  assert.deepEqual([nodes.shown,by('presence').told],['on','change'])
 })
+test('the English situation names get two columns on narrow phones',()=>{
+ assert.match(read('ble.css'),/@media\(max-width:389px\)\{#steps:lang\(en\)\{grid-template-columns:repeat\(2,/)
+})

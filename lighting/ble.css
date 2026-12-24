@@ -52,6 +52,8 @@ html[data-theme=dark] .ble{--heard:#5fd8bf;--quiet:#7d93a5;--late:#ff9a5c}
 .ble.compact :is(.titleRow,.ls,.foot){display:none}
 #floorPage :is(small,.readout>div>span,.conditions label,.key,.ls span,.ble .key span){font-size:14px}
 #floorPage .orbitHint{font-size:14px}
+/* The English names need two columns here. */
+@media(max-width:389px){#steps:lang(en){grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:350px){
  #floorPage#floorPage #guide{min-height:7.5em}
  .ble .readout small{min-height:3em}
