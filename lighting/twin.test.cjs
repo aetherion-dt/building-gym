@@ -20,7 +20,7 @@ function page(){
   return e
  })()
  const document={getElementById:element,querySelector:stub,querySelectorAll:()=>[],createElement:stub,documentElement:{lang:'ko',dataset:{}}}
- const context={document,location:{search:''},innerWidth:1440,addEventListener(){},requestAnimationFrame:()=>1,cancelAnimationFrame(){},setInterval,clearInterval,URLSearchParams,MutationObserver:class{observe(){}},ResizeObserver:class{observe(){}}}
+ const context={document,location:{search:''},innerWidth:1440,keepView(){},addEventListener(){},requestAnimationFrame:()=>1,cancelAnimationFrame(){},setInterval,clearInterval,URLSearchParams,MutationObserver:class{observe(){}},ResizeObserver:class{observe(){}}}
  context.window=context.parent=context
  context.attachOrbit=()=>({reset(){},enable(){},read:()=>({}),bar:stub()})
  vm.runInNewContext(script+';globalThis.page={all,lookup,choose,renew,outputAt,solar,daylightOutput,duty,impact:()=>lastImpact}',context)

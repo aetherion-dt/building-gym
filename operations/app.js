@@ -280,6 +280,9 @@ function init(){
  setText('methods',tr('TalTech IFC outlines, walls and openings cover 115 spaces. Only the 24 colored rooms are modeled. People, fixtures, height, default weather, reservations and faults are synthetic. Two simulated counters must agree. Unknown occupancy holds lights at full output and prevents release. A 30 W light scales linearly with output. A single well-mixed volume per room uses 420 ppm outdoors, 3 m height, 0.005 L/s of CO₂ per occupant and 0.5, 3 or 6 air changes per hour. The 920 ppm control trigger is an example. No live devices. Repair and task actions last only in this tab until reload.','탈린공대 IFC에서 115개 공간의 윤곽·벽·개구부를 가져왔습니다. 색을 입힌 24개 공간만 계산합니다. 인원·조명 배치·높이·기본 날씨·예약·장애는 모의 조건입니다. 두 계수기가 일치해야 인원을 확정하며 신호 미상 시 자동 소등과 예약 해제를 보류합니다. 조명 한 개의 최대 전력은 30 W이며 출력에 비례합니다. 방마다 공기가 고르게 섞인다고 가정하고 외기 420 ppm, 높이 3 m, 1인당 CO₂ 발생량 0.005 L/s, 시간당 환기 0.5·3·6회를 적용합니다. 920 ppm은 모의 제어 기준입니다. 실제 설비와 연결되지 않으며 점검과 복구는 새로고침 시 초기화됩니다.','TalTechのIFCに基づく115区画のうち、色付きの24室のみを計算。人数、照明配置、高さ、初期の天候、予約、障害は模擬条件です。カウンター2台が一致しない場合は消灯と予約解除を保留。1灯30 Wで出力に比例すると仮定します。各室は完全混合、外気420 ppm、高さ3 m、1人あたりCO₂発生量0.005 L/s、毎時換気回数0.5・3・6回。920 ppmは制御例です。実機接続はなく、再読み込みで作業と復旧はリセットされます。'))
  const links=['occupancy-engine/','building-gym/lighting/studio.html','building-failure-lab/air-replay/','room-intelligence/campus/twin/']
  $('related').innerHTML='<a class="up" href="https://labs.atrn.ai/demo/building-gym/?lang='+lang+'">← Building Gym</a>'+links.map((path,i)=>'<a href="https://labs.atrn.ai/demo/'+path+'?lang='+lang+'">'+[captions[0],captions[1],tr('Air quality · PM₂.₅','공기질 · PM₂.₅','空気質 · PM₂.₅'),captions[3]][i]+' →</a>').join('')
+ keepView([...fields.map(([id])=>id),'baseType',...rules.map(([id])=>id),['basis',()=>yearBasis?'year':'day',v=>{yearBasis=v!=='day'}]],url)
+ for(const [id] of rules)policy[id]=$(id).checked
+ run=day(policy)
  try{
   const raw=sessionStorage.getItem('operations-view')
   sessionStorage.removeItem('operations-view')

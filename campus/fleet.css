@@ -39,7 +39,7 @@ html[data-theme=dark] #floorPage .u1{background:#4b3d14;color:#ffdc8a}
 @media(max-width:1020px){
  .fleet .layout{grid-template-columns:minmax(0,1fr);grid-template-rows:none}
  .fleet .side{grid-row:auto}
- .fleet #audit{order:-1;scroll-margin-top:150px}
+ .fleet #audit{scroll-margin-top:150px}
  #issueNote .nb{display:block}
 }
 @media(min-width:621px) and (max-width:1020px){
@@ -53,17 +53,25 @@ html[data-theme=dark] #floorPage .u1{background:#4b3d14;color:#ffdc8a}
  .cells>div{padding:6px 7px;font-size:12.5px;letter-spacing:-.03em}
  .cells b{font-size:15px}
  #detail .note{min-height:3em}
- #floorPage #list button{grid-template-columns:auto minmax(0,1fr);align-content:center;gap:1px 9px;height:62px;padding:4px 6px 4px 12px}
- #list span{grid-column:1/-1;font-size:14px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #floorPage #list button{grid-template-columns:auto minmax(0,1fr);align-content:center;gap:1px 9px;height:62px;padding:4px 6px 4px 12px;position:relative}
+ #list span{grid-column:1/-1;font-size:14px;line-height:1.3}
+ #list em{position:absolute;right:8px;top:9px}
  #list{height:310px}
  #extra summary small{display:inline;margin-left:6px}
  #audit .cardHead{flex-wrap:wrap;gap:0}
  #audit .cardHead small{flex-basis:100%}
+ .find{grid-template-columns:minmax(0,1.28fr) minmax(0,1fr)}
+}
+/* A reason takes two lines here. Its end says how dark the zone is. */
+@media(max-width:370px){
+ .find{grid-template-columns:minmax(0,1fr)}
+ #floorPage #list button{height:80px}
+ #list em{top:12px}
+ #list{height:400px}
 }
 @media(max-width:350px){
  #floorPage#floorPage #detail{min-height:413px}
  #detail .note{min-height:4.5em}
  .cells{grid-template-columns:repeat(2,minmax(0,1fr))}
- #list span{letter-spacing:-.04em}
  .fleet .readout small{min-height:3em}
 }

@@ -65,4 +65,8 @@ for(const lang of ['ko','en','ja']){
 const page=fs.readFileSync(path.join(__dirname,'fleet.html'),'utf8'),script=page.split('<script>')[1]
 for(const [,id] of script.matchAll(/\$\('(\w+)'\)/g))assert(['hour','mark'].includes(id)||page.includes('id="'+id+'"'),id)
 assert.equal(page.split('data-en="').length,page.split('data-ja="').length)
+// The end of a reason names the output, so it is never cut off, and the list comes first in the document on a narrow screen.
+const css=fs.readFileSync(path.join(__dirname,'fleet.css'),'utf8')
+assert(!/#list[^{}]*\{[^}]*(ellipsis|nowrap)/.test(css));assert(!/#audit[^{}]*\{[^}]*order:/.test(css));assert(script.includes("layout.prepend($('audit'))"))
+assert(script.includes("sessionStorage.setItem('fleet-checked'"))
 console.log('Check order, reasons and printed totals passed')

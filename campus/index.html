@@ -61,7 +61,7 @@
 <div class="foot"><p>가상 입력 전용 · 조명 장치나 건물 제어망으로 명령을 전송하지 않습니다. 화면 구분은 실제 접근 권한이 아닙니다.</p>
 <details><summary>실험의 가정과 제어 범위</summary><p>한 층에 20구역, 조명 960개를 배치했습니다. 조명 하나의 정격은 30W이며 밝기에 비례하는 전력으로 가정합니다. 구역마다 독립 고정등 1개는 명령에서 제외합니다. 시간 예약은 매일 07시부터 22시까지입니다. 비교 기준은 모든 제어 대상이 정상인 예약 운전입니다.</p><p>일광 보정값은 모의 출력 감소분이며 실측 조도가 아닙니다. 자동 정책에서 인원 미상 시 일괄 소등을 보류합니다. 장애 주입은 각 층 A1에서 발생합니다. 통신이 끊긴 조명은 선택 시각부터 직전 출력을 유지하며, 이때의 전력 감소는 제어 성과로 볼 수 없습니다. 집중·회의·발표는 밝기 선호 예시입니다. 생산성이나 건강 개선을 측정하지 않습니다.</p><p>요청은 선택 시각 정시부터 지정한 시간만 하루 계산에 반영됩니다. 요청 유지 중 시간 선택을 바꾸면 별도 실험으로 전환합니다. 무선 전달·게이트웨이 용량·현장 전기 특성은 모사하지 않습니다.</p><p>요금은 단일 단가 기준이며 기본요금과 시간대별 요금은 넣지 않았습니다.</p></details></div>
 </main>
-<script src="lighting.js"></script><script src="../floor.js"></script><script>
+<script src="lighting.js"></script><script src="../common/keep.js"></script><script src="../floor.js"></script><script>
 if(!window.Lighting||!window.Floor){document.querySelector("main").innerHTML='<p role="alert">조명 모델을 불러오지 못했습니다. lighting.js와 floor.js 파일을 확인한 뒤 새로고침하세요.</p>';throw Error("Lighting unavailable")}
 const $=id=>document.getElementById(id)
 const {say,n,range,zone,power,energy,policies,floorName,why}=Floor
@@ -87,8 +87,9 @@ function costs(o){
   row.querySelector('em').textContent=i?share(kwh,base):say('기준','Base','基準')
   row.querySelector('.bar i').style.setProperty('--w',100*Math.min(1,kwh/base)+'%')
  })
- const gap=rows[1][1]-rows[2][1]
- $('costNote').textContent=!valid?say('단가를 0 이상으로 입력하세요.','Enter a unit price of 0 or more.','単価を0以上で入力してください。'):Math.abs(gap)<.05?say('이 정책에서는 장비에 따른 차이가 없습니다. 항상 100%로 켜기 때문입니다.','Equipment makes no difference under this policy because every light runs at 100%.','この方式では常に100%で点灯するため、機器による差はありません。'):say(`밝기 조절 장비는 켜기·끄기 전용보다 하루 ${won(gap*price)} 적게 듭니다. 장비 가격은 포함하지 않았습니다.`,`Dimming saves ${won(gap*price)} a day over on/off lights. Equipment prices are not included.`,`調光式はオン/オフ専用より1日${won(gap*price)}安くなります。機器の価格は含みません。`)
+ // The difference of the two amounts as they are shown.
+ const gap=rows[1][1]-rows[2][1],less=won(Math.round(rows[1][1]*price)-Math.round(rows[2][1]*price))
+ $('costNote').textContent=!valid?say('단가를 0 이상으로 입력하세요.','Enter a unit price of 0 or more.','単価を0以上で入力してください。'):Math.abs(gap)<.05?say('이 정책에서는 장비에 따른 차이가 없습니다. 항상 100%로 켜기 때문입니다.','Equipment makes no difference under this policy because every light runs at 100%.','この方式では常に100%で点灯するため、機器による差はありません。'):say(`밝기 조절 장비는 켜기·끄기 전용보다 하루 ${less} 적게 듭니다. 장비 가격은 포함하지 않았습니다.`,`Dimming saves ${less} a day over on/off lights. Equipment prices are not included.`,`調光式はオン/オフ専用より1日${less}安くなります。機器の価格は含みません。`)
  return {price,valid}
 }
 function render(){
@@ -187,5 +188,6 @@ $('role').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.vie
 $('review').onclick=()=>{show(false);$('send').focus({preventScroll:true})}
 $('csv').onclick=()=>Floor.saveDay(series,'lighting-day.csv')
 $('hardware').setAttribute('tabindex','-1')
-floors();render()
+keepView(['floors','mode','weather','priceK','hardware','outage','unknown','hour',['zone',()=>z,v=>{if(/^1?\d$/.test(v))z=+v}]])
+floors();keepView(['floor']);$('myfloor').value=$('floor').value;$('myzone').value=z;render()
 </script><script src="roles.js"></script></html>

@@ -35,12 +35,15 @@
 <p data-en="Building A has 20 floors, B 32 and C 48. Each floor has 12 office zones (two with 13 lights, ten with 12) and 6 meeting rooms with 9 lights each. Power is proportional to the output of 30 W lights, and each hourly value holds for one hour. Weather stays the same all day." data-ja="A棟は20階、B棟は32階、C棟は48階です。各階に執務区画が12（13灯が2、12灯が10）、9灯の会議室が6つあります。電力は30 Wの照明の出力に比例し、各時刻の値が1時間続くとします。天気は1日中同じです。">A동은 20층, B동은 32층, C동은 48층입니다. 층마다 업무 구역 12곳(조명 13개 2곳, 12개 10곳)과 조명 9개짜리 회의실 6곳이 있습니다. 전력은 30 W 조명의 출력에 비례하고, 시각별 값이 1시간 동안 이어진다고 봅니다. 날씨는 하루 내내 같습니다.</p>
 <p data-en="The schedule keeps every light on from 07:00 to 22:00. Occupancy + daylight runs occupied zones at 85% less daylight, never below 15%. Occupancy only runs them at 100%. Vacant zones are off. Without an occupancy signal the lights stay at 100%. A light that lost contact stays at 60% under every policy." data-ja="時間指定は07–22時に全灯をつけます。在室＋昼光は、人がいる区画を85%から昼光分を引いた明るさにし、15%を下回りません。在室のみでは100%です。不在の区画は消灯します。在室信号がないと100%のまま保ちます。通信が切れた照明はどの方式でも60%で止まります。">시간 예약은 07–22시에 모든 조명을 켭니다. 재실 + 일광은 사람이 있는 구역을 85%에서 자연광만큼 뺀 밝기로 켜고 15% 아래로는 낮추지 않습니다. 재실만은 100%로 켭니다. 빈 구역은 끕니다. 재실 신호가 없으면 100%로 켜 둡니다. 통신이 끊긴 조명은 어느 정책에서나 60%에 멈춥니다.</p></details></div>
 </main>
-<script src="../floor.js"></script><script src="fleet.js"></script><script src="fleet-view.js"></script>
+<script src="../common/keep.js"></script><script src="../floor.js"></script><script src="fleet.js"></script><script src="fleet-view.js"></script>
 <script>
 const $=id=>document.getElementById(id)
 const {say,n,power,energy,policies,lang}=Floor
 if(lang!=='ko')document.querySelectorAll('[data-en]').forEach(e=>{e.textContent=e.dataset[lang]})
-const params=new URLSearchParams(location.search),field=params.get('view')==='field',checked=new Set()
+const params=new URLSearchParams(location.search),field=params.get('view')==='field'
+// The marks stay in this tab, also after a reload.
+let checked=new Set()
+try{checked=new Set(JSON.parse(sessionStorage.getItem('fleet-checked')))}catch{}
 const names={schedule:policies.schedule,smart:policies.smart,presence:say('재실만','Occupancy only','在室のみ')}
 const towers={all:say('전체','All','すべて'),A:say('A동 · 20층','A · 20 floors','A棟 · 20階'),B:say('B동 · 32층','B · 32 floors','B棟 · 32階'),C:say('C동 · 48층','C · 48 floors','C棟 · 48階')}
 const row=(group,value,label)=>'<label class="choice'+(value==='schedule'?' fixed':'')+'">'+(value==='schedule'?'':'<input type="radio" name="'+group+'" value="'+value+'">')+'<b>'+label+'</b><span class="val"></span><em></em><span class="bar"><i></i></span></label>'
@@ -113,7 +116,7 @@ function detail(r){
  const mark=$('mark')
  mark.disabled=Fleet.urgency(r)===3
  mark.textContent=checked.has(r.id)?say('확인 표시 지우기','Clear the mark','確認の印を消す'):say('확인함으로 표시','Mark as checked','確認済みにする')
- mark.onclick=()=>{checked.has(r.id)?checked.delete(r.id):checked.add(r.id);if($('filter').value==='new'){list(true);$('filter').focus({preventScroll:true})}else{show();$('mark').focus({preventScroll:true})}}
+ mark.onclick=()=>{checked.has(r.id)?checked.delete(r.id):checked.add(r.id);try{sessionStorage.setItem('fleet-checked',JSON.stringify([...checked]))}catch{};if($('filter').value==='new'){list(true);$('filter').focus({preventScroll:true})}else{show();$('mark').focus({preventScroll:true})}}
 }
 $('list').onclick=e=>{const button=e.target.closest('button');if(button){open=+button.dataset.i;show();$('list').children[open].focus({preventScroll:true})}}
 $('prev').onclick=()=>{page--;open=0;show()}
@@ -130,6 +133,10 @@ if(field){
 const level=params.get('level')||''
 const linked=!field&&/^[ABC]-[0-9]{2}$/.test(level)&&+level.slice(2)>0&&+level.slice(2)<={A:20,B:32,C:48}[level[0]]
 if(linked){$('query').value=level+'-';$('filter').value='all'}
+keepView(['building','policy','kind','weather','missing','hour','filter','query'])
+// On a narrow screen the list comes first, for the eye and for the Tab key.
+const layout=$('audit').parentElement,narrow=matchMedia('(max-width:1020px)'),arrange=()=>narrow.matches?layout.prepend($('audit')):layout.append($('audit'))
+narrow.addEventListener('change',arrange);arrange()
 draw()
 if(linked)requestAnimationFrame(()=>$('audit').scrollIntoView())
 </script></html>

@@ -53,7 +53,7 @@
 <nav class="ls"><a href="operations/index.html"><strong data-ko="건물 운영실" data-ja="建物の運用室">Operations room</strong><span data-ko="3D 5개 층 · 역할별 화면" data-ja="3Dの5階建て · 役割別の画面">Five floors in 3D, by role</span></a><a href="lighting/index.html"><strong data-ko="조명 정책 비교" data-ja="照明方式の比較">Lighting policies</strong><span data-ko="가상 조명 최대 48,000개" data-ja="仮想建物 · 最大48,000灯">Virtual building, up to 48,000 lights</span></a><a href="lighting/twin.html"><strong data-ko="3D 조명 트윈" data-ja="3D照明ツイン">3D lighting twin</strong><span data-ko="실제 BIM · 4개 층 115공간" data-ja="実在BIM · 4フロア115空間">Real BIM, 115 spaces on 4 floors</span></a><a href="campus/fleet.html"><strong data-ko="3개 동 조명 점검" data-ja="3棟の照明点検">Three buildings</strong><span data-ko="어디부터 점검할까요?" data-ja="どこから点検する？">Which lights to check first</span></a></nav>
 <div class="ls-note"><a href="lighting/studio.html" data-ko="조명 화면을 한곳에서 보기 →" data-ja="照明の画面をまとめて見る →">All lighting views in one place →</a> <a href="https://github.com/aetherion-dt/building-gym">GitHub ↗</a></div>
 </main>
-<script src="common/orbit.js"></script><script src="common/spatial.js"></script><script src="floor.js"></script><script src="gym.js"></script><script src="climate.js"></script><script src="climate-view.js"></script>
+<script src="common/keep.js"></script><script src="common/orbit.js"></script><script src="common/spatial.js"></script><script src="floor.js"></script><script src="gym.js"></script><script src="climate.js"></script><script src="climate-view.js"></script>
 <script>
 const $=id=>document.getElementById(id)
 const {say,lang,range}=Floor
@@ -148,5 +148,6 @@ $('air').parentElement.hidden=!view
 for(const event of ['pointerdown','keydown'])document.addEventListener(event,e=>{if(timer&&e.isTrusted&&e.target!==$('playWeek'))pause()},true)
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&timer)pause()})
 new ResizeObserver(hourly).observe($('dayChart'))
+keepView([...fields,'hour',['day',()=>day,v=>{if(/^[0-6]$/.test(v))day=+v}]])
 label();draw();still()
 </script></html>

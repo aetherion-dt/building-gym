@@ -66,6 +66,38 @@ test('every page opens with the same title size, side margins and bar height',()
  assert.match(read('operations/view.css'),/header\{[^}]*min-height:56px;padding:6px 0 5px;[^}]*\}\nheader :is\(select,button\)\{min-height:44px\}/)
 })
 
+test('chosen conditions are kept in the address and only accepted when the page offers them',async()=>{
+ const source=fs.readFileSync(path.join(__dirname,'common/keep.js'),'utf8')
+ const open=search=>{
+  const handlers=[],location={href:'https://example.org/p?'+search,search:'?'+search}
+  const field=(value,more={})=>({value,querySelectorAll:()=>[],checkValidity(){return !more.max||+this.value<=more.max},...more})
+  const radios=['a','b'].map((value,i)=>({value,checked:!i})),nodes={price:field('150',{max:1000}),sky:field('sun'),fault:field('on',{type:'checkbox',checked:false}),policy:{querySelectorAll:()=>radios}}
+  const context={URL,URLSearchParams,location,clearTimeout,setTimeout:run=>run(),document:{getElementById:id=>nodes[id],addEventListener:(name,run)=>handlers.push(run)},history:{state:null,replaceState(state,title,url){location.href=String(url)}}}
+  let zone=3
+  vm.runInNewContext(source+"\n;keepView(['price','sky','fault','policy',['zone',read,write]])",Object.assign(context,{read:()=>zone,write:v=>{zone=+v}}))
+  return {nodes,radios,location,act:()=>handlers[0](),zone:()=>zone}
+ }
+ const first=open('lang=ko&role=desk')
+ first.act();assert.equal(first.location.href,'https://example.org/p?lang=ko&role=desk')
+ first.nodes.price.value='220';first.nodes.fault.checked=true;first.radios[0].checked=false;first.radios[1].checked=true;first.act()
+ assert.equal(first.location.href,'https://example.org/p?lang=ko&role=desk&price=220&fault=1&policy=b')
+ const again=open('lang=en&price=220&fault=1&policy=b&zone=7')
+ assert.deepEqual([again.nodes.price.value,again.nodes.fault.checked,again.radios[1].checked,again.zone()],['220',true,true,7])
+ again.nodes.price.value='150';again.act();assert(!again.location.href.includes('price'))
+ // Out of range, or not a choice of this page.
+ const wrong=open('price=5000&policy=z');assert.equal(wrong.nodes.price.value,'150');assert(wrong.radios[0].checked)
+})
+
+test('every page with conditions keeps them',()=>{
+ const read=f=>fs.readFileSync(path.join(__dirname,f),'utf8')
+ for(const [page,...ids] of [['index.html','day'],['campus/index.html','priceK','mode','zone'],['campus/fleet.html','building','hour','filter'],['lighting/index.html','mode','weather','zone'],['lighting/twin.html','hour','room','view'],['lighting/sites.html','hour','season']]){
+  const html=read(page),call=html.slice(html.indexOf('keepView(['))
+  assert(html.indexOf('common/keep.js')>0&&html.indexOf('common/keep.js')<html.indexOf('keepView(['),page)
+  for(const id of ids)assert(call.slice(0,400).includes("'"+id+"'"),page+' '+id)
+ }
+ assert.match(read('operations/index.html'),/common\/keep\.js/);assert.match(read('operations/app.js'),/keepView\(\[\.\.\.fields/)
+})
+
 test('only Korean keeps its words whole, so Japanese can wrap',()=>{
  for(const file of ['floor.css','lighting/twin.css','operations/view.css']){
   const css=fs.readFileSync(path.join(__dirname,file),'utf8')
