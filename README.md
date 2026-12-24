@@ -41,17 +41,19 @@ Select a month and date to replay measured 2025 weather in a 24-room simulation.
 
 On 261 weekdays the model uses 27,400 kWh for lighting and conditioning against a booking-hours reference of 30,083 kWh. Full-precision totals give an 8.9% reduction under those assumptions. Neither meter has a verified mapping to the 24 rooms.
 
+[Compare the model with two real meters](https://labs.atrn.ai/demo/building-gym/operations/?lang=en&role=year#meterCheck) by hour, day type and week. With running hours learned from earlier weeks, four-week totals are usually 14–21% off and up to 27%. That is more than the 8.9% above, so treat the saving as an estimate to verify on site. [Method and limits](operations/SOURCES.md#meter-check).
+
 [Explore forecast errors](https://labs.atrn.ai/demo/building-gym/operations/?lang=en&role=year#validation) by date and meter. Select the largest error or the day with the biggest improvement or regression. Daily mean absolute error falls from 131.8 to 103.8 kWh on meter A and from 49.3 to 44.1 kWh on B compared with the weather match over the full period. The weather estimate remains more accurate on meter A for April–June 2025. Separate 2017 building and 2014 customer comparisons use a prior-week baseline. See [coverage, attribution and limitations](operations/SOURCES.md).
 
 [![Predicted demand, measured consumption and missing days](docs/forecast.png)](https://labs.atrn.ai/demo/building-gym/operations/?lang=en&role=year#validation)
 
 [Explore 24 simulated rooms](https://labs.atrn.ai/demo/building-gym/operations/) · [Energy and investment](https://labs.atrn.ai/demo/building-gym/operations/?role=owner) · [Model, tests and limits](operations/README.md)
 
-Select **Room temperature** to compare a 22 °C controller with heating and cooling switched off. **Load Tallinn forecast** brings hourly outdoor temperature and cloud cover into the lighting and room models. Open [TalTech sensor replay](https://labs.atrn.ai/demo/building-gym/operations/#week) to test a recorded temperature and CO₂ pair as a starting condition in one room. [Measurement sources and coverage](operations/SOURCES.md).
+Select **Temp.** under the drawing to compare a 22 °C controller with heating and cooling switched off. **Load Tallinn forecast** brings hourly outdoor temperature and cloud cover into the lighting and room models. Open [TalTech sensor replay](https://labs.atrn.ai/demo/building-gym/operations/#week) to test a recorded temperature and CO₂ pair as a starting condition in one room. [Measurement sources and coverage](operations/SOURCES.md).
 
 Switch between occupancy, room bookings, lighting and CO₂ on one TalTech IFC model. Follow a missed booking or a sensor outage, then compare hourly lighting, heating and cooling electricity and five-year net present value against two baselines. The control scenarios and costs are simulated.
 
-In **Day & costs**, select an hourly bar. Follow the room link to inspect the largest contributor at the peak minute. In the cutaway, change the metric and rotate to see the windows, seats and lighting. The cost model uses illustrative heat pump efficiencies and a flat electricity price.
+In **Savings**, select an hourly bar. Follow the room link to inspect the largest contributor at the peak minute. In the cutaway, change the metric and rotate to see the windows, seats and lighting. The cost model uses illustrative heat pump efficiencies and a flat electricity price.
 
 [![Hourly demand and daily lighting, heating and cooling electricity](docs/energy.png)](https://labs.atrn.ai/demo/building-gym/operations/?lang=en&role=owner)
 

@@ -2,6 +2,8 @@
 
 [Open the workday](https://labs.atrn.ai/demo/building-gym/operations/) · [Review the investment](https://labs.atrn.ai/demo/building-gym/operations/?role=owner) · [Data attribution](NOTICE.md)
 
+[Compare the model with real meters](https://labs.atrn.ai/demo/building-gym/operations/?role=year#meterCheck) before using a saving from this page. See [the check below](#model-and-meter).
+
 [Isolate the effect of daylight dimming](https://labs.atrn.ai/demo/building-gym/lighting/twin.html?lang=en#energy) in a separate 115-space model. It uses the same one-minute heat balance as the operations demo. Its areas, shift, occupancy and equipment assumptions belong to the [lighting twin](../lighting/README.md). Compare the two policies within each model and keep their totals separate.
 
 [Check weekends and holidays](https://labs.atrn.ai/demo/building-gym/operations/?role=year#calendarReview) · Choose a group, compare pooled and per-meter errors and inspect TalTech readings by date. Portugal in 2013 is a counterexample where pooled holiday error increased.
@@ -10,15 +12,15 @@
 
 [Compare field units](https://labs.atrn.ai/demo/building-gym/operations/?role=portfolio&review=hvac) · Select a site and an outdoor temperature band. Pick an hour in the chart to check individual dates. See [methods, data licenses and limitations](SOURCES.md#field-units).
 
-Open `index.html` in a browser or serve the repository root with a static web server. English, Korean and Japanese are available. Run `node model.test.cjs` for deterministic checks.
+Open `index.html` in a browser or serve the repository root with a static web server. English, Korean and Japanese are available. Run `node model.test.cjs`, `node energy.test.cjs`, `node annual.test.cjs` and `node meter-check.test.cjs` for deterministic checks.
 
 ## Which hour changed the most?
 
-[Open the owner view](https://labs.atrn.ai/demo/building-gym/operations/?lang=en&role=owner) and select **Net** under **Most saved**. With the default settings, the 24 simulated rooms use 2.664 kWh less electricity between 16:00 and 17:00 than the baseline. The floor view pauses at 16:10 in R109. This is the largest instantaneous reduction in the leading component during that hour. The room value is in watts and the hourly total covers all rooms.
+[Open the savings view](https://labs.atrn.ai/demo/building-gym/operations/?lang=en&role=owner), go to **Hours that changed the most** and select the **Net** value under **Most saved**. With the default settings, the 24 simulated rooms use 2.664 kWh less electricity between 16:00 and 17:00 than the baseline. The floor view pauses at 16:10 in R109. This is the largest instantaneous reduction in the leading component during that hour. The room value is in watts and the hourly total covers all rooms.
 
 ![Hourly changes for lighting, heating and cooling compared with the baseline](../docs/hourly-changes.png)
 
-At 10:00, lighting demand falls while heating demand rises. **Largest offset** shows the net change after adding all three components. Select a different baseline to recalculate both columns. The table evaluates eleven complete hours from 08:00 to 19:00. It excludes field meter data. Run `node energy.test.cjs` to check ties, component totals and room selection.
+At 10:00, lighting demand falls while heating demand rises. Select that hour in the chart to see the offsetting changes and their sum. Select a different baseline to recalculate both columns. The table evaluates eleven complete hours from 08:00 to 19:00. It excludes field meter data. Run `node energy.test.cjs` to check ties, component totals and room selection.
 
 ## Compare buildings
 
@@ -30,7 +32,7 @@ At 10:00, lighting demand falls while heating demand rises. **Largest offset** s
 
 ## Explore a year
 
-Open [Year & accuracy](https://labs.atrn.ai/demo/building-gym/operations/?lang=en&role=year), choose weekdays or all dates, and select a month. The default day for each month has the highest combined consumption in that selection. Choose any included date to replay it. Replay resets the operating rules and COP assumptions to the defaults. The measured inputs are outdoor temperature and sunshine duration. Indoor conditions, electric demand and interventions are modeled. Costs in **Day & costs** still extrapolate a single workday.
+Open [Year & accuracy](https://labs.atrn.ai/demo/building-gym/operations/?lang=en&role=year), choose weekdays or all dates, and select a month. The default day for each month has the highest combined consumption in that selection. Choose any included date to replay it. Replay resets the operating rules and COP assumptions to the defaults. The measured inputs are outdoor temperature and sunshine duration. Indoor conditions, electric demand and interventions are modeled. **Savings** uses these 261 weekdays by default. Change a rule or the baseline and the page replays the whole year for that setting. **One day × days** multiplies the selected day instead. With the mild example day and 250 days it gives 4,410 kWh, against 2,682 kWh from the recorded year, because dimming saves less in the heating season.
 
 | 2025 model, kWh | Lighting | Heating | Cooling | Total |
 | --- | ---: | ---: | ---: | ---: |
@@ -40,6 +42,27 @@ Open [Year & accuracy](https://labs.atrn.ai/demo/building-gym/operations/?lang=e
 | 365 days, adaptive | 4,980.38 | 30,512.59 | 2,737.27 | 38,230.24 |
 
 The simulation covers 08:00–19:00, with a fresh 21 °C start each day. Weekdays include holidays. Night loads, standby use, equipment outside the model and overnight thermal carryover are excluded. The model cannot establish whole-building savings. See [sources, forecast method and reproduction steps](SOURCES.md).
+
+## Model and meter
+
+[Open the check](https://labs.atrn.ai/demo/building-gym/operations/?role=year#meterCheck). It feeds the outdoor temperature logged at two rooftop cooling units into the heat balance used on this page and compares the calculated electricity with each unit's meter. Six unknown building values are fitted on the first weeks. The errors below come from later weeks only.
+
+| Site and running hours | Total | Hour by hour | Four-week totals, usual / worst |
+| --- | ---: | ---: | ---: |
+| Colchester, weekdays 08–19 assumed | −29.0% | 53.9% | 35% / 42% |
+| Colchester, learned from the first weeks | −4.0% | 46.4% | 14% / 24% |
+| Colchester, on and off read from the meter | +3.6% | 33.3% | 5% / 15% |
+| Milford, weekdays 08–19 assumed | −54.0% | 81.0% | 55% / 56% |
+| Milford, learned from the first weeks | −21.3% | 68.4% | 21% / 27% |
+| Milford, on and off read from the meter | −6.3% | 35.0% | 4% / 7% |
+
+- The 8.9% yearly saving is smaller than the usual four-week error of 14–21%. A meter could not confirm it against this model as a baseline. Knowing when the unit runs helps more than any other input here.
+- Select an hour, a weekday or weekend profile and a week to see where the model misses. Weeks with under 70% of their hours stay unjudged.
+- Outdoor temperature and power follow the same clock at both sites. The Milford sensor reads 4.7 °C above Colchester at night and 12.4 °C above at 10:00, which suggests morning sun on the sensor. The dataset does not confirm this.
+- Heating is unverified. It is 80% of the modeled year, and the rooftop records cover June to September. On weekdays below 2 °C the 24 modeled rooms use 3.5 times as much as on weekdays above 12 °C. Two TalTech meters show no such rise. They are not mapped to those rooms.
+- Occupancy was not logged at either site and no meter covers lighting alone.
+
+[Method and limits](SOURCES.md#meter-check).
 
 ## Find lighting left on in empty rooms
 
@@ -55,7 +78,7 @@ Select a meter in [Year & accuracy](https://labs.atrn.ai/demo/building-gym/opera
 
 ## Trace one room through a workday
 
-Use **Play** or drag the timeline. The clock shows simulated local time. Change the advance to one, two or six minutes per step. Color bands show lighting and electrical inputs to heating and cooling. The ring shows the instantaneous mix. The occupancy bar uses the modeled capacity and separates confirmed occupants from rooms with missing readings. **Since 08:00** shows two cumulative lines. The reference follows the setting in **Day & costs**. The difference can become negative when the selected rules consume more energy. The CO₂ sparkline follows the largest room reading over the last 90 simulated minutes. A fixed status area shows counter health and repair actions.
+Use **Play** or drag the timeline. The clock shows simulated local time. Change the advance to one, two or six minutes per step. Color bands show lighting and electrical inputs to heating and cooling. The ring shows the instantaneous mix. The occupancy bar uses the modeled capacity and separates confirmed occupants from rooms with missing readings. **Since 08:00** shows two cumulative lines. The reference follows the setting in **Savings**. The difference can become negative when the selected rules consume more energy. The CO₂ sparkline follows the largest room reading over the last 90 simulated minutes. A fixed status area shows counter health and repair actions.
 
 
 Choose R52 or pick a colored space on the floor plan. The strip under the map reports the selected room’s simulated occupancy, CO₂ concentration in ppm and air changes per hour (ACH). A missing occupancy signal is shown as unknown.
@@ -76,7 +99,7 @@ Choose a floor to see the rooms in context. Rotate by dragging, use the floor bu
 
 ## Compare electricity use
 
-[Day & costs](https://labs.atrn.ai/demo/building-gym/operations/?lang=en&role=owner) shows 11 one-hour intervals. Each stacked bar adds the electricity used by lights, heating and cooling. The dark marker is the selected baseline. Select a bar to compare that hour, or choose **Peak** to find the day’s largest one-minute mean demand. The room link opens a cutaway of the largest contributor at that minute. Doors and glazing are matched to the nearest outline segments. Dashed lines indicate simulated equipment activity. The display does not model air velocity or infer real equipment positions.
+**The day, hour by hour** in [Savings](https://labs.atrn.ai/demo/building-gym/operations/?lang=en&role=owner) shows 11 one-hour intervals. Each stacked bar adds the electricity used by lights, heating and cooling. The dark marker is the selected baseline. Select a bar to compare that hour, or choose **Peak** to find the day’s largest one-minute mean demand. The room link opens a cutaway of the largest contributor at that minute. Doors and glazing are matched to the nearest outline segments. Dashed lines indicate simulated equipment activity. The display does not model air velocity or infer real equipment positions.
 
 The calculation repeats the thermal simulation with three lighting schedules. Each case applies the same outdoor conditions, initial temperature, ventilation, people and thermostat. Changing light output changes internal heat gain. Electric heating and cooling inputs are calculated separately in each room before summation. The illustrative coefficients of performance (COP) are 3.0 for heating and 3.5 for cooling. Change them in the cost panel to test sensitivity.
 
@@ -91,7 +114,7 @@ Totals use unrounded one-minute values. The 17.64 kWh decrease includes an incre
 
 ## Compare room temperatures
 
-1. Select **Room temperature**, then zoom in. Drag the floor plan to inspect the furniture, glazing and sun direction. Scrub the comparison chart to move both traces to the same minute.
+1. Select **Temp.** under the drawing, then **Room**. Drag the floor plan to inspect the furniture, glazing and sun direction. Scrub the comparison chart to move both traces to the same minute.
 2. Switch off heating and cooling. The traces should coincide. Turn it back on and compare a sunny and a cloudy day. Select **Load Tallinn forecast** for a forecast-driven scenario.
 3. Open **TalTech sensor replay**. Inspect the peak on 22 March or choose a different interval. Apply its temperature and CO₂ to the selected room at 08:00. Both traces start from the same sample. All other rooms retain the default initial conditions. Clear the example to reset.
 
@@ -116,6 +139,6 @@ The optional [MET Norway forecast](NOTICE.md) uses a fixed point in Tallinn. Pre
 - CO₂ is a well-mixed balance with a 3 m ceiling, 420 ppm outdoors and a 0.005 L/s source per occupant. Adaptive ventilation uses 0.5 ACH when empty, 3 ACH when occupied, and 6 ACH on data loss or from 920 ppm. These are example parameters. CO₂ is not a proxy for particulate exposure.
 - Each room has one thermal mass of 110 kJ/(m²·K). A one-minute heat balance includes 75 W per person, light power, a daylight gain proxy up to 34 W/m² times the daylight fraction, envelope conductance of 0.65 W/(m²·K) and outdoor air exchange. Heating and cooling use proportional control at 28 W/(m²·K), limited to ±90 W/m². The dashed temperature trace uses the same loads and ventilation with no conditioning. There is no heat transfer between rooms.
 - Daily energy sums 660 one-minute intervals starting at 08:00. The 19:00 endpoint is excluded. The schedule baseline uses full power only for original bookings, including no-shows. The all-day baseline uses full power for 11 hours.
-- Annual net savings equal daily combined electricity saved times operating days times the assumed KRW/kWh rate, less annual upkeep. Simple payback divides upfront cost by positive annual net savings. Five-year net present value discounts five equal end-of-year net savings, then subtracts upfront cost. The same weather day repeats for all operating days. Fan and pump power, taxes, demand charges, financing and residual value are excluded. Changing the dimming setting also affects the operations tab.
+- Annual net savings equal the combined electricity saved over the recorded weekdays, or one day times the operating days, times the assumed KRW/kWh rate, less annual upkeep. Simple payback divides upfront cost by positive annual net savings. Five-year net present value discounts five equal end-of-year net savings, then subtracts upfront cost. Fan and pump power, taxes, demand charges, financing and residual value are excluded. Changing the dimming setting also affects the workday view.
 
 For field evaluation, replace assumptions with matched operating hours, metered lighting and HVAC electricity and actual costs. The results here are estimates for one synthetic schedule.

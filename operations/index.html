@@ -11,51 +11,67 @@
 <header><nav><a id="home" href="/">← Aetherion Open Source</a><span>/</span><a href="https://labs.atrn.ai/demo/building-gym/">Building Gym</a></nav><div class="right"><select id="lang" aria-label="Language"><option value="en">English</option><option value="ko">한국어</option><option value="ja">日本語</option></select><button id="opsTheme">☾</button><button id="help"></button></div></header>
 <main>
 <div id="guide" hidden></div>
-<div class="heading"><div><small>TALTECH　 /　 IFC　 <span id="sim"></span></small><h1></h1></div><div class="tabs" id="role"></div></div>
+<div class="heading"><div class="title"><h1></h1><span id="sim"></span></div><div class="tabs" id="role"></div></div>
 <section id="desk">
-<div class="tourActions"><div id="tour"></div><button id="openReview"></button></div><p id="prompt"></p>
-<div id="weatherBox"><b id="skyName"></b><span id="weatherValues"></span><small id="metStatus" role="status"></small><button id="met"></button><details><summary>MET Norway · CC BY 4.0</summary><span id="weatherNote"></span> <a href="https://api.met.no/weatherapi/locationforecast/2.0/documentation">Locationforecast</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></details></div>
+<div class="tourActions"><div id="tour"></div><p id="prompt"></p></div>
 <div class="layout">
-<div class="scene"><div id="trialNav" hidden><button id="returnReview"></button><small id="trialEffect"></small><div id="compareDelay" class="tabs"></div></div>
+<div class="scene">
+<div class="card view">
+<div id="trialNav" hidden><button id="returnReview"></button><small id="trialEffect"></small><div id="compareDelay" class="tabs"></div></div>
 <div class="toolbar"><div class="tabs" id="floors"></div><div class="right"><button id="rotate" data-orbit="turn" aria-label="Rotate">↻</button><button id="zoom">＋</button><button id="reset" data-orbit="home">⌂</button></div></div>
 <div class="stage"><canvas id="map" role="img" tabindex="0"></canvas>
-<div class="mapZoom"><button id="nearer" data-orbit="in">+</button><button id="farther" data-orbit="out">−</button></div><div id="legend"></div></div>
-<div id="compareTrace" hidden><div><small id="curveNow"></small><small id="curveBase"></small></div><svg viewBox="0 0 660 64" preserveAspectRatio="none" id="climatePlot" aria-hidden="true"></svg></div>
-<div id="roomReading"><b id="readRoom"></b><span id="readCount"></span><span id="readCO2"></span><span id="readACH"></span></div>
-<div class="timeline">
+<div id="skyNow"></div>
+<div class="mapZoom"><button id="nearer" data-orbit="in">+</button><button id="farther" data-orbit="out">−</button></div>
+<div id="incident" role="status" hidden><span></span><button id="fix"></button></div>
+<div id="legend"></div></div>
+<div id="roomNow"></div>
+<div id="metrics"></div>
+</div>
+<div class="card timeline">
 <div class="time">
 <button id="play">▶</button>
 <div class="readTime"><small id="timeLabel"></small><div><b id="periodName"></b> <strong id="at"></strong></div></div>
-<div class="runState"><b id="pace"></b><select id="speed"><option value="1"></option><option value="2" selected></option><option value="6"></option></select></div>
-</div>
 <div id="instruments">
 <div class="dial"><i id="ring"></i><small id="powerLabel"></small><b id="power"></b></div>
 <div><small id="presenceLabel"></small><b id="presence"></b><div id="seatBar"></div></div>
 <div><small id="airLabel"></small><b id="airMax"></b><svg id="airSpark" viewBox="0 0 100 18" preserveAspectRatio="none" aria-hidden="true"></svg></div>
 </div>
+<div class="runState"><b id="pace"></b><select id="speed"><option value="1"></option><option value="2" selected></option><option value="6"></option></select></div>
+</div>
 <div id="powerKey"></div>
 <div class="rail"><svg id="spark" viewBox="0 0 660 40" preserveAspectRatio="none" aria-hidden="true"></svg><input id="time" type="range" min="0" max="660" step="1" value="90"></div>
-<div class="ticks"></div></div>
+<div class="ticks"></div>
+</div>
 </div>
 <aside>
-<div class="roomHead"><select id="room"></select><span id="area"></span></div>
-<div id="seedInfo" hidden><span id="seedLabel"></span><button id="removeSeed"></button></div><div id="metrics"></div>
+<div class="card controls">
+<div id="dayResult"><small id="dayLabel"></small><div><b id="dayTotal"></b><span id="dayChange"></span></div></div>
+<div id="rules"></div>
+<div id="weatherBox"><div><b id="skyName"></b><span id="weatherValues"></span></div><button id="met"></button><small id="metStatus" role="status"></small><details><summary id="weatherSource"></summary><span id="weatherNote"></span> <a href="https://api.met.no/weatherapi/locationforecast/2.0/documentation">Locationforecast</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></details></div>
+<div class="next"><button id="delta"></button><button id="openReview"></button></div>
+</div>
+<div class="card roomCard">
+<div class="roomHead"><select id="room"></select><span id="loadNow"><b id="roomElectric"></b><small id="wattsSplit"></small></span></div>
+<div id="seedInfo" hidden><span id="seedLabel"></span><button id="removeSeed"></button></div>
+<div id="compareTrace"><div><b id="curveNow"></b><span id="curveBase"></span></div><div class="plot"><svg viewBox="0 0 660 64" preserveAspectRatio="none" id="climatePlot" aria-hidden="true"></svg><small id="traceHigh"></small><small id="traceLow"></small></div></div>
 <div id="explain"></div>
-<div id="signalBox"><div id="steady"></div><div id="incident" hidden><span></span><button id="fix"></button></div>
-</div><div id="rules"></div><div id="loadNow"><b id="roomElectric"></b><small id="wattsSplit"></small></div><button id="delta"></button>
+</div>
 </aside>
 </div>
 <div id="week" data-week="operations" translate="no"></div></section>
 <section id="portfolio" hidden></section>
 <section id="year" hidden></section>
-<section id="owner" hidden><button id="toYear"></button>
-<p id="costSky"></p><div id="balance"></div><article id="idlePanel" tabindex="-1"></article><div id="compare"></div>
+<section id="owner" hidden>
+<article id="savings"><div class="head"><h2 id="savingsTitle"></h2><div class="tabs" id="basis"></div></div>
+<div id="compare" aria-live="polite"></div><p id="costSky"></p><p id="modelError"></p>
+<div class="actions"><button id="toYear"></button><button id="toCheck"></button></div></article>
 <div class="layout"><article id="profit"></article><aside id="inputs"></aside></div>
-<div id="limits"></div>
+<div id="balance"></div><article id="idlePanel" tabindex="-1"></article>
+<details id="limits"><summary></summary><p></p></details>
 </section>
 <details id="about"><summary></summary><div id="methods"></div><p id="heatMethod"></p></details>
 <div id="related"></div>
 <footer><span id="sceneCredit">TalTech IFC · <a href="NOTICE.md">SmartlivingEPC · CC BY 4.0</a></span>　<a href="https://github.com/aetherion-dt/building-gym/tree/main/operations">GitHub ↗</a></footer>
 </main>
-<script src="geometry.js"></script><script src="model.js"></script><script src="orbit.js"></script><script src="furniture.js"></script><script src="map.js"></script><script src="measurements.js"></script><script src="environment.js"></script><script src="energy.js"></script><script src="season-data.js"></script><script src="validation-data.js"></script><script src="seasons.js"></script><script src="monitor.js"></script><script src="idle-lighting.js"></script><script src="../campus/fleet.js"></script><script src="portfolio.js"></script><script src="review.js"></script><script src="calendar-data.js"></script><script src="evidence.js"></script><script src="app.js"></script><script src="history-view.js"></script>
+<script src="geometry.js"></script><script src="model.js"></script><script src="orbit.js"></script><script src="furniture.js"></script><script src="map.js"></script><script src="measurements.js"></script><script src="environment.js"></script><script src="energy.js"></script><script src="season-data.js"></script><script src="validation-data.js"></script><script src="annual.js"></script><script src="meter-check.js"></script><script src="seasons.js"></script><script src="monitor.js"></script><script src="idle-lighting.js"></script><script src="../campus/fleet.js"></script><script src="portfolio.js"></script><script src="review.js"></script><script src="calendar-data.js"></script><script src="evidence.js"></script><script src="app.js"></script><script src="history-view.js"></script>
 </body></html>

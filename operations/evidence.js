@@ -29,23 +29,12 @@ if(typeof module!=='undefined')module.exports={matchHours}
 function renderField(){
  const root=$('fieldReview')
  if(root.dataset.ready)return
- root.dataset.ready='loading'
- if(typeof measuredUnits!=='undefined'){drawField();return}
- const s=document.createElement('script')
- s.src='units.js'
- root.textContent=tr('Loading field readings…','실측 기록 불러오는 중…','実測記録を読み込み中…')
- s.onload=()=>typeof measuredUnits!=='undefined'?drawField():s.onerror()
- s.onerror=()=>{
-  delete root.dataset.ready
-  root.innerHTML='<button>'+tr('Retry','다시 시도','再試行')+'</button>'
-  root.firstChild.onclick=renderField
- }
- document.head.append(s)
+ root.dataset.ready='yes'
+ loadUnits(root,drawField)
 }
 
 function drawField(){
  const root=$('fieldReview')
- root.dataset.ready='yes'
  const sites=[tr('Restaurant · Milford','식당 · 밀퍼드','レストラン・ミルフォード'),tr('Distribution center · Colchester','물류센터 · 콜체스터','物流センター・コルチェスター')]
  const issues=[tr('Second-stage compressor fault','2단 압축기 장애','2段目の圧縮機の異常'),tr('Circuit B · 40% refrigerant undercharge','회로 B · 냉매 40% 부족','回路B・冷媒40%不足')]
  const fault=tr('Fault period','장애 기간','異常期間'), normal=tr('Later normal period','이후 정상 기간','その後の正常期間')

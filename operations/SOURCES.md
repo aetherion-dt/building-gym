@@ -80,6 +80,21 @@ python3 check_clients.py portugal.zip >> validation-data.js
 python3 test_forecast.py
 ```
 
+## Meter check
+
+[Model versus meter](https://labs.atrn.ai/demo/building-gym/operations/?role=year#meterCheck) uses the normal-operation hours of the two rooftop units described under [Field units](#field-units), in the same units.js file.
+
+- Tuning and scored weeks never overlap. Colchester is tuned on 31 July – 30 September 2020 and scored on June–September 2021 (2,856 of 2,928 hours). Milford is tuned on 10–24 August 2021 and scored on 25 August – 29 September 2021 (845 of 864 hours).
+- `simulateMeter` calls the one-minute `heatStep` of model.js. Inputs are the hourly outdoor temperature, interpolated within the hour, and whether the unit runs. The zone starts from the logged indoor temperature after every gap. Cooling only, COP 3.5, 0.5 air changes per hour while off. Sunlight, humidity and occupancy are not inputs.
+- Six effective values are fitted by least squares on the tuning weeks with a coordinate search. They are area, heat gains while on and off, air changes, setpoint and fan power. `node fit_meter_check.cjs` prints them. They are not survey data and some sit at the edge of the allowed range, so read them as curve-fitting constants.
+- The unit counts as running above a tenth of its 95th percentile power. The learned schedule marks each hour of a weekday, Saturday or Sunday that ran at least half the time in the tuning weeks. The run-log case takes the same on/off state from the scored meter itself. It is the best case for a separate log.
+- Hourly error is the sum of absolute differences divided by the metered sum. Four-week totals use every 28-day window with at least 90% of its hours, 95 windows at Colchester and nine at Milford. The windows overlap. “Usual” is the median absolute error.
+- Repeating the average of the same hour and day type, without a heat balance, gives an hourly error of 47.8% at Colchester and 88.3% at Milford. The heat balance adds little hour by hour.
+- From September 2021 the Milford unit also ran at night (16% of the hours between 00:00 and 06:00 in the tuning weeks, 60% in the scored weeks). The dataset labels these weeks normal and gives no reason.
+- For the winter comparison, weekdays from January to 26 June 2025 are grouped by daytime mean temperature at Tallinn-Harku. The model covers 37 days below 2 °C and 34 above 12 °C. TalTech meter A has 19 and 24 such days, meter B 20 and 19.
+
+`node meter-check.test.cjs` recomputes the published errors, checks that the scored meter does not leak into the model and confirms that the constants sit at a minimum of the tuning weeks.
+
 ## Office load review
 
 [Compare buildings](https://labs.atrn.ai/demo/building-gym/operations/?role=portfolio) uses every office column in BDG2 (296), including incomplete records. The separate forecast evaluation above requires 180 paired days and retains 277 offices. Office IDs follow office column order. The [BDG2 attribution](https://doi.org/10.1038/s41597-020-00712-x) and [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) apply to the derived office tables, charts and exports. No customer or device relationship to the lighting simulation is implied.

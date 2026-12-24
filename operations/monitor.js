@@ -1,7 +1,7 @@
 'use strict'
 let traces,integrals,showTotals=false
 function setupMonitor(){
- setText('timeLabel',tr('Simulation time','모의 운영 시각','シミュレーション時刻'))
+ setText('timeLabel',tr('Simulated time','모의 시각','模擬時刻'))
  label('speed',tr('Playback speed','재생 속도','再生速度'))
  const groups=[tr('Lights','조명','照明'),tr('Heating','난방','暖房'),tr('Cooling','냉방','冷房')]
  $('powerKey').innerHTML=groups.map((v,i)=>'<span><i class="dot '+['lights','heat','cool'][i]+'"></i>'+v+' <b id="usage'+i+'"></b></span>').join('')
@@ -12,6 +12,7 @@ function setupMonitor(){
  tools.id='traceTools'
  tools.innerHTML='<div class="tabs" id="traceType"></div><strong id="netNow"></strong>'
  $('powerKey').before(tools)
+ tools.children[0].after($('powerKey'))
  const readout=document.createElement('div')
  readout.id='energyRead';readout.hidden=true
  readout.innerHTML='<span></span><span></span><b>kWh</b>'
@@ -68,7 +69,7 @@ function graph(){
   const top=traces.map((v,i)=>coord(cumulative[i]+=v[k],i))
   return '<polygon fill="'+color+'" points="'+top.concat(bottom).join(' ')+'"/>'
  }).join('')
- $('spark').innerHTML=(showTotals?lines:bands)+'<rect id="future" fill="#fff" opacity=".55" y="0" height="40"/><path id="cursor" stroke="#0d283a" stroke-width="2"/>'
+ $('spark').innerHTML=(showTotals?lines:bands)+'<rect id="future" y="0" height="40"/><path id="cursor" vector-effect="non-scaling-stroke"/>'
 }
 function updateMonitor(a){
  const values=traces[t],sum=values.reduce((x,y)=>x+y)
@@ -94,7 +95,7 @@ function updateMonitor(a){
  playState()
  setText('presenceLabel',a.unknown?tr(a.unknown+' room offline',a.unknown+'실 미확인',a.unknown+'室不明'):tr('Occupancy','재실 인원','在室人数'))
  setText('presence',a.unknown?tr(a.people+' counted','확인 '+a.people+'명',a.people+'人確認'):tr(a.people+(a.people===1?' person':' people'),a.people+'명',a.people+'人'))
- $('presenceLabel').style.color=a.unknown?'#a04814':''
+ $('presenceLabel').classList.toggle('caution',!!a.unknown)
  const capacity=rooms.reduce((n,r)=>n+r.size,0)
  Array.from($('seatBar').children).forEach((p,i)=>{
   p.className=i<Math.round(a.people*16/capacity)?'filled':''

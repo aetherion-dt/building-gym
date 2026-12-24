@@ -57,7 +57,7 @@ function floorMap(canvas,select){
    polygon(b,top,line,.55)
   }
   function badge(x,y,str,active){
-   g.font='bold '+(w<470?11:13)+'px system-ui'
+   g.font='bold '+(w<470?12:13)+'px system-ui'
    const width=g.measureText(str).width+18
    const px=Math.max(width/2+3,Math.min(w-width/2-3,x))
    g.fillStyle=active?'#12384a':'#ffffffea';g.beginPath();g.roundRect(px-width/2,y-12,width,24,7);g.fill()
@@ -379,7 +379,7 @@ function floorMap(canvas,select){
    const [nx,ny]=project([0,1],0)
    g.save();g.rotate(Math.atan2(ny,nx)+Math.PI/2)
    polygon([[0,-10],[4,5],[0,3],[-4,5]],'#af4136')
-   g.fillStyle='#233e53';g.font='bold 9px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText('N',0,-15);g.restore()
+   g.fillStyle='#233e53';g.font='bold 12px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText('N',0,-15);g.restore()
    if(sky.altitude>0){
     const b=Math.atan2(v,u)
     g.fillStyle='#f2a21e';g.strokeStyle='#9a6309'
