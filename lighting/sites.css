@@ -50,3 +50,4 @@
  .sites .key{flex-wrap:wrap}
  #floorPage .badge{flex-basis:100%;margin:2px 0 0;white-space:nowrap}
 }
+#floorPage #scene .orbitKeys button:not([data-orbit=home]){width:40px}

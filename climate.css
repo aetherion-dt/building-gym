@@ -45,6 +45,7 @@ html[data-theme=dark] .climate{--p0:#f0a06a;--p1:#62d3bb;--bad:#ff8f7a}
 .climate#floorPage .spatialStage .spatialLabels>*{font-size:14px;max-width:49%;padding:4px 10px}
 .climate#floorPage .spatialLabels [data-scene] small{font-size:13px;font-weight:650;color:var(--orb-ink)}
 #floorPage #offices .orbitKeys button:not([data-orbit=home]){padding:0}
+@media(min-width:390px){#floorPage #offices .orbitKeys button:not([data-orbit=home]){width:40px}}
 #offices>p{padding:6px 2px;font-size:14px}
 
 /* One day: temperatures above, power below, the slider under the hour it selects. */
@@ -100,8 +101,8 @@ html[data-theme=dark] #dayChart .at{fill:#5b4a25}
  #floorPage #own summary{min-height:40px}
  .climate .orbitBar .orbitHint{display:none}
  #floorPage #offices .orbitKeys :is(button,select){font-size:13px}
- #floorPage #offices .orbitKeys :is(select,[data-orbit=home]){padding:0 7px}
- #offices .orbitKeys select{max-width:112px}
+ #floorPage #offices .orbitKeys :is(select,[data-orbit=home]){padding:0 4px}
+ #offices .orbitKeys select{max-width:104px}
  #floorPage.climate .stage{padding:8px}
  #totals{gap:6px}
  #totals>div{padding:5px 9px 7px;border-top-width:4px}

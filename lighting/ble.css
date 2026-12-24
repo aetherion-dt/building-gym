@@ -59,3 +59,4 @@ html[data-theme=dark] .ble{--heard:#5fd8bf;--quiet:#7d93a5;--late:#ff9a5c}
 }
 @media(max-width:340px){#floorPage #room{padding-left:4px}}
 @media(max-width:350px){.ble .stage .cardHead{flex-wrap:wrap}.ble .stage .cardHead h2{flex-basis:100%}}
+#floorPage .orbitKeys button:not([data-orbit=home]){width:40px}
