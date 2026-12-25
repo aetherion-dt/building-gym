@@ -298,3 +298,9 @@ html[data-theme=dark] #twin details{background:none!important}
 @media(prefers-reduced-motion:reduce){.linkSwitch input,.linkSwitch input:before{transition:none}}
 #dataState{color:var(--warn)}
 #dataState.live{color:var(--key)}
+/* Rows kept for texts that change with the time of day. */
+@media(max-width:900px){#cases button:lang(en){min-height:49px}}
+@media(max-width:420px){#twin .playDay span:lang(en){min-height:49px}#weatherText:lang(en){min-height:2.7em}#twin #metrics span{min-height:2.8em}}
+@media(max-width:350px){#weatherText:lang(en){min-height:4.05em}#sunInfo{min-height:4.5em}#ab:lang(en){min-height:12em}#ab:lang(ja){min-height:9em}#twin .playDay span{min-height:49px}}
+@media(max-width:480px){#twin .weatherState{min-height:3em}}
+@media(max-width:350px){#radiance{display:block;min-height:40.5px}}

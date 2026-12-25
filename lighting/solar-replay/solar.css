@@ -45,6 +45,7 @@ html[data-theme=dark] .solar svg .missed{stroke:#ffd569}
 #now{font-size:14px;line-height:1.5}
 #floorPage #now p{color:var(--soft);min-height:1.5em}
 #floorPage #now p:first-child{color:var(--ink);font-weight:600}
+@media(max-width:900px){#floorPage #now p:nth-child(2){min-height:3em}}
 .solar .conditions{margin:8px 0}
 #floorPage .conditions input{margin-top:3px}
 .solar table{width:100%;border-collapse:collapse;font-size:14px}
@@ -84,6 +85,7 @@ html[data-theme=dark] .solar svg .missed{stroke:#ffd569}
  #floorPage #now p:nth-child(2){min-height:4.5em}
  #floorPage#floorPage #now p:first-child{min-height:3em}
  #limitDay{min-height:4.5em}
+ #floorPage #answer:lang(en){min-height:7.5em}
 }
 @media(max-width:350px){
  #floorPage .choice small{grid-column:1/-1;grid-row:auto;padding-left:24px}

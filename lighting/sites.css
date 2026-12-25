@@ -45,6 +45,7 @@
 #floorPage #info{line-height:1.3}
 @media(max-width:560px){#floorPage .readout small{min-height:3em}}
 @media(max-width:350px){#floorPage .readout small{min-height:4.5em}}
+@media(max-width:420px){#floorPage #info{min-height:2.6em}}
 #floorPage#floorPage .readout strong{color:var(--key)}
 @media(max-width:560px){
  .sites .key{flex-wrap:wrap}

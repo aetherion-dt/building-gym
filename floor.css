@@ -292,6 +292,9 @@ html[data-theme=dark] .dayBars .at{background:#5b4a25}
 .costSet{display:flex;flex-direction:column;gap:12px}
 #floorPage .conditions input[type=number]{display:block;margin-top:3px}
 #costNote{padding:6px 10px 0;min-height:27px}
+.requests:not(.brief) .titleRow>div:first-child{flex-wrap:nowrap}
+.requests:not(.brief) .titleRow p{white-space:nowrap}
+@media(max-width:1020px){.requests:not(.brief) .titleRow>div:first-child{display:block}}
 .requests .layout{display:grid;gap:10px;margin-top:10px;grid-template-columns:minmax(0,1fr) minmax(320px,420px)}
 #mobile{display:none}
 #stages{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;font-size:13px;color:var(--soft)}
@@ -303,16 +306,20 @@ html[data-theme=dark] .dayBars .at{background:#5b4a25}
 #floorPage #flow{display:flex;min-height:44px}
 #floorPage #flow button{min-height:44px}
 #flow button{flex:1}
-body.user #floorPage{max-width:640px}
 body.user :is(#totals,#costs,#zoneBox){display:none}
 body.user .requests .layout{grid-template-columns:minmax(0,1fr);margin-top:0}
-body.user .ls{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:900px){
+ body.user .zoneCard{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 32px;align-content:start}
+ body.user .zoneCard>*{grid-column:1}
+ body.user .zoneCard>#request{grid-column:2;grid-row:1/span 6;border-top:0;padding-top:0}
+}
 body.user #mobile{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px;color:var(--soft)}
 #mobile select{display:block;width:100%;margin-top:3px}
 @media(max-width:1020px){#costNote{min-height:48px}.costRows .val small{display:none}.requests .layout{grid-template-columns:minmax(0,1fr)}.requests:not(.brief) .zoneCard{scroll-margin-top:150px}}
 @media(max-width:760px){#costs{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){#costNote{padding-inline:0}}
 @media(max-width:350px){#costNote{min-height:63px}#floorPage #ticket{min-height:88px}#floorPage #flow button{min-height:50px;padding-inline:6px}}
+@media(max-width:350px){#floorPage #picked:lang(en),#floorPage #picked:lang(ja){min-height:83px}#metrics>div>span:lang(ja){min-height:2.7em}.requests:not(.brief) h1:lang(en){min-height:2.6em}}
 body.staff #role{display:none}
 #keep{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px}
 .brief{max-width:640px!important}

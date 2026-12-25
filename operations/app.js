@@ -76,7 +76,7 @@ function mode(i){
  $('sim').hidden=portfolio
  if(i!==0)endTrial()
  stop();$('week').dispatchEvent(new Event('pauseArchive'));owner=i===1;annual=i===2;$('desk').hidden=i!==0;$('owner').hidden=!owner;$('year').hidden=!annual;active('role',i)
- document.querySelector('h1').textContent=portfolio?tr("Energy and fault review","건물별 에너지·장애 점검","建物別の電力・障害点検"):annual?tr('A year of electricity and model accuracy','연간 전력과 모델 정확도','年間の電力とモデルの精度'):owner?tr('Savings and payback','절감량과 투자 회수','削減量と投資回収'):tr('Building operations in 3D','통합 3D 빌딩 운영실','3Dビル統合管理室')
+ document.querySelector('h1').textContent=portfolio?tr("Energy and fault review","건물별 에너지·장애 점검","建物別の電力・障害点検"):annual?tr('Power and model accuracy','연간 전력과 모델 정확도','年間電力と精度'):owner?tr('Savings and payback','절감량과 투자 회수','削減量と投資回収'):tr('Building operations in 3D','통합 3D 빌딩 운영실','3Dビル統合管理室')
  document.title=document.querySelector('h1').textContent+' · '+openSourceName
  if(portfolio)startReview();else if(annual)showYear();else if(owner)investment();else {
   for(const [id,,value] of fields)if((id==='heatingCOP'||id==='coolingCOP')&&!$(id).validity.valid)$(id).value=value

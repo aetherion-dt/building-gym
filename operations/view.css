@@ -379,6 +379,7 @@ article,#owner aside{padding:18px 20px}
  header .right :is(select,button){font-size:12px;padding-inline:7px}
  .heading{padding:10px 0 9px;gap:8px}
  h1{text-wrap:balance}
+ @media(max-width:350px){h1:lang(en){min-height:2.6em;display:flex;align-items:center}}
  #role{width:100%}
  #role button{flex:1;padding:4px 3px;line-height:1.2}
  #tour{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}

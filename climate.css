@@ -96,6 +96,7 @@ html[data-theme=dark] #dayChart .at{fill:#5b4a25}
  #floorPage #answer{font-size:16px;min-height:1.45em}
 }
 @media(max-width:760px){#floorPage #answer{min-height:2.9em}}
+@media(max-width:350px){#floorPage #answer:lang(en){min-height:4.4em}}
 @media(max-width:560px){
  .climate .titleRow{margin-bottom:8px}
  #trials{gap:5px}
