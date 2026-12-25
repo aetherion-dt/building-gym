@@ -31,13 +31,13 @@ test('the studio opens four views and hides their second title',()=>{
 test('small print stays readable',()=>{
  for(const name of ['ble.css','sites.css','studio.html','focus.css','solar-replay/solar.css'])for(const [text,size] of read(name).matchAll(/font(?:-size)?:[^;}]*?(\d+(?:\.\d+)?)px/g))if(+size)assert(+size>=12,name+' '+text)
 })
-test('the twin tour opens its result with the room occupied again',()=>{
+test('the twin tour opens its result with the room occupied again, below the totals that stay on screen',()=>{
  const source=read('guide.js'),part=source.slice(source.indexOf(' function finish(end){'),source.indexOf(" by('startWalk').onclick"))
- const nodes={},by=id=>nodes[id]??={focus(){},dispatchEvent(e){this.told=e.type},scrollIntoView(){nodes.shown=by('presence').value}}
+ const nodes={},by=id=>nodes[id]??={focus(){},dispatchEvent(e){this.told=e.type},scrollIntoView(){nodes.shown=by('presence').value},offsetHeight:100,getBoundingClientRect:()=>({top:64})}
  by('presence').value='off'
  const desk={open:true,close(){this.open=false}}
- require('node:vm').runInNewContext('let index=4,target,restoreControl,returnY=0;'+part+';finish(true)',{by,desk,twin:true,bar:{},say:ko=>ko,schedule(){},restoreScene(){},Event:class{constructor(type){this.type=type}}})
- assert.deepEqual([nodes.shown,by('presence').told],['on','change'])
+ require('node:vm').runInNewContext('let index=4,target,restoreControl,returnY=0;'+part+';finish(true)',{by,desk,twin:true,bar:{},say:ko=>ko,schedule(){},restoreScene(){},window:{scrollBy(o){nodes.moved=o.top}},getComputedStyle:()=>({position:'sticky',top:'64px'}),Event:class{constructor(type){this.type=type}}})
+ assert.deepEqual([nodes.shown,by('presence').told,nodes.moved],['on','change',64-100-64-10])
 })
 test('the English situation names get two columns on narrow phones',()=>{
  assert.match(read('ble.css'),/@media\(max-width:389px\)\{#steps:lang\(en\)\{grid-template-columns:repeat\(2,/)

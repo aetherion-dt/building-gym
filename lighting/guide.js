@@ -126,7 +126,13 @@
   by('startWalk').disabled=false
   by('tourText').textContent=end?twin?say('체험 완료 · 선택 공간을 다시 재실로 두었습니다. 설정을 A로 저장해 비교해 보세요.','Tour complete · The room is occupied again. Save a setting as A and compare.','体験完了 · 選択空間を在室に戻しました。設定をAとして保存し、比べてみましょう。'):say('체험 완료 · 설정을 A로 저장해 비교해 보세요.','Tour complete · Save a setting as A and compare.','体験完了 · 設定をAとして保存し、比べてみましょう。'):say('이제 조건을 직접 바꿔 보세요.','Now change the conditions yourself.','次は自分で条件を変えてみましょう。')
   const dest=end?by('impact'):by('startWalk')
-  if(end)dest.scrollIntoView({block:'start',behavior:'instant'})
+  if(end){
+   dest.scrollIntoView({block:'start',behavior:'instant'})
+   // On phones the totals stay at the top of the screen: stop with the heading just below them.
+   const strip=by('totals')
+   if(getComputedStyle(strip).position==='sticky')
+    window.scrollBy({top:dest.getBoundingClientRect().top-strip.offsetHeight-(parseFloat(getComputedStyle(strip).top)||0)-10,behavior:'instant'})
+  }
   else window.scrollTo({top:returnY,behavior:'instant'});
   (end?by('keepA'):dest).focus({preventScroll:true})
  }
