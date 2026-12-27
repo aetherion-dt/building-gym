@@ -1,5 +1,19 @@
 # Building Gym
 
+[Inspect lighting, illuminance and occupancy](https://labs.atrn.ai/demo/building-gym/operations/?lang=en&role=owner#meteredStudy) in five spaces at NUS SDE4, Singapore. Move the clock to compare mean power, sensor illuminance and headcount. Change the vacancy delay to see how much lighting energy fell after that wait.
+
+![Lighting power, sensor illuminance and occupancy on one Singapore time axis](docs/metered-lighting.png)
+
+### Metered lighting during vacancy
+
+Across 181 recorded room-days in September–December 2021, the five meters recorded 1,621.8 kWh. Of this, 332.8 kWh fell in zero-count bins after at least 15 continuous minutes with nobody recorded. Counts may miss people and some lighting may need to remain on. These totals cannot establish achievable savings.
+
+Each five-minute energy value in kWh is multiplied by 12,000 for mean watts. Gaps reset the vacancy timer. The energy totals use all 52,128 bins. The charts average complete samples by local quarter hour across all recorded days, with a separate vertical scale for each signal. Sensor lux may differ from desktop illuminance.
+
+The indoor light peak occurs at night on the published clock. Compare that clock (52,043 matched bins) with the +8 h indoor sensor hypothesis described by [Lura et al.](https://doi.org/10.5281/zenodo.24363981) (47,435 matched bins). Only the light reading moves, by exact timestamp. A missing partner stays missing.
+
+Rebuild the aggregates from [Z. D. Tekler et al., ROBOD v7](https://doi.org/10.6084/m9.figshare.19234530.v7) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)) with `python3 operations/build-metered.py /path/to/SupplementaryData.zip > operations/metered-data.js`. The script verifies the archive checksum. See [the measurement study](https://doi.org/10.1007/s12273-022-0925-9).
+
 [Compare occupancy-based dimming](https://labs.atrn.ai/demo/building-gym/operations/?lang=en&role=owner#lightPolicy) under scheduled lighting and recorded switch states. The comparison includes occupied minutes affected by each simulated policy. [Assumptions and replay](operations/README.md#occupancy-aware-dimming)
 
 ![Fixed timers and a room-specific dimming rule compared against observed office use](docs/motion-policy.png)

@@ -83,7 +83,7 @@ function mode(i){
   graph();render()
  }
  if(location.protocol!=='file:'){
-  if((i!==1&&['#idlePanel','#roomRank','#fieldStudy','#lightPolicy'].includes(url.hash))||(i!==2&&['#meterCheck','#validation','#external','#calendarReview'].includes(url.hash)))url.hash=''
+  if((i!==1&&['#idlePanel','#roomRank','#fieldStudy','#meteredStudy','#lightPolicy'].includes(url.hash))||(i!==2&&['#meterCheck','#validation','#external','#calendarReview'].includes(url.hash)))url.hash=''
   url.searchParams.set('role',portfolio?'portfolio':annual?'year':owner?'owner':'desk')
   history.replaceState(null,'',url)
  }
@@ -331,7 +331,7 @@ systemDark.addEventListener('change',readTheme)
 window.addEventListener('storage',e=>{if(e.key===null||e.key==='labs-theme')readTheme()})
 init()
 function followRoomRank(){
- if(owner&&['#fieldStudy','#lightPolicy'].includes(location.hash))requestAnimationFrame(()=>$(location.hash.slice(1))?.scrollIntoView({block:'start'}))
+ if(owner&&['#fieldStudy','#meteredStudy','#lightPolicy'].includes(location.hash))requestAnimationFrame(()=>$(location.hash.slice(1))?.scrollIntoView({block:'start'}))
  if(owner&&location.hash==='#roomRank')requestAnimationFrame(()=>goToRooms())
 }
 addEventListener('hashchange',followRoomRank)
