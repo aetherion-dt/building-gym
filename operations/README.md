@@ -158,3 +158,19 @@ node --test observed.test.cjs
 node observed-lights.cjs "$WORK/intervals.json" > "$WORK/observed-data.js"
 cmp observed-data.js "$WORK/observed-data.js"
 ```
+
+## Occupancy-aware dimming
+
+[Compare timers](index.html?lang=en&role=owner#lightPolicy). Motion, a missing input or a rise of at least 25 ppm in CO₂ over 15 minutes cancels the combined timer. Requiring a current clear signal as well as the full preceding wait is conservative. The control rule has no access to reference counts, the lamp state or measured brightness. They cannot trigger an adjustment.
+
+For each room, select the most vacant minutes among waits of 5, 10, 15, 20 and 30 minutes with zero occupied overlap in August and September. Require at least ten days of records and 100 occupied baseline intervals. Otherwise maintain the original setting. As in the recorded switch panel, use complete weekday intervals from the six offices in the [Aalborg dataset](https://doi.org/10.5281/zenodo.10673763) by S. P. Melgaard et al. under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+On the October–December replay with constant weekday lighting assumed, B and E qualified. They yielded 5,270 vacant room-minutes with zero overlap on the scored sample. With equal per-room loads and half power when dimmed, the modeled reduction is 2.5% of 21,014 scored five-minute bins. Using actual switch-on bins instead yields no additional opportunity under the selection rule. Missing coverage is substantial. These results are not measured electricity savings or a lighting design recommendation.
+
+Generate the local input with Occupancy Engine's control-inputs.js and keep the interval export outside the served directory.
+
+```sh
+node --test dimming.test.cjs
+node dimming.cjs "$WORK/lighting-input.json" > "$WORK/dimming-data.js"
+cmp dimming-data.js "$WORK/dimming-data.js"
+```

@@ -1,5 +1,9 @@
 # Building Gym
 
+[Compare occupancy-based dimming](https://labs.atrn.ai/demo/building-gym/operations/?lang=en&role=owner#lightPolicy) under scheduled lighting and recorded switch states. The comparison includes occupied minutes affected by each simulated policy. [Assumptions and replay](operations/README.md#occupancy-aware-dimming)
+
+![Fixed timers and a room-specific dimming rule compared against observed office use](docs/motion-policy.png)
+
 [Compare peak power before and after dimming](https://labs.atrn.ai/demo/building-gym/lighting/twin.html?lang=en#peak) in 115 spaces. Select either peak to see the lighting in 3D at that hour. The peaks are hourly averages in kW.
 
 [Rank 24 rooms by net energy change](https://labs.atrn.ai/demo/building-gym/operations/?lang=en&role=owner#roomRank) in a separate operations scenario. Filter by floor and select a row to inspect the minute with the largest power difference. These are simulated lighting and HVAC loads. The daily totals in kWh and the peaks in kW answer different questions.
