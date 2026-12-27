@@ -140,6 +140,7 @@ function energyLedger(run,reference='schedule',heating=3,cooling=3.5){
  const pair=()=>({active:empty(),reference:empty()})
  const hours=Array.from({length:11},()=>({...pair(),peak:-1,minute:0,room:0}))
  const daily=pair(),power=[]
+ const byRoom=new Map(Array.from(run.history.keys(),id=>[id,{id,...pair(),minute:0,peakDelta:0,unknown:0}]))
  function add(dest,source){
   for(const k of ['lights','heat','cool','total'])dest[k]+=source[k]/60000
  }
@@ -154,6 +155,11 @@ function energyLedger(run,reference='schedule',heating=3,cooling=3.5){
    const base=electric(full?r.allWatts:r.bookedWatts,full?r.allHVAC:r.bookedHVAC,heating,cooling)
    add(hour.active,now);add(hour.reference,base)
    add(daily.active,now);add(daily.reference,base)
+   const zone=byRoom.get(id)
+   add(zone.active,now);add(zone.reference,base)
+   if(r.lost||r.people==null)zone.unknown++
+   const delta=now.total-base.total
+   if(Math.abs(delta)>Math.abs(zone.peakDelta)){zone.peakDelta=delta;zone.minute=minute}
    watts+=now.total
    if(now.total>strongest){strongest=now.total;room=id}
   }
@@ -163,7 +169,7 @@ function energyLedger(run,reference='schedule',heating=3,cooling=3.5){
    if(watts>hours[peakHour].peak)peakHour=i
   }
  }
- return {daily,hours,peakHour,power,heating,cooling}
+ return {daily,hours,peakHour,power,heating,cooling,byRoom}
 }
 
 // Each hourly sunshine sum belongs to the preceding interval. Its complement

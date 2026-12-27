@@ -55,6 +55,7 @@ function readNumber(text,comma){
 const meterUnit=/(?:^|[^a-z])([kmg]?wh?)(?![a-z])/i
 // Power columns that are not the load: limits, forecasts, peaks, reactive power, meter stands and money.
 const notLoad=/목표|계약|예측|기준|최대|피크|무효|역률|누적|지침|요금|target|contract|forecast|predict|limit|peak|max|reactive|factor|cumul|cost|price|目標|契約|予測|基準|最大|無効|力率|積算|料金/i
+const otherQuantity=/temperature|humidity|voltage|amperes?|frequency|occupancy|irradiance|light level|온도|습도|전압|전류|조도|재실|気温|温度|湿度|電圧|電流|照度|在室|°[cf]|[%℃℉]|(?:^|[^a-z])(?:v|a|hz|lux|ppm|kva|kvarh?)(?![a-z])/i
 const hourName=/^(h|hour)?\s*\d{1,2}\s*(시|時|h)?$|^\d{1,2}:\d{2}/i
 // "1,234" is a thousand or a decimal comma. True when a clear figure has a decimal comma, false for a decimal point.
 function decimalComma(figures){
@@ -64,7 +65,7 @@ function decimalComma(figures){
 }
 
 // Hourly mean power from the text of a CSV file, with a note of what was read.
-function readMeterFile(text){
+function readMeterFile(text,selection){
  const lines=text.split(/\r\n|\n|\r/).map((line,i)=>[line,i+1]).filter(([line])=>line.trim()&&!line.startsWith('#'))
  if(lines.length<2)throw fileProblem('columns')
  const marks=['\t',';',',']
@@ -97,11 +98,17 @@ function readMeterFile(text){
   return moving[0]??fits[0]
  }
  const fallback=pattern=>numeric.find(i=>pattern.test(names[i])),general=/power|demand|load|전력|수요|부하|사용량|電力|需要|使用量/i
- const powerColumn=named(/kw(?!h)/i)??named(/kwh/i)??named(meterUnit)??named(general)??fallback(meterUnit)??fallback(general)??(numeric.length===1?numeric[0]:undefined)
+ // Keep the physical column number: two meters may have identical labels.
+ const candidates=numeric.filter(i=>!notLoad.test(names[i])&&(!otherQuantity.test(names[i])||meterUnit.test(names[i])))
+ const loads=candidates.filter(i=>meterUnit.test(names[i])||general.test(names[i]))
+ const options=(loads.length?loads:candidates).map(index=>({index,name:names[index]}))
+ if(selection==='columns')return options
+ if(selection!==undefined&&!options.some(o=>o.index===selection))throw fileProblem('power',{names:options.map(o=>o.name)})
+ const powerColumn=selection??named(/kw(?!h)/i)??named(/kwh/i)??named(meterUnit)??named(general)??fallback(meterUnit)??fallback(general)??(numeric.length===1?numeric[0]:undefined)
  if(powerColumn===undefined)throw fileProblem('power',{names:names.filter((_,i)=>i!==dayColumn&&i!==clockColumn)})
  // Clear figures anywhere in the sample decide, then the whole column: 366 beside 1,905 means thousands.
  const column=body.map(([line])=>lineCells(line,mark)[powerColumn]??''),grouped=point=>column.find(c=>(point?/^[-+]?[1-9]\d{0,2}(\.\d{3})+$/:/^[-+]?[1-9]\d{0,2}(,\d{3})+$/).test(c))
- let comma=decimalComma(sample.flatMap(row=>row.filter((_,i)=>i!==dayColumn&&i!==clockColumn)))??decimalComma(column)
+ let comma=selection===undefined?decimalComma(sample.flatMap(row=>row.filter((_,i)=>i!==dayColumn&&i!==clockColumn)))??decimalComma(column):decimalComma(column)
  if(comma===undefined){
   const whole=column.some(c=>/^[-+]?[1-9]\d{0,2}$/.test(c))
   if(mark===';'&&grouped()&&!whole)throw fileProblem('comma',{text:grouped()})
@@ -184,7 +191,7 @@ function problemText({code,detail}){
   columns:()=>tr('No table found. Each line needs a time and a kW value, separated by a comma.','표를 찾지 못했습니다. 한 줄마다 시각과 kW를 쉼표로 나눠 적은 파일이 필요합니다.','表が見つかりません。1行ごとに時刻とkWをカンマで区切ったファイルが必要です。'),
   time:()=>tr(`No date in “${text}” on line ${line}. Write it like 2026-07-01 14:00.`,`${line}행의 ‘${text}’에서 날짜를 읽지 못했습니다. 2026-07-01 14:00처럼 적어 주세요.`,`${line}行目の「${text}」から日付を読み取れません。2026-07-01 14:00のように書いてください。`),
   clock:()=>tr(`“${text}” on line ${line} has a date but no time of day. Readings must be an hour apart or less.`,`${line}행의 ‘${text}’에는 날짜만 있고 시각이 없습니다. 1시간 이하 간격의 기록이 필요합니다.`,`${line}行目の「${text}」には日付だけで時刻がありません。1時間以下の間隔の記録が必要です。`),
-  power:()=>list?tr(`Which column is the power? The file has ${list}. Name that column kW.`,`어느 열이 전력인지 알 수 없습니다. 파일의 열은 ${list}입니다. 전력 열의 이름을 kW로 바꿔 주세요.`,`どの列が電力か分かりません。ファイルの列は${list}です。電力の列名をkWにしてください。`):tr('No column with numbers. Add the power in a column named kW.','숫자가 있는 열이 없습니다. kW라는 이름의 열에 전력을 적어 주세요.','数字の列がありません。kWという名前の列に電力を書いてください。'),
+  power:()=>list?tr(`Which column is the power? The file has ${list}. Name that column kW.`,`어느 열이 전력인지 알 수 없습니다. 파일의 열은 ${list}입니다. 전력 열의 이름을 kW로 바꿔 주세요.`,`どの列が電力か分かりません。ファイルの列は${list}です。電力の列名をkWにしてください。`):tr('No usable meter column. Label power in kW or interval energy in kWh.','계량기 열을 찾지 못했습니다. 열 이름에 전력은 kW, 구간 전력량은 kWh를 표시하세요.','メーターの列が見つかりません。列名に電力はkW、区間電力量はkWhを付けてください。'),
   several:()=>tr(`More than one column could be the power: ${list}. Keep one of them in the file.`,`전력으로 볼 수 있는 열이 여럿입니다: ${list}. 하나만 남긴 파일을 골라 주세요.`,`電力とみなせる列が複数あります: ${list}。1列だけ残したファイルを選んでください。`),
   flat:()=>tr(`Every value in the column “${text}” is the same. That is a setting, not a load.`,`‘${text}’ 열의 값이 모두 같습니다. 사용량이 아니라 설정값으로 보입니다.`,`「${text}」の値がすべて同じです。使用量ではなく設定値とみられます。`),
   wide:()=>tr(`The hours are side by side in columns (${list} …). Put them below each other, with one line for each hour.`,`시각이 가로로 나열된 표입니다(${list} …). 한 줄에 한 시각씩 세로로 바꿔 주세요.`,`時刻が横に並んだ表です（${list} …）。1行に1時刻ずつ、縦に並べ替えてください。`),
@@ -203,25 +210,57 @@ function problemText({code,detail}){
 // A day or more at 0, with the hour it began.
 const longZeros=({zeros})=>zeros.hours<24?'':tr(`${fmt(zeros.hours)} hours from ${zeros.from.replace('T',' ')}:00`,`${zeros.from.replace('T',' ')}시부터 ${fmt(zeros.hours)}시간`,`${zeros.from.replace('T',' ')}時から${fmt(zeros.hours)}時間`)
 let ownResult=null,ownTrouble='',redrawMeter=()=>{}
-const readOwn=(text,name='')=>{const file=readMeterFile(text);return Object.assign(judgeMeter(file.rows),{file,name})}
+const readOwn=(text,name='',index)=>{const file=readMeterFile(text,index);return Object.assign(judgeMeter(file.rows),{file,name})}
 const ownMeter=()=>ownResult??=readOwn(sampleMeterFile())
-async function openMeterFile(file){
- try{
-  if(file.size>maxMeterFile)throw fileProblem('size')
-  $('ownNote').classList.remove('error');$('ownNote').textContent=tr('Reading the file…','파일을 읽는 중입니다…','ファイルを読み込んでいます…')
-  await new Promise(done=>setTimeout(done,30))
-  ownResult=readOwn(meterText(new Uint8Array(await file.arrayBuffer()),lang),file.name)
-  ownTrouble='';meterWeek=-1
- }catch(error){
-  if(!error.code)console.error(error)
-  ownTrouble=file.name+' · '+problemText(error)
+let pendingLoad=0,ownSheet=null
+function clearSheet(){
+ pendingLoad++
+ ownSheet=null;ownResult=null;ownTrouble='';meterWeek=-1
+ redrawMeter()
+}
+function chooseMeter(value){
+ const sheet=ownSheet
+ if(!sheet||sheet.busy)return
+ sheet.value=value
+ ownResult=null;ownTrouble='';meterWeek=-1
+ if(value!==''){
+  try{ownResult=readOwn(sheet.text,sheet.name,Number(value))}
+  catch(error){ownTrouble=problemText(error)}
  }
  redrawMeter()
 }
-const ownFileBlock=()=>'<p id="ownIntro">'+tr('Choose a CSV with a time and a kW column. The first half gives the usual pattern by day and hour, and the second half shows how far it is off. The file has no temperature, so the heat balance is not used.','시각과 kW 열이 있는 CSV를 고르면 앞 절반으로 요일·시각별 평소 패턴을 만들고, 뒤 절반이 얼마나 어긋나는지 잽니다. 파일에 기온이 없으므로 열 계산 모델은 쓰지 않습니다.','時刻とkWの列があるCSVを選ぶと、前半から曜日区分・時刻ごとの普段のパターンを作り、後半でどれだけずれるかを測ります。気温がないため、熱収支モデルは使いません。')+'</p>'
-const ownFileRow=()=>'<div id="ownFile"><div class="head"><b id="ownName"></b><div class="ownKeys"><button id="ownPick">'+tr('Choose a CSV','CSV 파일 고르기','CSVを選ぶ')+'</button><button id="ownSample">'+tr('Download a sample','예시 파일 받기','見本をダウンロード')+'</button><input type="file" id="ownInput" accept=".csv,.tsv,.txt,text/csv,text/plain" hidden></div></div><p id="ownNote" role="status"></p></div>'
+async function openMeterFile(file){
+ const request=++pendingLoad
+ const sheet={name:file.name,choices:[],value:'',busy:true}
+ ownSheet=sheet;ownResult=null;ownTrouble=''
+ redrawMeter()
+ try{
+  if(file.size>maxMeterFile)throw fileProblem('size')
+  const buffer=await file.arrayBuffer()
+  if(request!==pendingLoad)return
+  const text=meterText(new Uint8Array(buffer),lang)
+  const choices=readMeterFile(text,'columns')
+  if(!choices.length)throw fileProblem('power',{names:[]})
+  if(choices.length>1){
+   Object.assign(sheet,{choices,text})
+  }else{
+   ownResult=readOwn(text,file.name,choices[0].index)
+   meterWeek=-1
+  }
+ }catch(error){
+  if(request!==pendingLoad)return
+  ownTrouble=problemText(error)
+ }
+ sheet.busy=false
+ redrawMeter()
+ if(sheet.choices.length>1&&meterSite===2)$('ownColumn').focus({preventScroll:true})
+}
+const ownFileBlock=()=>'<p id="ownIntro">'+tr('Choose a time-stamped CSV and select a meter if several are present. Use kW for power or kWh for energy per interval. The first half sets the usual weekday and hourly pattern. The second half tests it without a thermal model.','시각이 있는 CSV를 열고 전력 열이 여러 개면 계량기 하나를 선택하세요. 전력은 kW, 구간별 전력량은 kWh로 표시하세요. 앞 절반으로 요일·시각별 패턴을 만들고 뒤 절반으로 오차를 확인합니다.','時刻付きのCSVを開き、列が複数ある場合はメーターを選択します。電力はkW、区間ごとの電力量はkWhで示します。前半で曜日と時間帯のパターンを作り、後半で誤差を確認します。')+'</p>'
+const ownFileRow=()=>'<div id="ownFile"><div class="head"><b id="ownName"></b><div class="ownKeys"><button id="ownPick">'+tr('Choose a CSV','CSV 파일 고르기','CSVを選ぶ')+'</button><button id="ownSample">'+tr('Download a sample','예시 파일 받기','見本をダウンロード')+'</button><input type="file" id="ownInput" accept=".csv,.tsv,.txt,text/csv,text/plain" hidden></div></div><div id="ownOptions" hidden><label for="ownColumn">'+tr('Power column','전력 열 선택','電力の列を選択')+'</label><select id="ownColumn" aria-describedby="ownNote"></select></div><button id="ownClear" hidden>'+tr('Clear file','파일 비우기','ファイルを解除')+'</button><p id="ownNote" role="status"></p></div>'
 function bindOwnFile(redraw){
  redrawMeter=redraw
+ $('ownColumn').onchange=e=>chooseMeter(e.target.value)
+ $('ownClear').onclick=()=>{clearSheet();$('ownPick').focus({preventScroll:true})}
  $('ownPick').onclick=()=>$('ownInput').click()
  $('ownInput').onchange=e=>{const file=e.target.files[0];if(file)openMeterFile(file);e.target.value=''}
  $('ownSample').onclick=()=>{
@@ -232,8 +271,28 @@ function bindOwnFile(redraw){
  }
 }
 function drawOwnFile(r){
- $('ownName').textContent=r.name||tr('Sample: metered at Colchester','예시: 콜체스터 냉방기 실측 기록','見本: コルチェスターの実測記録')
+ const col=$('ownColumn'),sheet=ownSheet
+ $('ownClear').hidden=!sheet
+ $('ownOptions').hidden=!sheet?.choices.length
+ if(sheet?.choices.length){
+  const prompt=tr('Choose a meter','계량기를 선택하세요','メーターを選択')
+  if(col.sheet!==sheet){
+   col.sheet=sheet
+   col.replaceChildren(new Option(prompt,''))
+   for(const {name,index} of sheet.choices)col.add(new Option((index+1)+' · '+name,String(index)))
+  }
+  col.value=sheet.value
+ }else{
+  col.sheet=null
+  col.replaceChildren()
+ }
+ $('ownName').textContent=sheet?.name||r.name||tr('Sample: metered at Colchester','예시: 콜체스터 냉방기 실측 기록','見本: コルチェスターの実測記録')
  $('ownNote').classList.toggle('error',!!ownTrouble)
+ if(sheet&&(sheet.busy||ownTrouble||sheet.choices.length&&sheet.value==='')){
+  $('ownNote').textContent=ownTrouble||(sheet.busy?tr('Reading the file…','파일을 읽는 중입니다…','ファイルを読み込んでいます…'):
+   tr('Choose one column to compare its readings. The numbers indicate column positions.','비교할 전력 열을 하나 고르세요. 앞의 숫자는 파일의 열 번호입니다.','比較する電力の列を選択してください。先頭の数字はファイルの列番号です。'))
+  return
+ }
  // What the verdict rests on, beside the button: the column that was taken and any day of zeros.
  const taken=r.name?tr('Power column: ','전력 열: ','電力の列: ')+(r.file.name||tr('no name','이름 없음','名前なし'))+(longZeros(r.file)?' · '+tr('0 without a break: ','0이 이어진 시간: ','0が続いた時間: ')+longZeros(r.file):'')+' · ':''
  $('ownNote').textContent=ownTrouble||taken+tr('The file is read in this browser only. Nothing is sent.','파일은 이 브라우저 안에서만 읽고 어디로도 보내지 않습니다.','ファイルはこのブラウザ内だけで読み、どこにも送りません。')

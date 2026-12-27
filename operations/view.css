@@ -477,3 +477,34 @@ article,#owner aside{padding:18px 20px}
 @media(max-width:640px){
  select,input:not([type=range],[type=checkbox],[type=radio]){font-size:16px!important}
 }
+
+#roomRank{grid-column:1/-1;min-width:0;padding:16px 20px;border-top:1px solid var(--line);scroll-margin-top:76px}
+.rankControls,#roomReturn{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.rankControls h3{margin:0 auto 0 0;font-size:17px}
+.rankControls select{min-height:42px;max-width:100%;font-size:14px}
+#roomRank p,#zoneList>div,#roomMoment{color:var(--muted);font-size:14px}
+#roomRank p{margin:8px 0 12px;text-wrap:pretty}
+#zoneTotals{font-weight:700;color:var(--ink)}
+#zoneList{margin-block:8px}
+#zoneList .zoneRow{width:100%;display:grid;grid-template-columns:1.25fr repeat(3,1fr) 1.1fr;align-items:center;gap:4px;text-align:right;padding:9px 10px;line-height:1.3}
+#zoneList>div{background:var(--inset);border-radius:7px}
+#zoneList .zoneRow>:first-child{text-align:left}
+#zoneList button{min-height:48px;border:0;border-bottom:1px solid var(--line);border-radius:0;font-weight:550;position:relative}
+#zoneList button:after{content:'';position:absolute;bottom:0;left:0;width:var(--amount);background:var(--tone);height:2px;border-radius:2px}
+#zoneList button:hover,#zoneList button:focus-visible{background:var(--inset)}
+#zoneList button>:nth-child(4){font-weight:750}
+#zoneList .added,#zoneList small{color:var(--warm)}
+#zoneList .saved,#moreZones,#backToRooms{color:var(--brand)}
+#zoneList small{grid-column:1/-1;text-align:left;font-size:12px}
+#roomReturn{padding:6px 10px;background:var(--inset)}
+#backToRooms{min-height:40px}
+@media(max-width:600px){
+ #roomRank{padding:14px 10px}
+ .rankControls h3{flex-basis:100%}
+ #rankOrder{flex:1;min-width:0}
+ #zoneList .zoneRow{grid-template-columns:1.3fr repeat(3,1fr) 1.12fr;padding:8px 2px;gap:1px;font-size:clamp(11px,3.35vw,14px)}
+ #zoneList>div.zoneRow{font-size:12px}
+ #roomReturn{gap:4px}
+ #roomMoment{font-size:12px}
+ #roomRank p{font-size:13px}
+}

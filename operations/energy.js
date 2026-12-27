@@ -52,6 +52,7 @@ function showEnergy(){
  $('hours').translate=false
  const updateDifference=differenceView(result,keys,names)
  inspect(inspectHour??Math.min(10,Math.floor(t/60)))
+ showRoomChanges(result,ref)
 }
 function energyDesk(s){
  const {daily,heating,cooling}=consumption()
@@ -207,4 +208,90 @@ function differenceView(report,keys,names){
   }
   $('period').append(detail)
  }
+}
+
+// Use the same sign convention as the hourly chart. A reduction is negative.
+function roomChanges(report,floor=4,order='total'){
+ if(![0,1,2,3,4].includes(floor)||!['total','hvac'].includes(order))throw RangeError('Unknown room filter')
+ const clean=n=>Math.abs(n)<1e-9?0:n
+ const rows=rooms.filter(r=>floor===4||r.f===floor).map(({id,f})=>{
+  const {active:a,reference:b,minute,peakDelta,unknown}=report.byRoom.get(id)
+  const lights=clean(a.lights-b.lights)
+  const hvac=clean((a.heat-b.heat)+(a.cool-b.cool))
+  return {id,f,lights,hvac,total:clean(a.total-b.total),minute,peakDelta,unknown}
+ })
+ return rows.sort((a,b)=>clean(order==='hvac'?b.hvac-a.hvac:a.total-b.total)||a.id-b.id)
+}
+let roomFloor=4,roomOrder='total',roomExpanded=false,trackedRoom
+function goToRooms(id){
+ const target=(id&&$('traceRoom'+id))||$('roomRank')
+ if(!target)return
+ target.scrollIntoView({block:id?'center':'start'})
+ target.focus({preventScroll:true})
+}
+function updateRoomMoment(){
+ const same=trackedRoom&&room.id===trackedRoom.id&&t===trackedRoom.minute&&trackedRoom.report===consumption()
+ if(!same){$('roomMoment').textContent='';return}
+ const delta=trackedRoom.peakDelta
+ setText('roomMoment','R'+room.id+' · '+clock(t)+' · '+tr('Total vs. baseline','기준 대비 합계','基準との差')+' '+(delta>0?'+':'')+Math.round(delta)+' W')
+}
+function showRoomChanges(report,baseline){
+ const section=document.createElement('section')
+ section.id='roomRank';section.tabIndex=-1;section.translate=false
+ section.setAttribute('aria-labelledby','roomRankTitle')
+ section.innerHTML='<div class="rankControls"><h3 id="roomRankTitle">'+tr('Lighting and HVAC by room','방별 조명·냉난방 변화','部屋別の照明と空調の変化')+'</h3><select id="rankFloor"></select><select id="rankOrder"></select></div><p></p><div id="zoneTotals" role="status"></div><div id="zoneList"></div><button id="moreZones"></button>'
+ $('balance').append(section)
+ section.querySelector('p').textContent=tr(
+  'Simulated 08:00–19:00 vs. '+baseline+'. ↓ saved, ↑ added (kWh). Open a room at its largest power difference.',
+  '08:00–19:00 모의 운전 · '+baseline+' 대비 ↓ 절감, ↑ 증가 (kWh). 방을 누르면 전력 차이가 가장 컸던 시각을 3D로 봅니다.',
+  '08:00–19:00 のシミュレーション。'+baseline+'比で ↓ 削減、↑ 増加（kWh）。部屋を選ぶと電力差が最大の時刻を3Dで確認できます。')
+ const floor=$('rankFloor'),sort=$('rankOrder'),list=$('zoneList'),more=$('moreZones')
+ floor.setAttribute('aria-label',tr('Floor','층 선택','階を選択'))
+ sort.setAttribute('aria-label',tr('Sort by','정렬 기준','並び順'))
+ for(const i of [4,0,1,2,3])floor.add(new Option(floors[i],i))
+ sort.add(new Option(tr('Most net savings','순절감량 큰 순','正味削減量順'),'total'))
+ sort.add(new Option(tr('Highest HVAC increase','냉난방 증가량 큰 순','空調増加量順'),'hvac'))
+ sort.value=roomOrder;floor.value=roomFloor
+ const format=n=>Math.abs(n)<.005?'0.00':(n>0?'↑':'↓')+Math.abs(n).toFixed(2)
+ function draw(){
+  const rows=roomChanges(report,roomFloor,roomOrder)
+  const max=Math.max(.001,...rows.map(r=>Math.abs(r.total)))
+  const sum=rows.reduce((a,b)=>a+b.total,0)
+  const label=tr(rows.length+' rooms',rows.length+'개 방',rows.length+'室')
+  setText('zoneTotals',label+' · '+tr('Net change','합계 증감','合計の変化')+' '+format(sum)+' kWh')
+  const head=document.createElement('div')
+  head.className='zoneRow'
+  for(const text of [tr('Room','공간','部屋'),tr('Lights','조명','照明'),tr('HVAC','냉난방','空調'),tr('Net','합계','合計'),tr('3D · time','3D · 시각','3D・時刻')]){
+   const span=document.createElement('span');span.textContent=text;head.append(span)
+  }
+  list.replaceChildren(head)
+  for(const row of rows.slice(0,roomExpanded?rows.length:4)){
+   const b=document.createElement('button')
+   b.id='traceRoom'+row.id;b.className='zoneRow'
+   const mark=v=>'<span class="'+(v>=.005?'added':v<=-.005?'saved':'')+'">'+format(v)+'</span>'
+   b.innerHTML='<b>'+floors[row.f]+' R'+row.id+'</b>'+mark(row.lights)+mark(row.hvac)+mark(row.total)+'<span>'+(row.peakDelta?clock(row.minute):'3D')+' ↗</span>'
+   b.style.setProperty('--amount',100*Math.abs(row.total)/max+'%')
+   b.style.setProperty('--tone',row.total>0?'var(--warm)':'var(--brand)')
+   if(row.unknown){
+    const sign=document.createElement('small')
+    sign.textContent=tr('Count missing · full light for '+row.unknown+' min','재실 신호 누락으로 '+row.unknown+'분간 전출력 유지','在室信号欠測のため'+row.unknown+'分間全点灯')
+    b.append(sign)
+   }
+   b.onclick=()=>{
+    layer=1;t=row.peakDelta?row.minute:0;choose(row.id);mode(0);map.focus();setText('zoom','−')
+    trackedRoom={...row,report};$('roomReturn').hidden=false
+    setText('backToRooms','← '+tr('Room comparison','방별 비교','部屋別比較'))
+    $('backToRooms').onclick=()=>{mode(1);goToRooms(row.id)}
+    render();$('map').scrollIntoView({block:'center'});$('backToRooms').focus({preventScroll:true})
+   }
+   list.append(b)
+  }
+  more.hidden=rows.length<=4
+  more.setAttribute('aria-expanded',String(roomExpanded));more.setAttribute('aria-controls','zoneList')
+  more.textContent=roomExpanded?tr('Show first four','첫 네 곳만 보기','先頭4室のみ表示'):tr('Show all '+rows.length+' rooms',rows.length+'개 방 모두 보기',rows.length+'室をすべて表示')
+ }
+ floor.onchange=()=>{roomFloor=+floor.value;roomExpanded=false;draw()}
+ sort.onchange=()=>{roomOrder=sort.value;draw()}
+ more.onclick=()=>{roomExpanded=!roomExpanded;draw();if(!roomExpanded)goToRooms();else list.querySelectorAll('button')[4].focus()}
+ draw()
 }

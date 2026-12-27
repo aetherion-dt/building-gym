@@ -154,3 +154,26 @@ test('every refusal is explained in the reader’s language',()=>{
  }
 })
 test('nothing leaves the browser',()=>assert.doesNotMatch(read('own-meter.js'),/fetch\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource|https?:/))
+
+test('choose independently metered lights and HVAC by index with per-interval units',()=>{
+ const text='time,Area kW,Area kW,AHU kWh,Target kW,Temperature (C)\n'+lines(28,30,([y,m,d,h,i],v)=>`${y}-${m}-${d} ${h}:${i},${v},${2*v},${1.5*v},300,24`)
+ same(own.readMeterFile(text,'columns'),[{index:1,name:'Area kW'},{index:2,name:'Area kW'},{index:3,name:'AHU kWh'}])
+ const rooms=[1,2,3].map(i=>own.readMeterFile(text,i).rows)
+ for(let i=0;i<rooms[0].length;i++){
+  assert.equal(rooms[1][i].kw,2*rooms[0][i].kw)
+  assert.equal(rooms[2][i].kw,3*rooms[0][i].kw)
+ }
+ for(const invalid of [0,4,5,100,-1,null])assert.throws(()=>own.readMeterFile(text,invalid),e=>e.code==='power')
+})
+test('parse a selected meter without borrowing a decimal separator from its neighbour',()=>{
+ const text='시각;동관 kW;서관 kW\n'+lines(30,60,([y,m,d,h,i],v)=>`${y}-${m}-${d} ${h}:${i};${v},5;${v}.25`)
+ const a=own.readMeterFile(text,1),b=own.readMeterFile(text,2)
+ assert.equal(a.rows[0].kw,2.5)
+ assert.equal(b.rows[0].kw,2.25)
+})
+
+test('The file picker excludes other measurements when no load is labeled',()=>{
+ const raw='time,Voltage (V),온도,湿度,CO2 ppm,Forecast kW,Power factor\n'+lines(30,60,([y,m,d,h,i],v)=>[y+'-'+m+'-'+d+' '+h+':'+i,230,21,45,425,v,.9].join(','))
+ same(own.readMeterFile(raw,'columns'),[])
+ same(own.readMeterFile(raw.replace('온도','East'),'columns'),[{index:2,name:'East'}])
+})

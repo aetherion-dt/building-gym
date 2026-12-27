@@ -74,7 +74,7 @@ function mode(i){
  if(deskGuide===undefined)deskGuide=$('guide').innerHTML
  $('guide').innerHTML=portfolio?tr('Pick a building and select a date to see why it was flagged. Use Lighting faults to review a separate three-building simulation.','건물과 날짜를 골라 야간 전력량이 평소와 얼마나 달랐는지 확인하세요. 조명 장애를 누르면 별도 모의 단지에서 점검이 필요한 구역을 볼 수 있습니다.','建物と日付を選び、夜間使用量と基準の差を確認します。照明障害では別の3棟の模擬データを確認できます。'):deskGuide
  $('sim').hidden=portfolio
- if(i!==0)endTrial()
+ if(i!==0){endTrial();$('roomReturn').hidden=true}
  stop();$('week').dispatchEvent(new Event('pauseArchive'));owner=i===1;annual=i===2;$('desk').hidden=i!==0;$('owner').hidden=!owner;$('year').hidden=!annual;active('role',i)
  document.querySelector('h1').textContent=portfolio?tr("Energy and fault review","건물별 에너지·장애 점검","建物別の電力・障害点検"):annual?tr('Power and model accuracy','연간 전력과 모델 정확도','年間電力と精度'):owner?tr('Savings and payback','절감량과 투자 회수','削減量と投資回収'):tr('Building operations in 3D','통합 3D 빌딩 운영실','3Dビル統合管理室')
  document.title=document.querySelector('h1').textContent+' · '+openSourceName
@@ -96,6 +96,7 @@ function render(){
  const booked=r=>tags[3][r.reserved?0:r.returned?1:2]
  const values=r=>[ppl(r.people),r.output+'%',ppm(r.co2),booked(r),r.temperature.toFixed(1)+' °C']
  $('room').value=room.id
+ if(!$('roomReturn').hidden)updateRoomMoment()
  active('floors',stack?4:room.f);active('metrics',layer)
  active('tour',room.id===52?preset.findIndex(p=>p[0]===t):-1)
  time.value=t;time.setAttribute('aria-valuetext',clock(t))
@@ -144,6 +145,7 @@ let yearBasis=true
 function investment(){
  const invalid=fields.some(([id])=>!$(id).validity.valid)
  $('idlePanel').hidden=invalid
+ $('toRooms').disabled=invalid
  active('basis',yearBasis?0:1)
  if(invalid){$('balance').replaceChildren();$('profit').textContent=tr('Enter a valid value in each field.','입력 범위를 확인하세요.','入力範囲を確認してください。');$('compare').replaceChildren();return}
  showEnergy();showReview()
@@ -259,6 +261,8 @@ function init(){
  setupMonitor();setupReview()
  setText('dayLabel',tr('Electricity for the day · 24 rooms','하루 전력량 · 24개 방','1日の電力量 · 24室'))
  setText('delta',tr('Hour by hour →','시간별로 보기 →','時間帯別に見る →'))
+ setText('toRooms',tr('Compare rooms for one day →','하루 절감량을 방별로 비교 →','1日の削減量を部屋別に比較 →'))
+ $('toRooms').onclick=()=>goToRooms()
  setText('toYear',tr('See it month by month →','월별로 보기 →','月別に見る →'))
  setText('savingsTitle',tr('What do these rules save in a year?','이 제어로 1년에 얼마나 줄어드나요?','この制御で1年にどれだけ減る？'))
  tabs('basis',[tr('2025 weather record','2025년 기상 기록','2025年の気象記録'),tr('One day × days','하루 × 운영일','1日 × 稼働日数')],i=>{yearBasis=!i;investment()})

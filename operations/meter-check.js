@@ -196,7 +196,9 @@ function drawMeterCheck(){
  redraw()
 }
 function drawMeterResult(names){
- const own=meterSite===2,r=own?ownMeter():meterResult(meterSite,meterMode),{site}=r
+ const own=meterSite===2
+ const awaitingColumn=own&&ownSheet&&(ownSheet.busy||ownTrouble||ownSheet.choices.length&&ownSheet.value==='')
+ const r=awaitingColumn?{}:own?ownMeter():meterResult(meterSite,meterMode),{site}=r
  const Model=own?tr('Usual pattern','평소 패턴','普段のパターン'):tr('Model','모델','モデル'),model=own?tr('pattern ','패턴 ','パターン '):tr('model ','모델 ','モデル ')
  const percent=v=>v==null?'—':Math.abs(v)<.5?'0%':Math.round(Math.abs(v))+'%'
  const word=v=>Math.abs(v)<.5?tr('same total','합계 같음','合計は同じ'):percent(v)+' '+(v>0?tr('too high','많음','多い'):tr('too low','적음','少ない'))
@@ -211,6 +213,11 @@ function drawMeterResult(names){
  $('weekOver').textContent=own?tr('Pattern too high','패턴이 더 많음','パターンの方が多い'):tr('Model too high','모델이 많음','モデルが多い')
  $('weekUnder').textContent=own?tr('Pattern too low','패턴이 더 적음','パターンの方が少ない'):tr('Model too low','모델이 적음','モデルが少ない')
  if(own)drawOwnFile(r)
+ $('meterCheck').classList.toggle('needsReading',!!awaitingColumn)
+ if(awaitingColumn){
+  active('meterSites',meterSite)
+  return
+ }
  active('meterSites',meterSite);active('meterModes',['office','learned','log'].indexOf(meterMode))
  $('modeNote').textContent={
   office:tr('The unit is taken to run on weekdays from 08:00 to 19:00, like the simulated building on this page.','이 화면의 모의 건물처럼 평일 08~19시에만 켜진다고 가정합니다.','この画面の模擬ビルと同じく、平日8〜19時だけ動くと仮定します。'),

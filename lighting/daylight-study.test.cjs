@@ -49,3 +49,18 @@ test('reconcile room totals and hourly electricity across a night shift',()=>{
  }
  close(totals.total.saved,totals.lights.saved+totals.heat.saved+totals.cool.saved)
 })
+test('The highest hourly average follows the concurrent load and can move after dimming',()=>{
+ const {coincidentPeaks,combinedLoad}=require('./daylight-study.js')
+ const room=power=>({ledger:{hours:Array.from({length:24},(_,h)=>{
+  const [base,active]=power[h]||[0,0]
+  return {h,base:{lights:base,heat:0,cool:0,total:base},active:{lights:active,heat:0,cool:0,total:active}}
+ })}})
+ const rooms=[room({8:[5,1],9:[1,1]}),room({8:[0,0],9:[3,2]})]
+ const day=Array.from({length:24},(_,h)=>({h,...combinedLoad(rooms,h).total}))
+ assert.deepEqual(coincidentPeaks(day),{base:{h:8,kw:5},active:{h:9,kw:3},saved:2})
+ assert.throws(()=>coincidentPeaks(day.slice(0,23)))
+ assert.throws(()=>coincidentPeaks([day[1],...day.slice(1)]))
+ assert.throws(()=>coincidentPeaks([{h:0,base:1,active:NaN},...day.slice(1)]))
+ const tie=Array.from({length:24},(_,i)=>({h:(i+18)%24,base:0,active:1}))
+ assert.deepEqual(coincidentPeaks(tie),{base:{h:18,kw:0},active:{h:18,kw:1},saved:-1})
+})

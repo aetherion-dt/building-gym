@@ -157,3 +157,9 @@
  #meterStats:lang(en)>div{min-height:119px}#meterStats:lang(ja)>div{min-height:123px}
  #ownIntro:not(:lang(ja)){padding-bottom:0}
 }
+
+#meterCheck.needsReading #ownFile ~ *{display:none!important}
+#ownOptions:not([hidden]){display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;width:min(100%,500px);margin:10px 8px 6px 0}
+#ownOptions label{font-weight:650}
+#ownColumn{min-width:0;max-width:100%;flex:1 1 230px;min-height:42px}
+#ownClear{margin-block:6px}

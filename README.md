@@ -18,6 +18,12 @@ Compare power and indoor temperatures across weather-matched hours at two roofto
 
 [Replay a week of HVAC control](https://labs.atrn.ai/demo/building-gym/). Two identical offices share one simulated week. Choose summer, winter, weak heat or a lost presence sensor, then play the 168 hours or select any hour to see what each office is doing. The totals cover the full week.
 
+### Trace an energy change to a room
+
+- In the [lighting twin](lighting/twin.html#energy), select **Peak kW**. Choose the building, a floor or a room. Select either peak to see the light output at that hour. The comparison sums lighting, heating and cooling within each hour before finding each scenario’s maximum. These are simulated hourly means. A tariff may use a different interval.
+- In [building operations](operations/index.html?role=owner), choose **Compare rooms for one day**. Sort the 24 modeled rooms by net savings or extra HVAC use. Open a row to inspect the largest absolute difference in combined power during the 08:00–19:00 workday. Return to the same floor and order with **Room comparison**.
+- In [meter checks](operations/index.html?role=year#meterCheck), select a time-stamped CSV and choose one meter by column number. The browser processes the file locally. Label power in kW or interval energy in kWh. The comparison uses the meter’s own history. It does not attribute changes in measured demand to a lighting policy.
+
 ### Multi-building operations
 
 [Review 296 office meters](https://labs.atrn.ai/demo/building-gym/operations/?lang=en&role=portfolio) · Find recurring nighttime spikes, check missing records and export a review list. The data covers four historical weeks. Differences from prior weekdays can have legitimate causes.
