@@ -379,7 +379,7 @@ if(typeof document!=='undefined'){
    if(drill||panel.open)return
    resume=$('cycle').checked;stop();stopStudy()
    floor.value='-1';metric.value='saved';kind.value='room';climate.value='auto';scope.value='all'
-   net=location.hash==='#energy';dim=true;peakMode=false
+   peakMode=location.hash==='#peak';net=peakMode||location.hash==='#energy';dim=true
    simulation()
    originalLabel=cv.getAttribute('aria-label')
    marker=document.createComment('')
@@ -392,7 +392,7 @@ if(typeof document!=='undefined'){
   function close(){
    if(!panel.open)return
    stopStudy()
-   if(['#daylight','#energy'].includes(location.hash))history.replaceState(history.state,'',location.pathname+location.search)
+   if(['#daylight','#energy','#peak'].includes(location.hash))history.replaceState(history.state,'',location.pathname+location.search)
    marker.replaceWith(cv.closest('.stage'))
    panel.close()
    if(originalLabel==null)cv.removeAttribute('aria-label')
@@ -403,7 +403,7 @@ if(typeof document!=='undefined'){
    if(resume&&!drill)$('cycle').click()
   }
   entry.onclick=open
-  const fromLink=()=>{if(['#daylight','#energy'].includes(location.hash)&&!$('tourDesk').open)open()}
+  const fromLink=()=>{if(['#daylight','#energy','#peak'].includes(location.hash)&&!$('tourDesk').open)open()}
   window.addEventListener('load',fromLink,{once:true})
   window.addEventListener('hashchange',fromLink)
   $('dlClose').onclick=close

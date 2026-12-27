@@ -83,7 +83,7 @@ function mode(i){
   graph();render()
  }
  if(location.protocol!=='file:'){
-  if((i!==1&&url.hash==='#idlePanel')||(i!==2&&['#meterCheck','#validation','#external','#calendarReview'].includes(url.hash)))url.hash=''
+  if((i!==1&&['#idlePanel','#roomRank'].includes(url.hash))||(i!==2&&['#meterCheck','#validation','#external','#calendarReview'].includes(url.hash)))url.hash=''
   url.searchParams.set('role',portfolio?'portfolio':annual?'year':owner?'owner':'desk')
   history.replaceState(null,'',url)
  }
@@ -330,3 +330,8 @@ readTheme()
 systemDark.addEventListener('change',readTheme)
 window.addEventListener('storage',e=>{if(e.key===null||e.key==='labs-theme')readTheme()})
 init()
+function followRoomRank(){
+ if(owner&&location.hash==='#roomRank')requestAnimationFrame(()=>goToRooms())
+}
+addEventListener('hashchange',followRoomRank)
+addEventListener('load',followRoomRank)

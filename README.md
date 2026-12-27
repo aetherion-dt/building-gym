@@ -1,5 +1,11 @@
 # Building Gym
 
+[Compare peak power before and after dimming](https://labs.atrn.ai/demo/building-gym/lighting/twin.html?lang=en#peak) in 115 spaces. Select either peak to see the lighting in 3D at that hour. The peaks are hourly averages in kW.
+
+[Rank 24 rooms by net energy change](https://labs.atrn.ai/demo/building-gym/operations/?lang=en&role=owner#roomRank) in a separate operations scenario. Filter by floor and select a row to inspect the minute with the largest power difference. These are simulated lighting and HVAC loads. The daily totals in kWh and the peaks in kW answer different questions.
+
+![Room ranking with lighting, HVAC and net changes beside the time of the largest difference](docs/room-energy.png)
+
 [Weekend and holiday forecasts](https://labs.atrn.ai/demo/building-gym/operations/?role=year#calendarReview) · [Field HVAC comparison](https://labs.atrn.ai/demo/building-gym/operations/?role=portfolio&review=hvac)
 
 Compare power and indoor temperatures across weather-matched hours at two rooftop units. The restaurant and distribution center show opposite changes. The measurements alone cannot establish savings from a repair.
