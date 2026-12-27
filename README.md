@@ -4,6 +4,8 @@
 
 ![Lighting power, sensor illuminance and occupancy on one Singapore time axis](docs/metered-lighting.png)
 
+Play the daily profile or drag across any trace. The illustrated cutaway uses relative lighting power for fixture glow and relative sensor illuminance for ambient brightness. Room geometry and individual fixtures are illustrative. Sound is off by default.
+
 ### Metered lighting during vacancy
 
 Across 181 recorded room-days in September–December 2021, the five meters recorded 1,621.8 kWh. Of this, 332.8 kWh fell in zero-count bins after at least 15 continuous minutes with nobody recorded. Counts may miss people and some lighting may need to remain on. These totals cannot establish achievable savings.

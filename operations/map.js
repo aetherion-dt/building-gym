@@ -14,7 +14,18 @@ function floorMap(canvas,select){
  })
  canvas.addEventListener('pointerdown',()=>cancelAnimationFrame(raf))
  const key=(i)=>['B1','1F','2F','3F'][i]
+ let pulse=0,started=0
  function draw(s){
+  if(last&&(last.room.id!==s.room.id||last.layer!==s.layer)&&!reduced.matches){
+   cancelAnimationFrame(pulse)
+   started=performance.now()
+   const focusFrame=()=>{
+    if(document.hidden||reduced.matches)return
+    if(last)draw(last)
+    if(performance.now()-started<540)pulse=requestAnimationFrame(focusFrame)
+   }
+   pulse=requestAnimationFrame(focusFrame)
+  }
   last=s
   const {room,stack,run,t,layer,colors,unit}=s
   const {clientWidth:w,clientHeight:h}=canvas
@@ -358,6 +369,16 @@ function floorMap(canvas,select){
   }
   if(marker){
    const {path,x:[x,y],state}=marker
+   const phase=(performance.now()-started)/500
+   if(started&&phase<1&&!reduced.matches){
+    g.save()
+    g.globalAlpha=.55*(1-phase)
+    g.lineJoin='round'
+    g.strokeStyle='#1cc7a3'
+    g.lineWidth=5+14*phase
+    g.stroke(path)
+    g.restore()
+   }
    g.lineWidth=4;g.strokeStyle='#ffffffcc';g.stroke(path);g.lineWidth=2;g.strokeStyle='#113845';g.stroke(path)
    // Keep the callout and its dot off the seats at the room center.
    const ux=x>w/2?-1:1,uy=y<64?1:-1

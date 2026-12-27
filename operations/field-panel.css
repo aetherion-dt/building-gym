@@ -9,7 +9,7 @@
 :is(#fieldStudy,#lightPolicy,#meteredStudy) .eyebrow {font-size:14px;color:var(--accent);font-weight:700}
 :is(#fieldStudy,#lightPolicy,#meteredStudy) .filters {display:flex;align-items:flex-end;flex-wrap:wrap;gap:10px;margin:13px 0}
 :is(#fieldStudy,#lightPolicy,#meteredStudy) label {display:grid;flex:1 1 186px;gap:4px;min-width:0;font-size:14px;font-weight:600;color:var(--subtext)}
-:is(#fieldStudy,#lightPolicy,#meteredStudy) select {display:block;background:var(--sheet);color:var(--fg);border:1px solid var(--edge);border-radius:9px;min-height:44px;width:100%;min-width:0;max-width:100%;padding:6px 8px;font:600 15px system-ui;appearance:auto;cursor:pointer}
+:is(#fieldStudy,#lightPolicy,#meteredStudy) select {display:block;background:var(--sheet);color:var(--fg);border:1px solid var(--edge);border-radius:9px;min-height:44px;width:100%;min-width:0;max-width:100%;padding:6px 8px;font:600 15px system-ui;-webkit-appearance:none;appearance:none;cursor:pointer}
 :is(#fieldStudy,#lightPolicy,#meteredStudy) select:focus-visible,:is(#fieldStudy,#lightPolicy,#meteredStudy) summary:focus-visible{outline:3px solid var(--alt);outline-offset:2px}
 :is(#fieldStudy,#lightPolicy,#meteredStudy) .stats {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;background:none}
 :is(#fieldStudy,#lightPolicy,#meteredStudy) .datum {border-radius:10px;background:var(--subtle);padding:11px;font-size:14px;color:var(--subtext)}
@@ -51,27 +51,117 @@
  #lightPolicy .filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
  #lightPolicy .filters label:nth-child(-n+2){grid-column:1/-1}
 }
-#meteredStudy .dayPlot{--left:124px;background:var(--subtle);border-radius:12px;padding:8px 12px}
-#meteredStudy .signal{display:grid;grid-template-columns:var(--left) minmax(0,1fr);align-items:center;color:var(--subtext);font-size:13px}
-#meteredStudy .signal strong{display:block;color:var(--fg);font-size:16px}
-#meteredStudy .signal svg{display:block;width:100%;height:60px;cursor:crosshair}
-#meteredStudy .meterHead,#meteredStudy .meterAxis{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-weight:600}
-#meteredStudy time{color:var(--accent);font-weight:750;font-size:18px}
-#meteredStudy .clockPlay{color:white;background:#066c60;padding:6px 10px;min-height:44px;min-width:84px;border:0;border-radius:10px}
-#meteredStudy .meterAxis{margin-left:var(--left);font-size:12px;color:var(--subtext)}
-#meteredStudy input[type=range]{display:block;width:calc(100% - var(--left) + 14px);margin:0 0 0 calc(var(--left) - 7px);height:38px;accent-color:var(--accent);padding:0}
-@container(max-width:470px){
- #meteredStudy .dayPlot{--left:86px;padding:8px}
- #meteredStudy .meterHead b{flex-basis:100%;font-size:13px}
- #meteredStudy .signal strong{font-size:14px}
- #meteredStudy .clockPlay{min-width:64px;font-size:14px}
- #meteredStudy time{font-size:16px}
+/* Shared type scale and controls for the measured views. */
+#meteredStudy{--action:#006b60;--pale:color-mix(in srgb,var(--accent) 8%,var(--sheet));--track:color-mix(in srgb,var(--sheet) 38%,var(--edge));font-variant-numeric:tabular-nums;box-shadow:0 3px 12px #103d5006}
+#meteredStudy>.eyebrow{font-size:12px;letter-spacing:.02em;display:flex;align-items:center;gap:6px}
+#meteredStudy>.eyebrow:before{content:'';display:inline-block;width:12px;height:10px;background:linear-gradient(0deg,var(--accent),var(--accent)) 0 100%/3px 45%, linear-gradient(0deg,var(--accent),var(--accent)) center bottom/3px 100%,linear-gradient(0deg,var(--accent),var(--accent)) right bottom/3px 72%;background-repeat:no-repeat}
+#meteredStudy>h2{font-size:clamp(18px,2.6cqw,24px);font-weight:730;line-height:1.3;letter-spacing:-.035em;margin:4px 0}
+#meteredStudy>p{color:var(--subtext);margin:3px 0 0;font-size:14px}
+#meteredStudy>.filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0 16px}
+#meteredStudy>.filters label{display:flex;align-items:center;gap:10px;font:550 13px/1.25 system-ui;color:var(--subtext);flex-wrap:nowrap}
+#meteredStudy>.filters select{flex:1 1 auto;min-width:30px;width:auto;font:620 14px/1.25 system-ui;background-color:var(--sheet);color:var(--fg);border-color:var(--edge);border-radius:10px;padding:6px 9px}
+#meteredStudy>.filters select:hover{border-color:var(--accent)}
+#meteredStudy .result button:focus-visible{outline:3px solid var(--alt);outline-offset:2px}
+#meteredStudy .result b,#meteredStudy .result strong{font-variant-numeric:tabular-nums}
+#meteredStudy>.result p{font-size:13px}
+#meteredStudy>details{margin:8px 0 0}
+#meteredStudy>details>summary{font-size:13px;font-weight:600;display:list-item}
+@container(max-width:820px){
+ #meteredStudy>.filters label{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;font-size:12px;align-content:end}
+ #meteredStudy>.filters select{width:100%;padding-inline:5px;font-size:13px}
+ #meteredStudy>.filters{margin:10px 0;gap:6px}
+ #meteredStudy>p{font-size:13px}
 }
-@container(max-width:585px){
- #meteredStudy .filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 8px;margin:8px 0}
- #meteredStudy .filters label:first-child{grid-column:1/-1}
- #meteredStudy .filters select{padding:4px;font-size:14px}
- #meteredStudy .signal svg{height:52px}
- #meteredStudy .stats .datum{padding:4px 8px}
+@container(max-width:375px){
+ #meteredStudy>.filters select{font-size:12px;padding-inline:3px}
+ #meteredStudy>.filters label{font-size:11px}
 }
 #meteredStudy{scroll-margin-top:12px}
+#meteredStudy:target{box-shadow:none;outline:none}
+#meteredStudy:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#meteredStudy .dayPlot{display:grid;grid-template-columns:minmax(280px,1fr) minmax(360px,1.25fr);border:1px solid var(--edge);border-radius:14px;overflow:hidden}
+#meteredStudy .lightStage{display:grid;position:relative;grid-template-rows:auto 1fr auto;isolation:isolate;background:var(--subtle);align-items:center;justify-items:center}
+#meteredStudy .lightStage:before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,transparent 35%,var(--subtle) 85%),radial-gradient(var(--edge) .8px,transparent 1px);background-size:100% 100%,14px 14px;z-index:-1}
+#meteredStudy .roomSlice{display:block;width:100%;height:100%;position:absolute;inset:0;grid-row:2;overflow:visible;filter:drop-shadow(0 9px 8px #18374119)}
+#meteredStudy .roomSlice .interior{filter:brightness(var(--ambient))}
+#meteredStudy .windowGlow{opacity:var(--light)}
+#meteredStudy .ceilingGlow{opacity:var(--power)}
+#meteredStudy .layerTitle{font:650 13px/1.3 system-ui;color:var(--accent);justify-self:start;padding:13px 16px 0}
+#meteredStudy .stageCaption{text-align:center;color:var(--subtext);font-size:12px;padding:0 14px 12px;line-height:1.45;grid-row:3;text-wrap:balance}
+#meteredStudy .chartDesk{--left:112px;padding:16px 20px 18px}
+#meteredStudy .signal{display:grid;grid-template-columns:var(--left) minmax(0,1fr);align-items:center;color:var(--subtext);font-size:13px}
+#meteredStudy .signal span:before{content:'';display:inline-block;background:var(--tone);height:8px;width:8px;margin:0 5px 1px 0;border-radius:50%}
+#meteredStudy .sig0{--tone:var(--accent)}
+#meteredStudy .sig1{--tone:var(--error)}
+#meteredStudy .sig2{--tone:var(--alt)}
+#meteredStudy .signal strong{display:block;color:var(--fg);font-size:18px;letter-spacing:-.02em;font-weight:670}
+#meteredStudy .trace{position:relative;touch-action:pan-y;cursor:crosshair;color:var(--tone)}
+#meteredStudy .trace svg{display:block;width:100%;height:68px;pointer-events:none}
+#meteredStudy .trace:before{content:'';position:absolute;inset:0 auto 0 var(--at);width:1px;background:var(--subtext);opacity:.65}
+#meteredStudy .trace i{position:absolute;left:var(--at);width:11px;height:11px;border-radius:50%;background:var(--tone);box-shadow:0 0 0 2px var(--sheet);transform:translate(-50%,-50%)}
+#meteredStudy .meterHead,#meteredStudy .meterAxis{display:flex;align-items:center;justify-content:space-between;gap:4px;color:var(--subtext);font:600 12px/1.4 system-ui}
+#meteredStudy .meterHead{margin-bottom:12px;text-align:left}
+#meteredStudy time{display:block;color:var(--fg);font:700 24px/1.2 system-ui;letter-spacing:-.035em}
+#meteredStudy .clockPlay{color:white;background:var(--action);padding:6px 10px;min-height:44px;min-width:94px;border:0;border-radius:22px;white-space:nowrap}
+#meteredStudy .clockPlay:before{content:'';display:inline-block;margin-right:7px;border:6px solid transparent;border-right:0;border-left:9px solid white;vertical-align:-1px}
+#meteredStudy .clockPlay[aria-pressed=true]:before{border:solid white;border-width:0 3px;width:4px;height:12px}
+#meteredStudy .meterAxis{margin-left:var(--left);font-weight:450}
+#meteredStudy input[type=range]{display:block;width:calc(100% - var(--left) + 14px);margin:0 0 0 calc(var(--left) - 7px);height:40px;accent-color:var(--accent);padding:0}
+#meteredStudy .peakChoices{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#meteredStudy .peakChoices button{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;color:var(--fg);background:var(--subtle);font-size:13px;border:1px solid transparent;border-radius:10px;min-height:44px;padding:4px;gap:2px 8px}
+#meteredStudy .peakChoices button:is([aria-pressed=true],:hover){border-color:var(--accent)}
+#meteredStudy .peakChoices b{font-size:15px;color:var(--accent)}
+#meteredStudy .vacancy{margin-top:16px;display:grid;grid-template-columns:minmax(140px,1fr) 2fr minmax(135px,1fr);align-items:center;gap:12px 30px}
+#meteredStudy .vacancy .datum{display:block;font-size:13px;background:none;padding:0}
+#meteredStudy .vacancy .datum:last-child{text-align:right}
+#meteredStudy .vacancy .datum strong{font-size:22px;margin:2px 0 0}
+#meteredStudy .portion{font-size:13px;color:var(--subtext)}
+#meteredStudy .portion b{float:right;color:var(--accent)}
+#meteredStudy .portion progress{margin-top:6px}
+@container(max-width:795px){
+ #meteredStudy .chartDesk{--left:96px;padding:12px 13px}
+ #meteredStudy .signal strong{font-size:16px}
+ #meteredStudy .trace svg{height:58px}
+ #meteredStudy .meterHead time{font-size:20px}
+ #meteredStudy .dayPlot{grid-template-columns:1fr 1.32fr}
+}
+@container(max-width:669px){
+ #meteredStudy .dayPlot{grid-template-columns:1fr}
+ #meteredStudy .lightStage{grid-template-rows:auto 173px auto}
+ #meteredStudy .stageCaption{font-size:11px;padding:0 8px 6px}
+ #meteredStudy .layerTitle{font-size:11px;padding:6px 10px 0}
+ #meteredStudy .chartDesk{--left:92px;padding:10px 12px}
+ #meteredStudy .meterHead{margin-bottom:4px}
+ #meteredStudy .trace svg{height:48px}
+ #meteredStudy input[type=range]{height:33px}
+ #meteredStudy .vacancy{grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+ #meteredStudy .portion{grid-row:2;grid-column:1/-1}
+ #meteredStudy .vacancy .datum strong{font-size:19px}
+ #meteredStudy .clockPlay{padding:5px;min-width:80px;font-size:13px}
+}
+@container(max-width:340px){
+ #meteredStudy .chartDesk{--left:80px;padding:8px}
+ #meteredStudy .signal{font-size:11px}
+ #meteredStudy .signal strong{font-size:14px}
+ #meteredStudy .clockPlay{min-width:70px}
+ #meteredStudy .peakChoices button{flex-direction:column;gap:0;font-size:12px}
+ #meteredStudy .meterHead time{font-size:18px}
+ #meteredStudy .meterN{font-size:10px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #meteredStudy :is(.windowGlow,.ceilingGlow,.interior){transition:opacity .26s,filter .26s}
+}
+#meteredStudy>.filters{grid-template-columns:1fr 1fr}
+#meteredStudy .delayRow{margin:16px 0 6px;display:grid;grid-template-columns:minmax(120px,16%) minmax(0,1fr);gap:12px 28px;align-items:start}
+#meteredStudy .delayRow label{display:grid;gap:5px;grid-template-columns:minmax(0,1fr);font-size:13px}
+#meteredStudy .delayRow .vacancy{margin:0}
+#meteredStudy .delayRow p{font-size:12px;margin:7px 0 0}
+#meteredStudy .delayRow select{font-size:14px}
+@container(max-width:715px){
+ #meteredStudy .delayRow{grid-template-columns:1fr;gap:9px}
+ #meteredStudy .delayRow label{display:flex;justify-content:space-between;align-items:center}
+ #meteredStudy .delayRow label select{width:47%}
+}
+@container(max-width:400px){
+ #meteredStudy>.filters select{font-size:13px!important}
+}
