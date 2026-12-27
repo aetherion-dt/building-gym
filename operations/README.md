@@ -1,5 +1,7 @@
 # 3D building operations
 
+[Inspect recorded lighting](index.html?role=owner&lang=en#fieldStudy) in six Aalborg offices. Adjust the vacancy delay and check which rooms still had active motion signals.
+
 [Open the workday](https://labs.atrn.ai/demo/building-gym/operations/) · [Review the investment](https://labs.atrn.ai/demo/building-gym/operations/?role=owner) · [Data attribution](NOTICE.md)
 
 [Compare the model with real meters](https://labs.atrn.ai/demo/building-gym/operations/?role=year#meterCheck) before using a saving from this page. See [the check below](#model-and-meter).
@@ -142,3 +144,17 @@ The optional [MET Norway forecast](NOTICE.md) uses a fixed point in Tallinn. Pre
 - Annual net savings equal the combined electricity saved over the recorded weekdays, or one day times the operating days, times the assumed KRW/kWh rate, less annual upkeep. Simple payback divides upfront cost by positive annual net savings. Five-year net present value discounts five equal end-of-year net savings, then subtracts upfront cost. Fan and pump power, taxes, demand charges, financing and residual value are excluded. Changing the dimming setting also affects the workday view.
 
 For field evaluation, replace assumptions with matched operating hours, metered lighting and HVAC electricity and actual costs. The results here are estimates for one synthetic schedule.
+
+## Comparing the switch with recorded presence
+
+S. P. Melgaard et al. (2024), [Aalborg University office measurements](https://doi.org/10.5281/zenodo.10673763), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). This independent panel uses the same complete five-minute intervals as the Occupancy Engine field comparison. The six offices are separate from the building in the financial model. The measurements do not change that model.
+
+Sum room time on weekdays from 08:00 to 18:00 in October–December 2023. Of 46,800 intervals, 21,014 had both the reference count and complete model inputs. A gap, a date change, a positive count or a switch-off resets the timer. Count only complete bins after the chosen delay. Of the 305 bins remaining after fifteen minutes with the light on and zero people recorded, 292 still had an active room signal. That leaves 13 bins or 65 room-minutes to review. Neither the switch nor a zero count measures power, and a control signal can outlast motion. No energy or cost savings are inferred.
+
+Generate aggregates from the final interval export of [Occupancy Engine](https://github.com/aetherion-dt/occupancy-engine), keeping intermediate data outside the web root.
+
+```sh
+node --test observed.test.cjs
+node observed-lights.cjs "$WORK/intervals.json" > "$WORK/observed-data.js"
+cmp observed-data.js "$WORK/observed-data.js"
+```
