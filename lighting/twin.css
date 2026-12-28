@@ -304,3 +304,31 @@ html[data-theme=dark] #twin details{background:none!important}
 @media(max-width:350px){#weatherText:lang(en){min-height:4.05em}#sunInfo{min-height:4.5em}#ab:lang(en){min-height:12em}#ab:lang(ja){min-height:9em}#twin .playDay span{min-height:49px}}
 @media(max-width:480px){#twin .weatherState{min-height:3em}}
 @media(max-width:350px){#radiance{display:block;min-height:40.5px}}
+
+/* Keep the model, power comparison and scrub handle together. */
+#lightCompare{display:flex;align-items:center;gap:12px;padding:5px 10px;border-top:1px solid var(--line);color:var(--soft);font-size:13px}
+#lightCompare #reveal{color:var(--key);display:flex;align-items:center;gap:7px;font-size:14px;white-space:nowrap;background:var(--wash)}
+#lightCompare #maxGap{margin-left:auto;white-space:nowrap;font-size:13px}
+#compareHint{line-height:1.32;font-variant-numeric:tabular-nums}
+.divided :is(.overlay,.layers,.orbitHint){display:none!important}
+#fixtureBand:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));position:absolute;top:0;left:0;right:0;pointer-events:none;background:var(--paper);border-bottom:1px solid var(--line);text-align:center;padding:6px 0 8px;line-height:1.35;font-variant-numeric:tabular-nums}
+#fixtureBand>div+div{border-left:1px solid var(--line)}
+#fixtureBand small{display:block;font-size:12px;color:var(--soft)}
+#fixtureBand b{font-size:clamp(15px,2.2vw,21px);letter-spacing:-.035em}
+#fixtureBand #lightGap{color:var(--key)}
+#fixtureBand #lightGap.extra{color:var(--warn)}
+#twin #lightSplit:not([hidden]){display:grid;place-items:center;width:44px;height:44px;position:absolute;transform:translate(-50%,-50%);border:2px solid white;padding:0;color:white;background:#0b6158;box-shadow:0 3px 14px #0c29374d;border-radius:50%;touch-action:none;cursor:ew-resize}
+@media(max-width:759px){
+ #lightCompare{padding:5px 7px;gap:8px;min-height:53px}
+ #lightCompare :is(#reveal,#maxGap){padding:5px 7px;font-size:12px;min-height:42px}
+ #compareHint{font-size:12px}
+ #twin .divided .stage canvas{height:clamp(312px,calc(100dvh - 502px),435px)}
+ #twin .divided .stage .orbitKeys button[data-orbit=home]{display:block}
+}
+@media(max-width:374px){#lightCompare #reveal svg{display:none}#fixtureBand small{font-size:11px}#compareHint{font-size:11px;overflow-wrap:anywhere}}
+
+#twin .divided .sceneBar{display:none}
+@media(max-width:900px){
+ #twin .divided~.timeCard{grid-row:2}
+ #twin .divided~.readout{grid-row:3;position:static;box-shadow:none}
+}

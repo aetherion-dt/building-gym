@@ -46,7 +46,7 @@ function floorMap(canvas,select){
   const mid=a=>(Math.min(...a)+Math.max(...a))/2
   const width=Math.max(...xs)-Math.min(...xs)
   const height=k0*(Math.max(...ys)-Math.min(...ys))+(stack?54:close?2.85:0)*Math.sqrt(1-k0*k0)
-  const baseScale=Math.min((w-(stack?75:32))/width,(h-65)/(height+2),close?82:22)*(close&&!stack?1.05:1)
+  const baseScale=Math.min((w-(stack?75:32))/width,(h-65)/(height+2),close?82:22)*(close&&!stack?1.16:1)
   const scale=baseScale*home.distance/view.distance
   const center=[mid(xs)*c0+mid(ys)*s0+view.target[0],mid(ys)*c0-mid(xs)*s0+view.target[1]]
   const origin=project(center,stack?27:close?1.075:0)
@@ -254,6 +254,18 @@ function floorMap(canvas,select){
     for(const p of r.pts){
      const v=map(p,2.5)
      if(v[1]<25)continue
+     // Draw a separate pool for each powered fixture. Keep the cone
+     // on the projected floor and fade it as the controller dims.
+     if(state.output>0){
+      const [x,y]=map(p,.03),rx=scale*.81,k=state.output/100
+      g.save()
+      const beam=g.createLinearGradient(v[0],v[1],x,y)
+      beam.addColorStop(0,'rgba(255,218,115,'+k*.72+')')
+      beam.addColorStop(1,'rgba(255,245,179,'+k*.05+')')
+      polygon([[v[0]-rx*.32,v[1]],[v[0]+rx*.32,v[1]],[x+rx,y],[x-rx,y]],beam)
+      g.clip(path);g.fillStyle='rgba(255,237,142,'+k*.45+')'
+      g.beginPath();g.ellipse(x,y,rx,rx*.59,0,0,Math.PI*2);g.fill();g.restore()
+     }
      g.save();g.shadowColor='#ffda72';g.shadowBlur=d*state.output*.17
      const plate=[[-.39,-.1],[.39,-.1],[.39,.1],[-.39,.1]].map(([x,y])=>[x+p[0],y+p[1]])
      block(plate,2.45,.06,state.output?'#fffcce':'#a9b8be','#587283','#859ba2','#a99266')

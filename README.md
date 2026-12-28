@@ -1,5 +1,17 @@
 # Building Gym
 
+[Compare dimming in a 3D room](https://labs.atrn.ai/demo/building-gym/lighting/twin.html?lang=en#compare) · [Trace the effect on heating and cooling](https://labs.atrn.ai/demo/building-gym/operations/?lang=en&role=desk#balance)
+
+Choose **Peak gap** in R45. Drag the divider to compare the same fixtures under the same daylight, then select one to see estimated daylight in lux and its two output levels. In the default simulation the largest hourly difference is at 11:00. The room draws 2,092 W with daylight control off and 1,383 W with it on. These are modeled lighting loads.
+
+![One room viewed with and without daylight dimming](docs/daylight-split.png)
+
+In the operations view, R52 at 09:30 illustrates a different effect. Dimming removes 90 W of lighting load but heating draws 35 W more, leaving a net reduction of 55 W. The two thermal histories share occupancy, weather and ventilation. **Auto · all rooms** changes the policy across the 24 simulated rooms. Each bar shows the selected room only. Values are independently rounded to watts. They are instantaneous power, not daily energy or meter readings.
+
+![Full and controlled lighting compared with electric heating and cooling input in R52](docs/room-power.png)
+
+### Observed office lighting
+
 [Inspect lighting, illuminance and occupancy](https://labs.atrn.ai/demo/building-gym/operations/?lang=en&role=owner#meteredStudy) in five spaces at NUS SDE4, Singapore. Move the clock to compare mean power, sensor illuminance and headcount. Change the vacancy delay to see how much lighting energy fell after that wait.
 
 ![Lighting power, sensor illuminance and occupancy on one Singapore time axis](docs/metered-lighting.png)

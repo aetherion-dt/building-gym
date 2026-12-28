@@ -404,6 +404,7 @@ function draw(){
  const ratio=Math.min(2,devicePixelRatio||1);cv.width=w*ratio;cv.height=h*ratio;g.scale(ratio,ratio)
  paths=[]
  if(study?.draw(g,w,h))return
+ if(!study&&window.fixtureCompare?.active)return fixtureCompare.paint(g,w,h,camera.read(),ratio)
  // Camera and floor buttons sit on the canvas. Leave their rows free.
  const cam=camera.read(),dock=camera.bar,rail=$('layers'),head=study?6:w<520?40:26
  const foot=Math.max(10,...[dock,rail].map(e=>e.offsetWidth>e.offsetHeight&&e.offsetTop<cv.offsetTop+h-4?cv.offsetTop+h-e.offsetTop:0))
@@ -426,7 +427,7 @@ function draw(){
 }
 const roomName=id=>say(id+'번 공간','Room '+id,id+'番の部屋')
 function choose(r){if(current.id!==r.id&&!drill){$('presence').value='auto';$('notice').textContent=''}current=r;draft=level(r);sync()}
-function home(){camera.reset();camera.enable(view!=='plan');schedule()}
+function home(){camera.reset();camera.enable(view!=='plan'||!!window.fixtureCompare?.active);schedule()}
 $('room').innerHTML=all.map(r=>'<option value="'+r.id+'">'+names[r.f]+' · '+roomName(r.id)+'　'+r.area.toFixed(1)+' m²</option>').join('')
 $('room').setAttribute('aria-label',say('공간 선택','Choose a room','部屋を選択'))
 $('room').onchange=()=>{home();choose(lookup.get(+$('room').value))}
@@ -452,6 +453,7 @@ function cameraLanguage(){
 function roomAt(x,y){return [...paths].reverse().find(([q])=>g.isPointInPath(q,x*cv.width/w,y*cv.height/h))?.[1]}
 function pickRoom(px,py){
  if($('tourDesk').open)return
+ if(!window.daylightStudy?.room&&window.fixtureCompare?.active)return fixtureCompare.pick(px,py)
  if(window.daylightStudy?.room&&window.daylightStudy.inspect(px,py))return
  const id=roomAt(px,py)
  if(!id)return
@@ -460,7 +462,7 @@ function pickRoom(px,py){
  choose(lookup.get(id))
 }
 const camera=window.attachOrbit(cv,{lang:cameraLanguage(),container:cv.closest('.stage'),onChange:schedule,onPick:pickRoom})
-cv.addEventListener('click',e=>{if(!window.daylightStudy?.room&&view==='plan')pickRoom(e.offsetX,e.offsetY)})
+cv.addEventListener('click',e=>{if(!window.daylightStudy?.room&&!window.fixtureCompare?.active&&view==='plan')pickRoom(e.offsetX,e.offsetY)})
 function point(id){if(id===hover)return;hover=id;cv.title=id?names[lookup.get(id).f]+' · '+roomName(id)+' · '+level(lookup.get(id))+'%':'';schedule()}
 cv.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&!e.buttons&&!window.daylightStudy?.room)point(roomAt(e.offsetX,e.offsetY)||0)})
 cv.addEventListener('pointerleave',()=>point(0))
@@ -470,7 +472,7 @@ $('room').value=current.id
 keepView(['room','hour','harvest','sky','season','facing','blind','shift','presence','minimum','temp','priceK','coK','ratedH','usedH',['view',()=>view,v=>{if(['stack','single','plan'].includes(v))view=v}]])
 choose(current=lookup.get(+$('room').value))
 if(view!=='stack')home()
-</script><script src="guide.js"></script><script src="scene.js"></script><script src="weather.js"></script><script src="paired-load.js"></script><script src="fixture-view.js"></script><script src="daylight-study.js"></script>
+</script><script src="guide.js"></script><script src="scene.js"></script><script src="weather.js"></script><script src="paired-load.js"></script><script src="fixture-view.js"></script><script src="compare.js"></script><script src="daylight-study.js"></script>
 <script>
 if(new URLSearchParams(location.search).has("compact") && parent!==window) {
  const link=document.createElement('link');link.rel='stylesheet';link.href='focus.css';document.head.append(link)

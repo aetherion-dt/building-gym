@@ -138,7 +138,7 @@ function render(){
  $('zoom').setAttribute('aria-pressed',inside)
  $('zoom').dataset.view=inside?tr('Floor','층 보기','フロア'):tr('Room','실내','室内')
  for(const [key] of rules)$(key).closest('label').classList.toggle('related',key===layerRule[layer])
- showSky();roomTrace()
+ showSky();roomTrace();window.showRoomPower?.(s)
  map.draw({room,stack,run,t,layer,colors,unit:r=>values(r)[layer]})
 }
 let yearBasis=true

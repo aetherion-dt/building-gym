@@ -508,3 +508,42 @@ article,#owner aside{padding:18px 20px}
  #roomMoment{font-size:12px}
  #roomRank p{font-size:13px}
 }
+
+.roomHead{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 10px 0}
+.roomHead #roomNow{padding:0;line-height:1.3}
+#balanceOpen,#testDim{min-height:38px;color:var(--brand);font-size:13px;white-space:nowrap;background:var(--card);border-color:var(--line);padding:5px 10px}
+#balanceOpen:hover,#testDim[aria-pressed=true]{background:var(--brand);color:var(--card)}
+#roomPower{padding:2px 14px 10px;font-size:13px}
+.powerTrack,.powerDiff{display:grid;align-items:center;gap:8px}
+.powerTrack{grid-template-columns:6em 1fr 6em;line-height:1.65;color:var(--muted)}
+.powerTrack b{text-align:right;color:var(--ink)}
+.powerTrack>div{display:flex;height:10px;overflow:hidden;background:var(--inset);border-radius:3px}
+.p-lights{background:#eeb236}.p-heat{background:#de7742}.p-cool{background:#419acf}
+.powerDiff{grid-template-columns:repeat(4,1fr);margin:8px 0;padding-top:7px;border-top:1px solid var(--line);color:var(--muted)}
+.powerDiff i{display:inline-block;width:9px;height:9px;margin-right:5px;border-radius:2px}
+.powerDiff .p-net{display:none}
+.powerDiff b{display:block;font-size:17px;color:var(--ink)}
+.powerDiff span:last-child{text-align:right}
+.powerNote{display:flex;gap:9px;align-items:center;justify-content:space-between;color:var(--muted);line-height:1.4;min-height:40px}
+.compareRoom .stage{height:clamp(256px,calc(100svh - 640px),520px)}
+@media(min-width:601px) and (max-width:1000px){.compareRoom .stage{height:clamp(250px,34svh,440px)}}
+@media(max-width:600px){
+ .compareRoom #prompt{display:none}
+ .compareRoom .stage{height:clamp(202px,27svh,284px)}
+ .compareRoom #instruments,.compareRoom #traceTools{display:none}
+ .compareRoom .time{display:flex;gap:10px}
+ .compareRoom .timeline{padding:5px 10px}
+ .compareRoom .rail{margin-top:0;height:36px}
+ .compareRoom .time .runState{margin-left:auto}
+ .roomHead{padding:4px 6px 0 9px}
+ .roomHead #roomNow,#balanceOpen,#testDim,#roomPower{font-size:12px}
+ #balanceOpen,#testDim{padding-inline:7px}
+ #roomPower{padding:0 10px 6px}
+ .powerTrack{grid-template-columns:5.4em 1fr 5em}
+ .powerDiff{gap:4px;margin:4px 0;padding-top:4px}
+ .powerDiff b{font-size:15px}
+ .powerNote{min-height:42px;font-size:12px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .powerTrack i{transition:width 140ms linear}
+}

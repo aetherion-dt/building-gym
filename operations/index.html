@@ -25,8 +25,9 @@
 <div class="mapZoom"><button id="nearer" data-orbit="in">+</button><button id="farther" data-orbit="out">−</button></div>
 <div id="incident" role="status" hidden><span></span><button id="fix"></button></div>
 <div id="legend"></div></div>
-<div id="roomNow"></div>
+<div class="roomHead"><div id="roomNow"></div><button id="balanceOpen" aria-controls="roomPower" aria-expanded="false"></button></div>
 <div id="metrics"></div>
+<div id="roomPower" translate="no" hidden></div>
 </div>
 <div class="card timeline">
 <div class="time">
@@ -81,5 +82,5 @@
 
 <script src="field-panel.js"></script><script src="metered-data.js"></script><script src="light-section.js"></script><script src="metered.js"></script><script src="observed-data.js"></script><script src="observed-view.js"></script>
 <script src="dimming-data.js"></script><script src="dimming-view.js"></script>
-<script src="feedback.js"></script>
+<script src="room-power.js"></script><script src="feedback.js"></script>
 </body></html>
