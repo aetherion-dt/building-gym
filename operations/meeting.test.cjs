@@ -74,3 +74,48 @@ test('date comparison changes only weather and leaves the selected trial intact'
  const days=meeting.compareDays(meeting.run())
  assert.deepEqual(Array.from(days,d=>Math.round(d.savings*10)),[1623,964,1960])
 })
+
+test('R52 rotates the local sun, preserving weather, attendance and matching controllers',()=>{
+ assert.equal(meeting.reference,275)
+ assert.ok(meeting.room.rays.flat().every(ray=>ray[1]===meeting.reference))
+ for(const bad of [{bearing:360},{bearing:'0'},{bearing:null},{shade:0},{shade:NaN},{shade:'12'}])
+  assert.throws(()=>meeting.run(bad))
+ for(const weather of [0,1,2]){
+  const base=meeting.run({weather,story:'lost'})
+  for(const bearing of ['ifc',0,90,180,270])for(const shade of [100,45,12]){
+   const trial=meeting.run({bearing,shade,weather,story:'lost'})
+   for(const name of ['smart','fixed']){
+    const run=trial[name]
+    assert.equal(run.released,base[name].released)
+    assert.ok(Math.abs(run.wh.lights+run.wh.heat+run.wh.cool-run.wh.total)<1e-8)
+    for(const f of run.frames){
+     const a=base[name].frames[f.t]
+     assert.equal(f.blind,shade/100)
+     assert.equal(f.sky.temp,a.sky.temp)
+     assert.equal(f.count,a.count)
+     assert.equal(f.air,a.air)
+     assert.equal(f.ach,a.ach)
+     const angle=bearing==='ifc'?275:bearing
+     assert.ok(Math.abs((f.sky.az-(a.sky.az+275-angle)+540)%360-180)<1e-8)
+     if(f.count===null&&name==='smart')assert.equal(f.power.lights,210)
+     if(f.sky.cover===100||bearing==='ifc')assert.ok(Math.abs(f.solarGain-a.solarGain*f.blind)<1e-9)
+     if(name==='fixed')assert.equal(f.power.lights,a.power.lights)
+    }
+   }
+  }
+ }
+})
+test('R52 blind changes both end uses and can raise total consumption',()=>{
+ const base=meeting.run(),days=meeting.compareDays(meeting.run({shade:45}))
+ const total=t=>t.smart.wh.total
+ const [sun,cloud]=days
+ assert.ok(Math.abs(base.smart.frames[43].power.lights-132)<1e-8)
+ assert.equal(total(base).toFixed(1),'386.2')
+ assert.equal(total(sun).toFixed(1),'355.1')
+ assert.equal(sun.smart.frames[43].points[0].output,66)
+ assert.ok(sun.smart.wh.lights>base.smart.wh.lights)
+ assert.ok(total(meeting.run({shade:12}))>total(base))
+ assert.equal(total(cloud).toFixed(1),'560.7')
+ assert.ok(total(cloud)>total(meeting.run({weather:1})))
+ assert.ok(days.every(d=>d.settings.shade===45))
+})

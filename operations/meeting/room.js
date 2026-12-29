@@ -469,7 +469,9 @@ export function makeStudio(canvas,room){
   shade.position.y=2.6-shade.scale.y*.5
   const clear=frame.manualBearing?0:1-sky.cover/100
   const daylight=sky.light*(.36+.64*clear)*transmittance
-  sun.intensity=clear*transmittance*clamp(sky.light*5,0,1)*1.72
+  // A cutaway wall must not admit direct light from behind the glazing.
+  const facesSun=Math.cos(az-275*rad)>0
+  sun.intensity=facesSun?clear*transmittance*clamp(sky.light*5,0,1)*1.72:0
   const lamp=frame.power.lights/(room.fixtures*30)
   skyLight.intensity=.88+.78*daylight+lamp*1.21
   soft.intensity=.42+lamp*.49+daylight*.48

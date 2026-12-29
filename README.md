@@ -10,10 +10,15 @@ Eight people enter R52. At 15:28, seven scheduled lights draw **210 W**. The day
 
 | Question | Try it | Inputs |
 | --- | --- | --- |
+| Will shading the windows save energy overall? | [Compare the same meeting with 45% transmission](https://labs.atrn.ai/demo/building-gym/operations/?role=desk&lang=en&bearing=ifc&shade=45#meeting). Switch between the two July records, then try another orientation. | Two automatic runs with the same attendance, ventilation and weather. The reference uses the 275° IFC window with the blind open. |
 | How does a blind change lighting demand? | [Move the sun through R52](https://labs.atrn.ai/demo/building-gym/lighting/twin.html?space=52&lang=en&sun=1#inside) and change the blind position. | TalTech room boundaries, illustrative fixtures and optional hourly weather forecast |
 | Which lights get the most daylight? | [Find light 42 of 84 in R45](https://labs.atrn.ai/demo/building-gym/lighting/twin.html?lang=en&space=45&lamp=42&sun=1#inside). Choose another light beside the sun chart, then lower the blinds and compare its output. | TalTech room geometry with simulated illuminance and fixture output. |
 | How does a missing occupancy signal affect the booking? | [Switch the meeting scenario](https://labs.atrn.ai/demo/building-gym/operations/?role=desk&lang=en#meeting) and compare the two controls. | Archived Tallinn-Harku weather and a simulated booking |
 | Where should a facilities team start? | [Open the campus](https://labs.atrn.ai/demo/building-gym/campus/fleet.html?lang=en#estate), inspect a floor, then apply and undo a repair. | Separate synthetic campus with 100 floors, 1,800 zones and 20,000 lights |
+
+**Why compare both loads?** With the July 1 record and 45% transmission, the simulated 110-minute lighting demand rises from 121.7 to 143.5 Wh, while heating and cooling together fall from 264.5 to 211.7 Wh. With the July 5 record, total demand rises from 492.0 to 560.7 Wh. Figures are rounded independently. Transmission scales daylight and solar heat gain together. These are illustrative estimates for one room.
+
+The lighting twin link carries the room, fixture, window direction and blind setting. It opens a separate daylight model at 15:00 under a clear sky. Its lux estimates and clock are independent of the meeting replay. From the R52 sun path, **Meeting room** returns the selected fixture and window settings to the meeting model.
 
 [![Three virtual towers, the selected storey and paired repair demand](docs/estate.png)](https://labs.atrn.ai/demo/building-gym/campus/fleet.html?lang=en#estate)
 

@@ -4,6 +4,10 @@
 
 [Open R52](https://labs.atrn.ai/demo/building-gym/lighting/twin.html?lang=en&space=52&sun=1#inside) · [한국어](https://labs.atrn.ai/demo/building-gym/lighting/twin.html?lang=ko&space=52&sun=1#inside) · [日本語](https://labs.atrn.ai/demo/building-gym/lighting/twin.html?lang=ja&space=52&sun=1#inside)
 
+[Try south-facing R52 with 45% blind transmission](https://labs.atrn.ai/demo/building-gym/lighting/twin.html?space=52&sun=1&bearing=180&shade=45#inside). The sun path shows modeled daylight at one fixture (lx), its output (%) and simulated lighting power across the room (W). At 15:00, L1 receives 1,286 lx and runs at 10%, with 103.2 W across R52. The blind percentage scales daylight before the glazing factor. Use `bearing=ifc|0|90|180|270` and `shade=100|45|12`. Unrecognized values use the original window orientation and open blinds.
+
+For R52 the renderer rotates the sun by 275° minus the selected bearing to keep the window fixed in the drawing. The daylight calculation retains geographic azimuth. No other room inherits this orientation.
+
 Move the marker along the solar curve. Bars represent cloud cover. Change the blinds, then select lights near and far from the windows. **Compare lights** uses the same camera on both sides. The divider reveals the change in lamp output under the same daylight and occupancy conditions.
 
 ![R52 window geometry, solar elevation, hourly cloud cover and dimming levels](../docs/room-light.png)
@@ -72,7 +76,7 @@ Select 탈린 예보 불러오기 to request 24 hourly forecasts at a fixed poin
 
 Tap a virtual fixture or its floor point. Keyboard users can focus the reading and use arrow keys, Home or End. The reading shows room, hour, solar azimuth clockwise from north, fixture number, modeled daylight in lx and lamp output in percent. **+1 h** pauses playback and advances one hour, wrapping at midnight. The gold arrow follows incoming sunlight in plan as the camera rotates. **Fit** resets the camera. Use the floor plan to choose another room.
 
-The floor and rear walls use the room footprint. Window panels approximate nearby plan outlines. Wall height (2.95 m), lamp height (2.6 m), perimeter shade, light pools and beam shapes are visual assumptions. Direct floor streaks are shown only with the original window orientation and are shortened to at most 8 m. The colors are illustrative. Only the point readings come from the daylight and lamp control model. They do not measure indoor light or predict optical performance.
+The floor and rear walls use the room footprint. Window panels approximate nearby plan outlines. Wall height (2.95 m), lamp height (2.6 m), perimeter shade, light pools and beam shapes are visual assumptions. Outside R52, direct floor streaks are shown only with the original window orientation and are shortened to at most 8 m. The colors are illustrative. Only the point readings come from the daylight and lamp control model. They do not measure indoor light or predict optical performance.
 
 Run `node --test lighting/twin.test.cjs lighting/daylight-study.test.cjs` from the project root. With the initial afternoon cloud profile at 14:00 in occupied room 45, the window sample shows 127 lx and 62% output. The inner sample shows 8 lx and 82%.
 

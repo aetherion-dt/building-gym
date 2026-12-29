@@ -31,7 +31,9 @@
   sync()
  }
  dayControl.textContent=say('자연광 연동','Daylight','昼光連動')
- cross.href='../operations/?lang='+cameraLanguage()+'&role=desk#meeting'
+ const meetingPath='../operations/?lang='+cameraLanguage()+'&role=desk'
+ const record=new URLSearchParams(location.search).get('record')
+ cross.href=meetingPath+'#meeting'
  cross.textContent=say('회의실 운영','Meeting room','会議室運用')+' ↗'
  card.append(controls)
  stage.append(bar,badge)
@@ -53,6 +55,12 @@
  buttons.forEach((b,i)=>b.onclick=()=>{mode=i;selected=-1;home()})
  $('nextHour').ariaLabel=say('한 시간 뒤','Advance one hour','1時間進める')
  $('nextHour').onclick=()=>{$('hour').value=(hr()+1)%24;$('hour').oninput()}
+ // R52 has a known window normal. Keep the astronomical sky for the model.
+ function localSky(sky){
+  const bearing=$('facing').value
+  if(current.id!==52||bearing==='ifc')return sky
+  return {...sky,az:(sky.az+(275-Number(bearing))*Math.PI/180+2*Math.PI)%(2*Math.PI)}
+ }
  function fromLink(){
   if(location.hash!=='#inside')return
   const query=new URLSearchParams(location.search)
@@ -69,8 +77,9 @@
    $('presence').value='on'
    $('sky').value='clear'
    $('season').value='172'
-   $('facing').value='ifc'
-   $('blind').value='1'
+   const bearing=query.get('bearing')
+   $('facing').value=['0','90','180','270'].includes(bearing)?bearing:'ifc'
+   $('blind').value=new Map([['45','.45'],['12','.12']]).get(query.get('shade'))||'1'
    $('harvest').checked=true
    $('hour').oninput()
   }
@@ -86,6 +95,7 @@
  // Both sides of a comparison share this camera, scene graph and fixture
  // order. The comparison caches the projected frames until an input changes.
  function roomScene(ctx,width,height,cam,power,i,lux,sky,focus){
+  sky=localSky(sky)
   loadRenderer()
   if(gpu){
    try{
@@ -97,7 +107,7 @@
   }
   stage.dataset.renderer='canvas'
   return drawLuminaireView(ctx,width,height,cam,levels[current.f],current,'room',()=>power,i,document.documentElement.dataset.theme==='dark',null,{
-   focus,lux,power,sun:sky,direct:$('facing').value==='ifc'&&lux.some(Boolean)?+$('blind').value:0
+   focus,lux,power,sun:sky,direct:(current.id===52||$('facing').value==='ifc')&&lux.some(Boolean)?+$('blind').value:0
   })
  }
  window.interior={
@@ -150,6 +160,12 @@
     read.setAttribute('aria-valuetext',text)
    }
    const trace=window.sunTrace?.(true,lux,power,i)
+   // Only R52 shares its window and fixture numbering with the meeting scene.
+   const study=trace&&current.id===52
+   const params=study?'&lamp='+(i+1)+'&bearing='+$('facing').value+'&shade='+Math.round(100*$('blind').value)+
+    (['0','1','2'].includes(record)?'&weather='+record:''):''
+   const href=meetingPath+params+'#meeting'
+   if(cross.getAttribute('href')!==href)cross.setAttribute('href',href)
    bar.hidden=!!trace
    const top=trace?.top||bar.offsetHeight+4,left=trace?.left||0,bottom=Math.max(12,h-camera.bar.offsetTop+cv.offsetTop+4)
    const ch=Math.max(65,h-top-(bottom>h*.45?50:bottom))
@@ -157,7 +173,7 @@
    const scene=roomScene(g,w-left,ch,camera.read(),power,i,lux,sky,mode?current.pts[i]:null)
    if(sky.altitude>0){
     // Plan direction of incoming sunlight in the rotating room frame.
-    const cam=camera.read(),a=sky.az-(cam.azimuth-.32)
+    const cam=camera.read(),a=localSky(sky).az-(cam.azimuth-.32)
     const tilt=Math.sin(Math.min(1.51,Math.max(.35,.89+cam.elevation)))
     g.save();g.translate(24,24)
     g.fillStyle='#102c42e8';g.beginPath();g.arc(0,0,20,0,Math.PI*2);g.fill()

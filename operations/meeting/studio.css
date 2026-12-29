@@ -301,9 +301,10 @@ html[data-theme=dark] :is(#meetingStudio,#mtSheet){
  #meetingStudio #mtOptions{width:33px}
  .mtName h2{line-height:1.08}
 }
-#meetingStudio #mtCompare{
- position:absolute;left:14px;bottom:14px;gap:7px;box-shadow:0 2px 9px #08243813
-}
+.mtExperiments{position:absolute;left:14px;bottom:14px;display:flex;gap:6px}
+#meetingStudio .mtExperiments button{gap:6px;box-shadow:0 2px 9px #08243813}
+#meetingStudio #mtWindow{color:var(--mtKey)}
+#meetingStudio #mtWindow[aria-expanded=true]{background:var(--mtAction);color:var(--mtActive);border-color:transparent}
 #mtCompare:before{content:"";width:15px;height:12px;border-radius:3px;border:1.5px solid currentColor;background:linear-gradient(to right,currentColor 48%,transparent 48%);opacity:.86}
 #meetingStudio #mtCompare[aria-pressed=true]{background:var(--mtAction);color:var(--mtActive);border-color:transparent}
 #mtWipe{position:absolute;inset:0;pointer-events:none}
@@ -321,7 +322,8 @@ html[data-theme=dark] :is(#meetingStudio,#mtSheet){
 #mtCut::-moz-range-thumb{pointer-events:auto;cursor:ew-resize;width:44px;height:44px}
 .mtSeam:has(:focus-visible) span{outline:3px solid var(--mtRef);outline-offset:4px}
 @media(max-width:680px){
- #meetingStudio #mtCompare{left:6px;bottom:6px;padding:4px 8px;min-height:34px;font-size:11px}
+ .mtExperiments{left:6px;bottom:6px;gap:4px}
+ #meetingStudio .mtExperiments button{gap:4px;padding:4px 6px;min-height:34px;font-size:11px}
  .mtWipeHead{font-size:11px;margin:6px}
  .mtWipeHead b{padding:5px 6px}
  .mtSeam span{font-size:16px;width:26px;height:26px}
@@ -363,7 +365,8 @@ html[data-theme=dark] :is(#meetingStudio,#mtSheet){
  .mtTime span,#meetingStudio #mtState{font-size:10px}
  #mtClock{font-size:20px}
  .mtNav{gap:0;right:5px;bottom:5px}
- #meetingStudio #mtCompare{left:5px;bottom:5px;font-size:11px;gap:4px;padding-inline:6px}
+ .mtExperiments{left:5px;bottom:5px;gap:4px}
+ #meetingStudio .mtExperiments button{font-size:11px;gap:4px;padding-inline:5px}
  .mtWipeHead{font-size:11px;margin:6px}
  .mtWipeHead b{padding:5px 6px}
  #mtWorld:has(#mtCompare[aria-pressed=true]) .mtTime{top:6px;padding:3px 5px}
@@ -505,4 +508,95 @@ html[data-theme=dark] :is(#meetingStudio,#mtSheet){
  #meetingStudio #mtDayCSV{grid-column:2;grid-row:3;align-self:end}
  .mtDaily{grid-row:3}
  #meetingStudio .mtDaily button{padding:6px;gap:5px;grid-template-columns:52px minmax(0,1fr) 53px}
+}
+
+/* Compare daylight choices without moving the shared clock or orbit controls. */
+.mtSunSetup,.mtSunTotals{display:grid;gap:12px}
+.mtSunHead,.mtSunLinks{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.mtSunHead b{font-size:15px;letter-spacing:-.02em}
+.mtSunField>span{display:block;margin-bottom:6px;font-size:13px;font-weight:600;color:var(--mtMuted)}
+#meetingStudio .mtSunField .mtTabs button{flex:1 1 0;padding-inline:3px;min-height:36px}
+.mtSunLedger{display:grid;grid-template-columns:repeat(4,1fr);align-items:stretch;text-align:right;line-height:1.35;font-size:15px;font-variant-numeric:tabular-nums}
+.mtSunLedger>*{padding:8px 5px}
+.mtSunLedger>:nth-child(4n+1){text-align:left}
+.mtSunLedger>:nth-child(-n+4){font-size:12px;color:var(--mtMuted);border-bottom:1px solid var(--mtLine)}
+#meetingStudio[data-original] .mtSunLedger>:nth-child(4n+2),
+#meetingStudio:not([data-original]) .mtSunLedger>:nth-child(4n+3){background:var(--mtWash);font-weight:650;color:var(--mtKey)}
+.mtSunLedger>b:nth-child(4n){color:var(--mtKey)}
+.mtSunLedger>b.more:nth-child(4n){color:var(--mtRef)}
+.mtSunLedger>:nth-last-child(-n+4){background:var(--mtSoft);font-weight:700}
+.mtSunLedger>:nth-last-child(4){border-radius:8px 0 0 8px}
+.mtSunLedger>:last-child{border-radius:0 8px 8px 0}
+#meetingStudio #mtFinding{min-height:3em;color:var(--mtMuted);line-height:1.5;font-size:13px}
+#meetingStudio #mtTwin{color:var(--mtKey);font-size:13px;font-weight:650;text-decoration:none;padding:7px}
+#mtTwin:hover{text-decoration:underline}
+@media(max-height:840px),(max-width:950px){
+ .mtSunSetup,.mtSunTotals{gap:6px}
+ .mtSunLedger>*{padding:5px 4px}
+ .mtSunField>span{margin-bottom:3px;font-size:12px}
+ #meetingStudio .mtSunField .mtTabs button{min-height:30px}
+ .mtSunHead b{font-size:13px}
+}
+@media(max-width:950px){
+ .mtSunLinks{grid-column:1/-1}
+ .mtSunLedger{font-size:13px}
+ #meetingStudio #mtFinding{display:none}
+}
+@media(max-width:735px) and (orientation:portrait),(max-width:599px){
+ #mtSunPanel{gap:6px}
+ .mtSunField{display:grid;grid-template-columns:30% minmax(0,1fr);align-items:center;gap:4px}
+ .mtSunField>span{font-size:11px;margin:0;line-height:1.25}
+ .mtSunLedger>*{padding:3px}
+ .mtSunLedger>:nth-child(-n+4){font-size:11px}
+ .mtSunHead b,#meetingStudio .mtSunHead small{font-size:11px}
+ #meetingStudio[data-window] .mtShell{grid-template-rows:auto minmax(244px,1fr) auto auto}
+ #meetingStudio[data-window] .mtTimeline{grid-row:4}
+ #meetingStudio[data-window] .mtPanel{grid-row:3}
+}
+@media(max-width:414px),(orientation:landscape) and (max-height:540px) and (max-width:738px){
+ #meetingStudio .mtExperiments button{padding-inline:5px;letter-spacing:-.03em}
+ #meetingStudio #mtWindow svg,#mtCompare:before{display:none}
+}
+@media(max-width:365px),(orientation:landscape) and (max-height:540px) and (max-width:640px){
+ #meetingStudio .mtExperiments button{font-size:10px;padding-inline:4px}
+ #meetingStudio .mtNav button{width:30px}
+}
+@media(orientation:landscape) and (min-width:600px) and (max-height:540px){
+ #mtSunPanel{justify-content:space-between;position:relative;gap:3px;padding:4px 6px}
+ .mtSunLinks{position:absolute;right:6px;top:4px;gap:3px}
+ #meetingStudio #mtOriginal svg,.mtSunSetup .mtSunHead b{display:none}
+ #meetingStudio :is(#mtOriginal,#mtTwin,#mtRecord){padding-inline:5px;font-size:11px}
+ #meetingStudio #mtRecord{width:38%;padding-right:18px}
+ #meetingStudio[data-window] .mtMarks{display:none}
+ #meetingStudio[data-window] .mtTimeline{padding:4px}
+ #meetingStudio[data-window] .mtLine{height:26px;margin-block:4px 1px}
+ #meetingStudio[data-window] #mtPower{font-size:10px}
+ #meetingStudio[data-window] .mtLegend{font-size:9px}
+ #meetingStudio[data-window] .mtLegend span:before{display:none}
+ .mtSunField{display:grid;grid-template-columns:32% minmax(0,1fr);align-items:center;gap:2px}
+ .mtSunField>span{font-size:11px;margin:0}
+ .mtSunSetup,.mtSunTotals{gap:3px}
+ .mtSunHead b,#meetingStudio .mtSunHead small{font-size:11px}
+ .mtSunLedger>*{padding:2px}
+ .mtSunLedger{font-size:12px}
+ #meetingStudio #mtFinding{display:none}
+}
+
+@media(orientation:landscape) and (min-width:600px) and (max-height:380px){
+ #meetingStudio[data-window] .mtAxis{display:none}
+ #meetingStudio[data-window] .mtSunLedger>*{padding-block:1px}
+}
+@media(orientation:landscape) and (min-width:600px) and (max-height:345px){
+ #meetingStudio[data-window] .mtSunTotals .mtSunHead{display:none}
+}
+
+@media(orientation:portrait) and (max-width:735px) and (max-height:804px){
+ #meetingStudio[data-window] #mtRoles{display:none}
+ #meetingStudio[data-window] .mtShell{gap:4px;grid-template-rows:auto minmax(232px,1fr) auto auto}
+ #meetingStudio[data-window] .mtMarks{display:none}
+ #meetingStudio[data-window] .mtSunLedger>*{padding-block:2px}
+ #meetingStudio[data-window] #mtSunPanel{padding:6px 8px;gap:4px}
+ #meetingStudio[data-window] .mtSunSetup,#meetingStudio[data-window] .mtSunTotals{gap:3px}
+ #meetingStudio[data-window] .mtLine{height:27px;margin-block:4px}
+ #meetingStudio[data-window] .mtBar,#meetingStudio[data-window] .mtContext{padding-block:3px}
 }

@@ -5,6 +5,10 @@ const meetingTrial=(()=>{
  const start=405 // minutes since 08:00 in Tallinn
  const duration=110
  const room=rooms.find(r=>r.id===52)
+ // The R52 windows share a single IFC bearing. Rotate the sky into the
+ // fixed floor plan, keeping station time and the actual solar azimuth intact.
+ const reference=room.rays[0][0][1]
+ const bearings=['ifc',0,90,180,270],shades=[100,45,12]
  const days=['2025-07-01','2025-07-05','2025-01-18']
  const clip=(value,a,b)=>Math.max(a,Math.min(b,value))
  const people=(t,c)=>{
@@ -13,8 +17,9 @@ const meetingTrial=(()=>{
   return clip(Math.min(t-13,leave-t),0,c.count)
  }
  function run(opts={},archive=seasonData.records){
-  const c={story:'regular',weather:0,count:8,extend:false,mode:'work',delay:5,...opts}
-  if(!['regular','absent','lost'].includes(c.story)||!['work','present','bright'].includes(c.mode)||
+  const c={story:'regular',weather:0,count:8,extend:false,mode:'work',delay:5,bearing:'ifc',shade:100,...opts}
+  if(!bearings.includes(c.bearing)||!shades.includes(c.shade)||
+     !['regular','absent','lost'].includes(c.story)||!['work','present','bright'].includes(c.mode)||
      ![4,6,8].includes(c.count)||![3,5,10].includes(c.delay)||typeof c.extend!=='boolean'||
      !Number.isInteger(c.weather)||!days[c.weather])throw RangeError('Meeting inputs')
   if(c.story==='absent')c.extend=false
@@ -22,13 +27,16 @@ const meetingTrial=(()=>{
   if(!source)throw Error('No matching weather record')
   const forecast=observedDay(source)
   const outside=Array.from({length:duration+1},(_,t)=>skyAt(start+t,{forecast}))
+  const rotation=c.bearing==='ifc'?0:reference-c.bearing
+  const blind=c.shade/100
   const end=c.extend?90:75
   function simulate(auto){
    const frames=[],wh={lights:0,heat:0,cool:0,total:0}
    let air=510,temperature=21.2,empty=0,released=null,arrived=false,missing=0
    let peak=0,dimmed=0,vent=false
    for(let t=0;t<=duration;t++){
-    const sky=outside[t]
+    const station=outside[t]
+    const sky=rotation?{...station,az:(station.az+rotation+360)%360}:station
     const peopleHere=people(t,c)
     const lost=c.story==='lost'&&t>=54&&t<78
     const count=lost?null:peopleHere
@@ -43,12 +51,16 @@ const meetingTrial=(()=>{
     const active=hasBooking&&released===null
     const standby=auto&&t<90&&count===0&&(expired||released!==null)
     const on=auto?lost||peopleHere>0||(active&&t>=10):t>=10&&hasBooking
-    const sunlight=exposure(room,sky)
+    // Preserve the reference curve. Only the clear-sky share
+    // of the solar gain changes with orientation. The shade affects both
+    // diffuse and direct light and is a simplified solar gain multiplier.
+    const base=exposure(room,station)
+    const sunlight=blind*(base+(rotation?(exposure(room,sky)-base)*(1-sky.cover/100):0))
     const target=c.mode==='present'?56:c.mode==='bright'?100:85
     const demand=room.rays.map(rays=>{
      // A bounded control signal, not lux. Use each point's window bearing,
      // a 1.9 m head-to-workplane gap and a soft edge at the reach of direct sun.
-     const incident=clip(rays.reduce((sum,[d,bearing,width])=>{
+     const incident=clip(blind*rays.reduce((sum,[d,bearing,width])=>{
       const facing=Math.max(0,Math.cos((sky.az-bearing)*Math.PI/180))
       const reach=1.9*facing/Math.tan(Math.max(.1,sky.altitude)*Math.PI/180)
       const direct=clip(.5+(reach-d)/.9,0,1)*facing*(1-sky.cover/100)
@@ -65,7 +77,7 @@ const meetingTrial=(()=>{
     const ach=lost||vent?6:peopleHere?2.2:t>=9&&t<15?1.5:.5
     const thermal=heatStep(room,temperature,sky.temp,ach,peopleHere,watts,sunlight,true,standby?2:0)
     const power=electric(watts,thermal.hvac,3,3.5)
-    frames.push({t,sky,count,air,temperature,ach,active,standby,released,points:demand,power,energy:wh.total})
+    frames.push({t,sky,rotation,blind,solarGain:sunlight,count,air,temperature,ach,active,standby,released,points:demand,power,energy:wh.total})
     if(t===duration)break
 
     if(count>0&&watts<room.fixtures*30)dimmed++
@@ -90,5 +102,5 @@ const meetingTrial=(()=>{
  function compareDays(trial,archive=seasonData.records){
   return days.map((day,weather)=>day===trial.date?trial:run({...trial.settings,weather},archive))
  }
- return {duration,days,start,room,run,compareDays}
+ return {duration,days,start,room,reference,bearings,shades,run,compareDays}
 })()

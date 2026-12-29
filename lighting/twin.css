@@ -475,3 +475,14 @@ html[data-theme=dark] #twin details{background:none!important}
 .traceLight:focus-within{outline:2px solid var(--key);outline-offset:1px}
 #twin #sunTrace .traceLight:has(:disabled){background:none;padding-right:0;min-width:68px;color:inherit}
 .traceLight:has(:disabled):after{display:none}
+
+#twin #sunTrace .traceActions{grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:4px}
+#twin #sunTrace #traceFetch{grid-column:auto}
+#twin #sunTrace .traceActions>*{width:100%;min-height:39px}
+.traceSummary{display:flex;align-items:center;gap:6px;margin-top:5px}
+#traceWatts{white-space:nowrap;color:var(--key);font-size:12px}
+#sunTrace .traceSummary .traceInfo{margin:0;flex:1;line-height:1.2}
+@media(orientation:landscape) and (max-height:540px){
+ #twin #sunTrace .traceActions>*{min-height:35px}
+ @media(max-height:350px){#twin #sunTrace .tracePoints{display:none}}
+}

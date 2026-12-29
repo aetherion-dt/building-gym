@@ -109,3 +109,12 @@ test('each IFC level supplies a valid cutaway and dimming inputs at every fixtur
   }
  }
 })
+
+test('R52 daylight, lamp output and room watts respond to bearing and blinds',()=>{
+ const p=page(),r=p.lookup.get(52)
+ for(const [facing,blind,lux,output,w] of [['180','.45',1286,10,103.2],['270','1',4463,10,60.9],['0','.12',109,65,165]]){
+  p.set({facing,blind,sky:'clear',season:'172',hour:15})
+  const power=p.outputAt(r,15,true,false,'on')
+  assert.deepEqual([p.solar(r,15)[0],power[0],Number((power.reduce((a,b)=>a+b,0)*.3).toFixed(1))],[lux,output,w])
+ }
+})

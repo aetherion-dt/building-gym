@@ -36,9 +36,11 @@
  <div class="traceActions">
   <select id="traceSky" aria-label="${t('예시 날씨','Weather scenario','天候の例')}"></select>
   <select id="traceBlind" aria-label="${shade}"></select>
-  <button id="traceFetch">${action} ↓</button>
+  <select id="traceFacing" aria-label="${t('창 방향','Window orientation','窓の向き')}"></select>
+  <button id="traceFetch" >${action} ↓</button>
  </div>
- <div class="traceInfo" role="status" id="traceInfo"></div>
+ <div class="traceSummary"><strong id="traceWatts" aria-live="polite"></strong>
+ <div class="traceInfo"  role="status" id="traceInfo"></div></div>
  <div class="tracePoints"><span>${t('조명별 출력','Output by light','照明別の出力')}</span>
  <div id="traceLights"></div></div>`
  const stage=cv.closest('.stage')
@@ -62,9 +64,15 @@
  stage.append(button)
  const sky=$('traceSky'),blind=$('traceBlind'),fetchButton=$('traceFetch'),at=$('traceAt'),cycle=$('cycle')
  const status=$('traceInfo'),timeline=path.querySelector('svg')
+ const facing=$('traceFacing')
+ for(const [v,name] of [
+  ['ifc',t('창 · IFC','Window · IFC','窓 · IFC')],
+  ['90',t('동향','East','東向き')],['180',t('남향','South','南向き')],
+  ['270',t('서향','West','西向き')],['0',t('북향','North','北向き')]
+ ])facing.add(new Option(name+(v==='ifc'?'':' · '+v+'°'),v))
  for(const [v,name] of samples)sky.add(new Option(name,v))
- for(const [v,name] of [['1',t('개방','Open','開')],['.45',t('반개방','Half','半開')],['.12',t('닫힘','Closed','閉')]]){
-  blind.add(new Option(shade+' · '+name,v))
+ for(const v of ['1','.45','.12']){
+  blind.add(new Option(shade+' '+Math.round(+v*100)+'%',v))
  }
  let open=false,active=false,wasPlaying=false,last='',notice='',previous=''
  function toggle(on){
@@ -99,7 +107,7 @@
   cycle.click()
   schedule()
  }
- for(const [local,id] of [[sky,'sky'],[blind,'blind']])local.onchange=()=>{
+ for(const [local,id] of [[sky,'sky'],[blind,'blind'],[facing,'facing']])local.onchange=()=>{
   if(drill)return
   notice=''
   $(id).value=local.value
@@ -193,6 +201,8 @@
   }
   sky.value=skyKey
   blind.value=$('blind').value
+  facing.value=$('facing').value
+  readout('traceWatts','R'+current.id+' · '+t('모의','Sim','模擬')+' '+fig(watts(current,avg(power)),1)+' W')
   fetchButton.disabled=!!busy
   fetchButton.classList.toggle('updating',!!busy)
   readout('traceFetch',busy?t('수신 중…','Loading…','受信中…'):action+' ↓')

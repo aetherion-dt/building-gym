@@ -38,6 +38,15 @@
   fixture:T('Fixture selection','조명 선택','照明の選択'),
   shift:T('Occupied temperature gap','재실 중 최대 온도 차이','在室時の最大温度差')
  }
+ const daylight={
+  title:T('Window & blind','창과 블라인드','窓とブラインド'),
+  direction:T('Window direction','창 방향','窓の向き'),
+  blind:T('Blind transmission','블라인드 투과율','ブラインド透過率'),
+  base:T('Base','원안','基準'),variant:T('Trial','변경안','変更案'),
+  hvac:T('HVAC','냉난방','空調'),
+  plan:T('Base · 275° open','원안 · 275° 완전 개방','基準・275°全開'),
+  bearing:['IFC',T('N','북','北'),T('E','동','東'),T('S','남','南'),T('W','서','西')]
+ }
  const scenarios=[['regular',T('Team meeting','팀 회의','チーム会議')],['lost',T('Signal loss','재실 신호 누락','在室信号の欠測')],['absent',T('No arrivals','예약 후 미입실','予約後の未入室')]]
  const modes=[['work',T('Work','업무','作業')],['present',T('Present','발표','発表')],['bright',T('Bright','밝게','明るく')]]
  const weathers=[[0,T('July · sun','7월 · 일조','7月・日照あり')],[1,T('July · no sun','7월 · 일조 없음','7月・日照なし')],[2,labels.cold]]
@@ -79,7 +88,10 @@
       <input type="range" id="mtCut" min="8" max="92" value="50" aria-label="${T('Compare lighting · move divider','조명 비교 · 경계선 이동','照明を比較・境界線を移動')}">
      </div>
     </div>
-    <button id="mtCompare" aria-pressed="false"></button>
+    <div class="mtExperiments">
+     <button id="mtCompare" aria-pressed="false"></button>
+     ${button('Window',daylight.title,'sun')}
+    </div>
     <div id="mtLoading" role="status"></div><div id="mtProgress" hidden><i></i></div>
    </div>
    <div class="mtContext">
@@ -87,7 +99,7 @@
     <div id="mtSceneInfo"></div>
    </div>
   </div>
-  <div class="mtPanel">
+  <div class="mtPanel" id="mtStandard">
    <div class="mtStory">
     <div class="mtSituation">${select('Story',labels.scenario,scenarios)} ${button('Guide',T('45 s tour','45초 시연','45秒体験'),'play')}<button id="mtHint" aria-haspopup="dialog">${T('Help','안내','解説')}</button>${button('Options',labels.settings,'adjust',true)}</div>
     <div class="mtReason"><b id="mtReason"></b><p id="mtNote"></p></div>
@@ -99,6 +111,22 @@
     <div id="mtOwner" hidden></div>
     <div class="mtImpact"><div><small id="mtImpactTitle"></small><strong id="mtDelta"></strong></div>${button('Report',labels.report,'go')}</div>
    </div>
+  </div>
+  <div class="mtPanel" id="mtSunPanel" hidden>
+   <div class="mtSunSetup">
+    <div class="mtSunHead"><b>${labels.smart} · ${labels.chip}</b>${select('Record',labels.solar,weathers)}</div>
+    <div class="mtSunField"><span id="mtDirection">${daylight.direction}</span>${rows('Facing',daylight.bearing)}</div>
+    <div class="mtSunField"><span id="mtTransmission">${daylight.blind}</span>${rows('Blind',meetingTrial.shades.map(x=>x+'%'))}</div>
+   </div>
+   <div class="mtSunTotals">
+    <div class="mtSunHead"><b>${T('110 min','110분 전력량','110分の電力量')}</b><small>${daylight.plan}</small></div>
+    <div class="mtSunLedger" aria-live="polite" aria-atomic="true">
+     <span>Wh</span><span>${daylight.base}</span><span>${daylight.variant}</span><span>${T('Change','증감','差')}</span>
+     ${[labels.light,daylight.hvac,labels.sum].map((name,i)=>'<b>'+name+'</b><span id="mtBase'+i+'"></span><span id="mtTest'+i+'"></span><b id="mtDiff'+i+'"></b>').join('')}
+    </div>
+    <p id="mtFinding"></p>
+   </div>
+   <div class="mtSunLinks">${button('Original',T('View original','원안 보기','基準を表示'),'reset')}<a id="mtTwin"></a></div>
   </div>
  </div>
  <div class="mtTimeline">
@@ -129,13 +157,17 @@
  let series,settings,role,minute,simulation,layer,fixture,play,playingFrom
  let three,loading,flatMode,contextLost=false,positions=[],controller,activity,startTime,phase=0,prev=0
  let chartDirty=true,fraction=0,tour=null,compare=false,cut=.50,adoptReport=false,entryEpoch=0
+ // In the window study the chart compares two automatic runs. Keep
+ // the scheduled run intact for the standard report and the guided tour.
+ let study=null
+ const reference=()=>study?study.original.smart:series.fixed
  const selectOn=(k,i)=>[...$m(k).children].forEach((q,n)=>q.setAttribute('aria-pressed',String(n===i)))
  const put=(k,s)=>{const o=$m(k);if(o.textContent!==s)o.textContent=s}
  const power=x=>fmt(x)+' W'
  const digits=(x,n=1)=>x.toLocaleString(lang,{minimumFractionDigits:n,maximumFractionDigits:n})
  const at=t=>clock(t+meetingTrial.start)
  const clamp=(n,a,b)=>Math.max(a,Math.min(b,n))
- const frame=()=>series[simulation?'smart':'fixed'].frames[minute]
+ const frame=()=>study?.preview?reference().frames[minute]:series[simulation?'smart':'fixed'].frames[minute]
  const selectLayer=i=>{if(i!==1)compare=false;layer=i;selectOn('Layer',i);update()}
  function option(key,label,values,picked){
   return '<label><span>'+label+'</span>'+select(key,label,values).replace('value="'+picked+'"','selected value="'+picked+'"')+'</label>'
@@ -175,6 +207,18 @@
   for(let i=0;i<34;i++){
    g.fillStyle='#cfb48330';g.fillRect(...xy([-22,-2+i*.27]),10*s,1)
   }
+  if(study){
+   // Project a 2.6 m window head onto the floor, clipped to the room.
+   const r=Math.PI/180,sky=f.sky
+   const facing=Math.cos((sky.az-meetingTrial.reference)*r)
+   if(facing>0&&sky.light>0&&sky.cover<100){
+    const depth=Math.min(12,2.6/Math.tan(sky.altitude*r))
+    const dx=-Math.sin(sky.az*r)*depth,dy=-Math.cos(sky.az*r)*depth
+    g.beginPath()
+    for(const p of [[-21.25,-2],[-20.86,3.72],[-20.86+dx,3.72+dy],[-21.25+dx,-2+dy]])g.lineTo(...xy(p))
+    g.fillStyle='rgba(255,252,198,'+(.88*f.blind*facing*(1-sky.cover/100))+')';g.fill()
+   }
+  }
   const pts=room.pts.map(xy)
   for(const [i,[x,y]] of pts.entries()){
    const q=f.points[i].output/100
@@ -191,6 +235,7 @@
    g.strokeStyle='white';g.lineWidth=1.5;g.stroke()
   }
   g.lineCap='round';g.beginPath();g.moveTo(...xy([-21.25,-2]));g.lineTo(...xy([-20.86,3.72]));g.strokeStyle='#5babc4';g.lineWidth=5;g.stroke()
+  if(f.blind<1){g.strokeStyle='#415870';g.lineWidth=5*(1-f.blind);g.stroke()}
   if(layer===2){
    for(let i=0;i<Math.ceil(f.ach/1.3);i++){
     const [x,y]=xy([-19.5+i*.62,3.55])
@@ -238,7 +283,7 @@
     positions=overview2D(pair.smart,cut,1)
    }else positions=overview2D(f)
   }else positions=three.draw(view,f,fixture,['all','light','air'][layer],phase,walking(),pair)||[]
-  $m('Compass').style.transform='rotate('+(flatMode?0:-view.yaw)+'deg)'
+  $m('Compass').style.transform='rotate('+((flatMode||!three?0:-view.yaw)+f.rotation)+'deg)'
   const marker=$m('Beacon'),xy=positions[fixture]
   marker.hidden=compare||layer!==1||!xy||xy[0]<0||xy[1]<0||xy[0]>world.clientWidth||xy[1]>world.clientHeight
   if(!marker.hidden){
@@ -313,9 +358,9 @@
  }
  function renderChart(){
   const chart=$m('Chart')
-  const height=Math.max(series.smart.peak,series.fixed.peak,1)
+  const height=Math.max(series.smart.peak,reference().peak,1)
   const path=r=>r.frames.map((f,i)=>(i?'L':'M')+i*10+','+(70-65*f.power.total/height).toFixed(2)).join(' ')
-  const a=path(series.fixed),b=path(series.smart)
+  const a=path(reference()),b=path(series.smart)
   const missing=settings.story==='lost'?'<rect x="540" y="0" width="240" height="74" fill="url(#mtDataGap)"/>':''
   chart.innerHTML='<defs><linearGradient id="mtWash" x2="0" y2="1"><stop stop-color="currentColor" stop-opacity=".21"/><stop offset="1" stop-color="currentColor" stop-opacity=".03"/></linearGradient><pattern id="mtDataGap" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M0 9 9 0" stroke="#d67e4a" opacity=".4"/></pattern></defs>'+missing+
     '<path d="'+b+' L1100,74 H0 Z" fill="url(#mtWash)"/><path class="mtFixed" d="'+a+'"/><path class="mtSmart" d="'+b+'"/>'
@@ -343,7 +388,7 @@
  function update(repaint=true){
   if(!series||!d.open)return
   if(chartDirty)renderChart()
-  const f=frame(),story=tour?tour.chapters[tour.part].text:describe(f),left=series.fixed.frames[minute].power,right=series.smart.frames[minute].power
+  const f=frame(),story=tour?tour.chapters[tour.part].text:describe(f),left=reference().frames[minute].power,right=series.smart.frames[minute].power
   d.dataset.minute=minute
   put('Clock',at(minute));put('Reason',story[1]);put('Note',story[2]);put('State',story[0])
   put('Weather',digits(f.sky.temp)+' °C  ·  '+Math.round((100-f.sky.cover)*.6)+labels.mins+T(' sun',' 일조',' 日照'))
@@ -371,7 +416,21 @@
    circle.setAttribute('cx',minute/1.1);circle.setAttribute('cy',y||0)
   })
   put('Power',labels.power+' · '+power(f.power.total))
-  put('Ref',labels.fixed+' '+power(left.total));put('Auto',labels.smart+' '+power(right.total))
+  put('Ref',(study?daylight.base:labels.fixed)+' '+power(left.total))
+  put('Auto',(study?daylight.variant:labels.smart)+' '+power(right.total))
+  if(study){
+   put('State',(study.preview?daylight.base:daylight.variant)+' · '+story[0])
+   put('Power',(study.preview?daylight.base:daylight.variant)+' · '+labels.power+' '+power(f.power.total))
+   if(layer===1)put('Focus','L'+(fixture+1)+' · '+u.output+'% · '+labels.lights+' '+power(f.power.lights))
+   const twin=$m('Twin')
+   const target=study.preview?study.original.settings:settings
+   const href='../lighting/twin.html?lang='+lang+'&space=52&lamp='+(fixture+1)+'&sun=1&bearing='+target.bearing+'&shade='+target.shade+'&record='+target.weather+'#inside'
+   if(twin.getAttribute('href')!==href)twin.setAttribute('href',href)
+   if(url.searchParams.get('lamp')!==String(fixture+1)){
+    url.searchParams.set('lamp',fixture+1)
+    setHash('meeting')
+   }
+  }
   put('ImpactTitle',T('Energy change','전체 시간 · 전력량 증감','全時間帯・電力量の差'))
   put('Delta',signed(-series.savings,1)+' Wh')
   $m('Delta').classList.toggle('more',series.savings<0)
@@ -413,6 +472,10 @@
   '<b>'+series.date+' · Tallinn-Harku</b><p>'+
   T('Temperatures are interpolated. Sunshine uses the station’s hourly duration. Window direction and sun position drive a relative lighting demand. The model does not measure lux or predict a bill.','시간별 외기 온도를 분 단위로 보간했습니다. 일조 시간은 해당 한 시간 동안 해가 비친 분 수입니다. 창 방향과 해의 위치로 조명 출력을 추정합니다. 실제 조도나 전기요금은 측정하지 않습니다.','外気温は分単位に補間し、日照時間は毎時の観測値を使用。窓の向きと太陽の位置で照明出力を推定します。照度や料金の実測ではありません。')+
   '</p><p><a href="https://www.ilmateenistus.ee/kliima/ajaloolised-ilmaandmed/" target="_blank" rel="noopener">Keskkonnaagentuur · AJHARK01 ↗</a></p>'+
+  '<b>'+daylight.title+'</b><p>'+T(
+   'Both automatic runs use the same people and weather. The reference is 275° with the blind open. Transmission scales daylight and solar heat gain together. The shade position is illustrative. The lighting twin has its own clock and light model.',
+   '같은 기상과 재실 조건에서 두 가지 자동 제어 결과를 비교합니다. 원안은 도면상 275° 창을 완전히 개방한 조건입니다. 투과율은 자연광과 일사열에 같은 비율로 적용합니다. 블라인드 높이는 예시이며 조명 트윈은 별도 시각과 조도 모형을 씁니다.',
+   '同じ天候と在室条件で自動制御を比較します。基準は図面の275°で全開。透過率は自然光と日射熱に同じ比率で適用します。ブラインドの高さはイメージです。照明ツインでは別の時刻と照度モデルを使います。')+'</p>'+
   '<b>'+labels.power+'</b><p>'+assumptions()+'</p>'+
   '<a href="../lighting/twin.html?space=52&lang='+lang+'#inside">'+T('Explore wireless lighting','무선조명 트윈 보기','無線照明ツインを見る')+' →</a>')
  function assumptions(){
@@ -646,7 +709,85 @@
    if(button)fn(+button.dataset.n)
   }
  }
- tabsFor('Roles',n=>{role=n;if(n!==0)simulation=true;chartDirty=true;update()})
+ const toggleWindow=$m('Window')
+ toggleWindow.setAttribute('aria-controls','mtSunPanel')
+ toggleWindow.setAttribute('aria-expanded','false')
+ for(const [name,label] of [['Facing','Direction'],['Blind','Transmission']]){
+  $m(name).setAttribute('role','group')
+  $m(name).setAttribute('aria-labelledby','mt'+label)
+ }
+ function showStudy(enabled){
+  $m('Standard').hidden=enabled
+  $m('SunPanel').hidden=!enabled
+  $m('Compare').hidden=enabled
+  toggleWindow.setAttribute('aria-expanded',String(enabled))
+  const title=enabled?T('Back to meeting','회의로 복귀','会議に戻る'):daylight.title
+  toggleWindow.querySelector('span').textContent=title
+  toggleWindow.setAttribute('aria-label',title);toggleWindow.title=title
+  toggleWindow.querySelector('path').setAttribute('d',icons[enabled?'back':'sun'])
+  d.toggleAttribute('data-window',enabled)
+  if(!enabled)d.removeAttribute('data-original')
+ }
+ function changeStudy(patch){
+  const opts={...settings,...patch}
+  study.preview=false
+  if(!study.original||study.original.settings.weather!==opts.weather)
+   study.original=meetingTrial.run({...opts,bearing:'ifc',shade:100})
+  recalc(opts)
+  const {bearing,shade,weather}=settings
+  const idx=meetingTrial.bearings.indexOf(bearing)
+  selectOn('Facing',idx);selectOn('Blind',meetingTrial.shades.indexOf(shade))
+  put('Direction',daylight.direction+' · '+(idx?bearing:meetingTrial.reference)+'°')
+  $m('Record').value=weather
+  const energy=w=>[w.lights,w.heat+w.cool,w.total]
+  const a=energy(study.original.smart.wh),b=energy(series.smart.wh)
+  for(let i=0;i<3;i++){
+   put('Base'+i,digits(a[i]));put('Test'+i,digits(b[i]));put('Diff'+i,signed(b[i]-a[i]))
+   $m('Diff'+i).classList.toggle('more',b[i]-a[i]>=.05)
+  }
+  const delta=i=>b[i]-a[i]
+  put('Finding',Math.abs(delta(2))<.05?
+   T('Try 45% transmission or a different day.','투과율을 45%로 바꾸거나 다른 날을 선택해 보세요.','透過率45%や別の日を試してください。'):
+   delta(0)>.05&&delta(1)<-.05?
+   (delta(2)<0?
+    T('The drop in HVAC energy outweighs the extra lighting.','조명은 더 썼지만 냉난방에서 그보다 많이 절약했습니다.','照明の増加分を上回る空調の節電効果があります。'):
+    T('Extra lighting outweighs the drop in HVAC energy.','냉난방 절감량보다 조명에 더 쓴 전력량이 큽니다.','照明の増加分が空調の削減分を上回ります。')):
+   T('Change the weather to see how the balance shifts.','기상 기록을 바꿔 조명과 냉난방의 비중을 비교해 보세요.','天候を変えて照明と空調の割合を比べましょう。'))
+  labelOriginal()
+  const twin=$m('Twin')
+  twin.textContent=T('Light twin →','조명 트윈 →','照明ツイン →')
+  for(const [k,v] of Object.entries({bearing,shade,weather}))url.searchParams.set(k,v)
+  setHash('meeting')
+ }
+ function labelOriginal(){
+  d.toggleAttribute('data-original',study.preview)
+  const b=$m('Original'),title=study.preview?T('View trial','변경안 보기','変更案を表示'):T('View original','원안 보기','基準を表示')
+  b.querySelector('span').textContent=title;b.title=title;b.setAttribute('aria-label',title)
+ }
+ function enterStudy(patch,lamp){
+  pause()
+  study={saved:{series,settings,simulation,layer,compare,minute,fixture}}
+  if(lamp)fixture=lamp-1
+  compare=false;simulation=true;layer=1
+  showStudy(true)
+  changeStudy(patch)
+ }
+ function leaveStudy(){
+  if(!study)return
+  pause()
+  ;({series,settings,simulation,layer,compare,minute,fixture}=study.saved)
+  study=null
+  for(const k of ['bearing','shade','weather','lamp'])url.searchParams.delete(k)
+  setHash(location.hash)
+  showStudy(false)
+  chartDirty=true;update()
+ }
+ toggleWindow.onclick=()=>study?leaveStudy():enterStudy({shade:45})
+ $m('Original').onclick=()=>{study.preview=!study.preview;labelOriginal();update()}
+ $m('Record').onchange=e=>changeStudy({weather:+e.target.value})
+ tabsFor('Facing',i=>changeStudy({bearing:meetingTrial.bearings[i]}))
+ tabsFor('Blind',i=>changeStudy({shade:meetingTrial.shades[i]}))
+ tabsFor('Roles',n=>{leaveStudy();role=n;if(n!==0)simulation=true;chartDirty=true;update()})
  tabsFor('Policy',n=>{simulation=!!n;chartDirty=true;update()})
  tabsFor('Mode',n=>{layer=1;recalc({mode:modes[n][0]})})
  tabsFor('Steps',n=>seek(series.stops[n]))
@@ -698,6 +839,13 @@
   if(!series)recalc({})
   else update()
   const guided=url.searchParams.get('tour')==='1'
+  if(!guided&&!study){
+   const param=(k,values)=>values.find(x=>String(x)===url.searchParams.get(k))
+   const bearing=param('bearing',meetingTrial.bearings),shade=param('shade',meetingTrial.shades)
+   if(bearing!==undefined||shade!==undefined)enterStudy({
+    bearing:bearing??'ifc',shade:shade??100,weather:param('weather',[0,1,2])??settings.weather
+   },param('lamp',[1,2,3,4,5,6,7]))
+  }
   if(guided){
    url.searchParams.delete('tour');setHash('meeting')
   }
@@ -713,7 +861,7 @@
  entry.onclick=()=>{setHash('meeting');show()}
  $m('Close').onclick=$m('Back').onclick=()=>d.close()
  d.onclose=()=>{
-  entryEpoch++;pause();endTour()
+  entryEpoch++;pause();endTour();leaveStudy()
   if(activity)cancelAnimationFrame(activity)
   activity=null
   if(location.hash==='#meeting')setHash('')

@@ -295,7 +295,7 @@ export function createViewer(update){
    const {sky,selected,power,lux}=opts
    const frame={
     sky:{az:sky.az/rad,altitude:sky.altitude/rad,cover:sky.clouds*100,light:Math.max(0,Math.sin(sky.altitude))},
-    count:0,ach:0,lightsOnly:true,blind:opts.blind,manualBearing:opts.facing!=='ifc',temp:opts.temp,
+    count:0,ach:0,lightsOnly:true,blind:opts.blind,manualBearing:false,temp:opts.temp,
     points:power.map(output=>({output})),power:{lights:.3*power.reduce((s,x)=>s+x,0)},
     illuminance:lux[selected],t:opts.hour
    }
