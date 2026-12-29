@@ -1,5 +1,15 @@
 # 모의 조명 점검 · Lighting inspection · 照明点検
 
+[3D 단지 관제](https://labs.atrn.ai/demo/building-gym/campus/fleet.html?lang=ko#estate) · [Explore in 3D](https://labs.atrn.ai/demo/building-gym/campus/fleet.html?lang=en#estate) · [3Dで点検](https://labs.atrn.ai/demo/building-gym/campus/fleet.html?lang=ja#estate)
+
+![One floor with 18 colored zones and 200 individual fixtures](../docs/storey.png)
+
+**단지 → 층 → 조명** · 건물을 누르거나 동·층을 고릅니다. 주황은 통신이 끊긴 조명, 보라는 재실 신호가 없는 구역입니다. B동 2층 9구역을 14시에 복구하면 현재 전력은 285.3 W에서 291.6 W로 늘고, 하루 전력량은 0.236 kWh 줄어듭니다. 배정과 복구는 새로 고칠 때까지 점검 목록에 반영됩니다.
+
+**Campus → floor → fixture** · Pick a tower or use the selectors. Orange indicates an offline light and purple indicates missing occupancy. In the default 14:00 example, restoring B-02-09 raises the zone from 285.3 W to 291.6 W while reducing the full day by 0.236 kWh. A stuck fixture draws 60% of rated power until the repair. Open the details to follow the same assignment in the list. Reloading clears the session.
+
+**全体 → フロア → 照明** · 建物を選び、各階の照明を確認できます。オレンジは通信断、紫は在室信号の欠測です。初期条件の14時にB棟2階の区画09を復旧すると、電力は285.3 Wから291.6 Wに増えますが、1日の電力量は0.236 kWh減ります。割当と復旧はページを再読み込みするまで点検一覧に反映されます。
+
 [3개 동 조명 점검](fleet.html?lang=ko) · [English](fleet.html?lang=en) · [日本語](fleet.html?lang=ja)
 
 가상 단지 100층, 1,800개 구역, 조명 20,000개를 대상으로 합니다. 실제 설비 제어나 점검 요청 전송은 없습니다.

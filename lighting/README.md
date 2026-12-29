@@ -1,5 +1,17 @@
 # Wireless lighting simulation
 
+## Follow daylight through a room
+
+[Open R52](https://labs.atrn.ai/demo/building-gym/lighting/twin.html?lang=en&space=52&sun=1#inside) · [한국어](https://labs.atrn.ai/demo/building-gym/lighting/twin.html?lang=ko&space=52&sun=1#inside) · [日本語](https://labs.atrn.ai/demo/building-gym/lighting/twin.html?lang=ja&space=52&sun=1#inside)
+
+Move the marker along the solar curve. Bars represent cloud cover. Change the blinds, then select lights near and far from the windows. **Compare lights** uses the same camera on both sides. The divider reveals the change in lamp output under the same daylight and occupancy conditions.
+
+![R52 window geometry, solar elevation, hourly cloud cover and dimming levels](../docs/room-light.png)
+
+The link starts at 15:00 with a clear summer example and simulated occupancy. **Forecast** requests 24 hourly samples for Tallinn from [MET Norway](https://api.met.no/weatherapi/locationforecast/2.0/documentation). The display identifies the forecast time and source. If the response is missing, incomplete or stale, the current settings remain in place. External weather drives estimates of indoor daylight and lighting demand. Indoor lux and power in this view are model outputs.
+
+The cutaway maps wall segments to nearby window footprints and merges overlapping openings. Lamp points use the same order as the dimming calculation for all 115 spaces and 399 virtual lights. Furniture and light pools provide visual context. R52 also appears in [the meeting simulation](../operations/README.md), which uses a recorded day and a separate minute-scale controller.
+
 [Open the daylight field](https://labs.atrn.ai/demo/building-gym/lighting/twin.html?lang=en#sunlight). Each colored cell corresponds to a virtual fixture position. The fixed color scale saturates at 500 lx. Select the point for the uncapped modeled daylight value. The white arc indicates lamp output, from zero off shift to a minimum of 10% during the occupied shift. **Min** and **Max** track the daylight extremes each hour. Tap a fixture or use the left and right arrow keys on **Lights** to pin a point through playback. The gaps outside the sampled grid carry no estimate.
 
 ![Daylight estimates and lamp output in R45](../docs/daylight-field.png)
@@ -53,3 +65,17 @@ Keep the folder layout when opening the HTML files locally, because the policy a
 ## Weather input
 
 Select 탈린 예보 불러오기 to request 24 hourly forecasts at a fixed point near the building. [MET Norway Locationforecast](https://api.met.no/weatherapi/locationforecast/2.0/documentation) data under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) are filtered and converted to a local time series. Requests disclose the browser IP to the provider. No device location is needed. The timeline fixes the Tallinn UTC offset at retrieval. Temperature is informational. Cloud cover affects daylight. Outdoor horizontal irradiance and indoor illuminance are separate approximations without on-site calibration. Invalid or incomplete responses retain the previous scenario.
+
+## Room 3D
+
+[Open the twin](twin.html?lang=en). Select **Room 3D** and use **Window** and **Inner** to move between the shortest and longest nearest-window distances in the room's ray samples. An empty ray list has no modeled window contribution and ranks last. Window focus is unavailable if no point has a window ray. Identical distances disable the second preset. These positions stay fixed as the sky changes.
+
+Tap a virtual fixture or its floor point. Keyboard users can focus the reading and use arrow keys, Home or End. The reading shows room, hour, solar azimuth clockwise from north, fixture number, modeled daylight in lx and lamp output in percent. **+1 h** pauses playback and advances one hour, wrapping at midnight. The gold arrow follows incoming sunlight in plan as the camera rotates. **Fit** resets the camera. Use the floor plan to choose another room.
+
+The floor and rear walls use the room footprint. Window panels approximate nearby plan outlines. Wall height (2.95 m), lamp height (2.6 m), perimeter shade, light pools and beam shapes are visual assumptions. Direct floor streaks are shown only with the original window orientation and are shortened to at most 8 m. The colors are illustrative. Only the point readings come from the daylight and lamp control model. They do not measure indoor light or predict optical performance.
+
+Run `node --test lighting/twin.test.cjs lighting/daylight-study.test.cjs` from the project root. With the initial afternoon cloud profile at 14:00 in occupied room 45, the window sample shows 127 lx and 62% output. The inner sample shows 8 lx and 82%.
+
+**실내 3D**에서 창가와 안쪽을 선택하면 같은 시각의 자연광 추정치와 조명 출력을 비교할 수 있습니다. 화살표는 빛의 진행 방향입니다. 색과 그림자는 이해를 돕는 모의 표현입니다.
+
+**室内3D**で窓側と奥を切り替えると、同じ時刻の推定昼光照度と照明出力を比較できます。矢印は光の進行方向です。色と影は説明用の模式表現です。

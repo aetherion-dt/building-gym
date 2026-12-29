@@ -40,7 +40,7 @@
   card.classList.toggle('divided',on)
   stripe.hidden=grip.hidden=best.hidden=!on
   reveal.setAttribute('aria-pressed',String(on))
-  reveal.querySelector('span').textContent=on?say('도면으로','Back to plan','図面へ'):say('조명 비교','Compare lights','照明比較')
+  reveal.querySelector('span').textContent=on?say('비교 닫기','Close split','比較を閉じる'):say('조명 비교','Compare lights','照明比較')
   hint.textContent=on?say('선을 밀거나 조명을 누르세요','Drag the line or tap a light','線を動かすか照明を選択'):say('이 방의 조명 전력을 감광 전후로 비교하세요','See how dimming changes power in this room','この部屋の調光前後の電力を比較')
   if(on){cut(50);camera.reset();camera.enable(true)}
   else if(lastRoom!==null)home()
@@ -78,14 +78,14 @@
   const a=outputAt(current,hr(),false,false)
   const b=preview?current.pts.map(()=>draft):outputAt(current,hr(),$('harvest').checked)
   const before=watts(current,avg(a)),after=watts(current,avg(b))
-  const diff=Math.round(before)-Math.round(after)
+  const diff=(Math.round(10*before)-Math.round(10*after))/10
   const off=drill||edited||preview||!$('harvest').checked
   best.disabled=off||['off','lost'].includes($('presence').value)||!current.rays.some(r=>r.length)
   $('gapRoom').textContent=say('모의 ','Sim ','模擬 ')+'R'+current.id+' · '+$('hh').textContent
-  $('fullLight').textContent=fig(before)+' W'
+  $('fullLight').textContent=fig(before,1)+' W'
   $('lightState').textContent=drill?say('훈련','Held','訓練'):preview?say('미리보기','Preview','試行'):edited?say('수동','Manual','手動'):!$('harvest').checked?say('연동 끔','Disabled','連動オフ'):say('자동 감광','Auto dim','自動調光')
-  $('adaptLight').textContent=fig(after)+' W'
-  $('lightGap').textContent=(diff>0?'−':diff<0?'+':'')+fig(Math.abs(diff))+' W'
+  $('adaptLight').textContent=fig(after,1)+' W'
+  $('lightGap').textContent=(diff>0?'−':diff<0?'+':'')+fig(Math.abs(diff),1)+' W'
   $('lightGap').classList.toggle('extra',diff<0)
   hint.textContent=probe<0?say('선을 밀거나 조명을 누르세요','Drag the line or tap a light','線を動かすか照明を選択'):'#'+(probe+1)+' · '+solar(current,hr())[probe]+' lx · '+a[probe]+' → '+b[probe]+'%'
   return [a,b]
@@ -101,19 +101,26 @@
    const vals=show(),dark=document.documentElement.dataset.theme==='dark'
    const start=stripe.offsetHeight,end=54,ch=h-start-end
    if(ch<36)return
-   const key=JSON.stringify([current.id,cam,w,h,ratio,probe,dark,vals])
+   const lux=solar(current,hr()),sky=sun(hr())
+   const key=JSON.stringify([current.id,cam,w,h,ch,ratio,probe,dark,vals,hr(),sky,lux,kelvin(),
+    $('facing').value,$('blind').value,window.interior?.gpuReady])
+   // Before a visitor picks a fixture, mark the largest output change.
+   const delta=vals[0].map((x,i)=>Math.abs(x-vals[1][i]))
+   const point=probe<0?delta.indexOf(Math.max(...delta)):probe
    if(models?.key!==key){
     models={key,views:vals.map(values=>{
      const c=document.createElement('canvas')
      c.width=Math.round(w*ratio);c.height=Math.round(ch*ratio)
      const ctx=c.getContext('2d');ctx.scale(ratio,ratio)
-     const scene=drawLuminaireView(ctx,w,ch,cam,levels[current.f],current,'room',()=>values,probe,dark)
+     const scene=window.interior?.roomScene(ctx,w,ch,cam,values,point,lux,sky,null)??
+      drawLuminaireView(ctx,w,ch,cam,levels[current.f],current,'room',()=>values,point,dark)
      hits=scene.targets.map(p=>({...p,v:p.v+start,b:p.b+start}))
      return c
     })}
    }
    const mid=Math.round(w*split/100)
-   g.drawImage(models.views[0],0,start,w,ch)
+   g.save();g.beginPath();g.rect(0,start,mid,ch);g.clip()
+   g.drawImage(models.views[0],0,start,w,ch);g.restore()
    g.save();g.beginPath();g.rect(mid,start,w-mid,ch);g.clip()
    g.drawImage(models.views[1],0,start,w,ch);g.restore()
    g.fillStyle='#09293c66';g.fillRect(mid-2,start,4,ch)

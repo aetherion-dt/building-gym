@@ -1,5 +1,23 @@
 # Building Gym
 
+## From one meeting room to 20,000 lights
+
+[Take the 45-second tour](https://labs.atrn.ai/demo/building-gym/operations/?role=desk&lang=en&tour=1#meeting) · [한국어](https://labs.atrn.ai/demo/building-gym/operations/?role=desk&lang=ko&tour=1#meeting) · [日本語](https://labs.atrn.ai/demo/building-gym/operations/?role=desk&lang=ja&tour=1#meeting)
+
+Eight people enter R52. At 15:28, seven scheduled lights draw **210 W**. The daylight controller uses **132 W** in the same minute. Move the divider to inspect both settings, select a fixture, then watch the room return to standby. The report separates lighting, heating and cooling for the full 110 minutes.
+
+[![Meeting room R52, split lighting view with a shared timeline and occupancy, temperature and CO₂ traces](docs/meeting.png)](https://labs.atrn.ai/demo/building-gym/operations/?role=desk&lang=en#meeting)
+
+| Question | Try it | Inputs |
+| --- | --- | --- |
+| How does a blind change lighting demand? | [Move the sun through R52](https://labs.atrn.ai/demo/building-gym/lighting/twin.html?space=52&lang=en&sun=1#inside) and change the blind position. | TalTech room boundaries, illustrative fixtures and optional hourly weather forecast |
+| How does a missing occupancy signal affect the booking? | [Switch the meeting scenario](https://labs.atrn.ai/demo/building-gym/operations/?role=desk&lang=en#meeting) and compare the two controls. | Archived Tallinn-Harku weather and a simulated booking |
+| Where should a facilities team start? | [Open the campus](https://labs.atrn.ai/demo/building-gym/campus/fleet.html?lang=en#estate), inspect a floor, then apply and undo a repair. | Separate synthetic campus with 100 floors, 1,800 zones and 20,000 lights |
+
+[![Three virtual towers, the selected storey and paired repair demand](docs/estate.png)](https://labs.atrn.ai/demo/building-gym/campus/fleet.html?lang=en#estate)
+
+The [room simulation](operations/README.md), [wireless lighting model](lighting/README.md) and [campus inspection](campus/README.md) document their assumptions separately. Indoor readings, bookings, power and repair outcomes are simulations. The browser sends no instructions to equipment.
+
 ## What changes when a room is empty?
 
 [Try the 3D vacancy controls](https://labs.atrn.ai/demo/building-gym/operations/?role=desk&lang=en#standby) · [한국어](https://labs.atrn.ai/demo/building-gym/operations/?role=desk&lang=ko#standby) · [日本語](https://labs.atrn.ai/demo/building-gym/operations/?role=desk&lang=ja#standby)

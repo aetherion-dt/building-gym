@@ -1,5 +1,5 @@
 // Orthographic cutaway. All polygons, fixture picks and light pools share a camera.
-window.drawLuminaireView=function(ctx,w,h,camera,level,room,scope,frame,mark,dark,daylight=null) {
+window.drawLuminaireView=function(ctx,w,h,camera,level,room,scope,frame,mark,dark,daylight=null,inside=null) {
  // One sampled cell per virtual luminaire. No extrapolation beyond the grid.
  const field=daylight!=null&&scope==='room'
  const {azimuth,elevation,scale,dx,dy}=camera
@@ -9,13 +9,13 @@ window.drawLuminaireView=function(ctx,w,h,camera,level,room,scope,frame,mark,dar
  const k=Math.sin(tilt),up=Math.cos(tilt)
  const shell=local?[room.p]:level.base
  const pts=shell.flat(),xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1])
- const cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2
+ const cx=inside?.focus?.[0]??(Math.min(...xs)+Math.max(...xs))/2,cy=inside?.focus?.[1]??(Math.min(...ys)+Math.max(...ys))/2
  // Freeze the fit while orbiting. The ceiling plane is a modeling assumption.
  const phi=local?-.32:-.56
  const homeExtent=pts.map(([x,y])=>[(x-cx)*Math.cos(phi)-(y-cy)*Math.sin(phi),(x-cx)*Math.sin(phi)+(y-cy)*Math.cos(phi)])
  const width=2*Math.max(...homeExtent.map(v=>Math.abs(v[0])))
  const height=2*Math.max(...homeExtent.map(v=>Math.abs(v[1])))*(local?.78:.63)+2.85
- const m=Math.min((w-28)/(width+.6),(h-14)/height)*scale
+ const m=inside?.focus?Math.min(w/10,h/8)*scale:Math.min((w-28)/(width+.6),(h-14)/height)*scale
  const zLight=2.6
  const P=(x,y,z=0)=>[w/2+dx+m*(C*(x-cx)-S*(y-cy)),h/2+dy-m*((S*(x-cx)+C*(y-cy))*k+(z-(field?0:1))*up)]
  const depth=([x,y])=>-S*x-C*y
@@ -77,6 +77,13 @@ window.drawLuminaireView=function(ctx,w,h,camera,level,room,scope,frame,mark,dar
     segment(P(...a),P(...b),'#acc9dd25',.65)
    }
   }
+  if(inside){
+   // Illustrative floor wash, clipped to the selected footprint.
+   for(const [i,pt] of r.pts.entries()){
+    const strength=1-Math.exp(-inside.lux[i]/540)
+    if(strength)pool(...P(...pt),m*2.8,strength*.87,'255,245,184')
+   }
+  }
   for(const [i,[x,y]] of r.pts.entries()){
    const n=data[i],power=n/100,[u,v]=P(x,y,zLight),[a,b]=P(x,y)
    if(field){
@@ -103,8 +110,51 @@ window.drawLuminaireView=function(ctx,w,h,camera,level,room,scope,frame,mark,dar
    const t=Math.max(0,Math.min(1,((pt[0]-a[0])*x+(pt[1]-a[1])*y)/(x*x+y*y||1)))
    return Math.hypot(pt[0]-a[0]-t*x,pt[1]-a[1]-t*y)
   }
+  if(inside){
+   const shape=path(room.p),p=room.p
+   const sign=Math.sign(p.reduce((s,[x,y],i)=>s+x*p[(i+1)%p.length][1]-y*p[(i+1)%p.length][0],0))
+   ctx.save();ctx.clip(shape);ctx.shadowBlur=Math.min(32,m*.85);ctx.shadowColor='#020e21'
+   ctx.strokeStyle='#0d233c88';ctx.lineWidth=m*.28;ctx.stroke(shape);ctx.restore()
+   for(const [i,a] of p.entries()){
+    const b=p[(i+1)%p.length],A=P(...a),B=P(...b)
+    if((B[0]-A[0])*sign>=0)continue
+    const wall=new Path2D()
+    for(const v of [A,B,P(...b,2.95),P(...a,2.95)])wall.lineTo(...v)
+    wall.closePath()
+    const wash=ctx.createLinearGradient(...A,...P(...a,2.95))
+    wash.addColorStop(0,'#253747');wash.addColorStop(1,'#658296')
+    fill(wall,wash,'#91adbd')
+    ctx.save();ctx.clip(wall)
+    for(const [j,pt] of room.pts.entries()){
+     const dist=d(pt,a,b)
+     if(dist>4)continue
+     const t=Math.max(0,Math.min(1,((pt[0]-a[0])*(b[0]-a[0])+(pt[1]-a[1])*(b[1]-a[1]))/Math.hypot(b[0]-a[0],b[1]-a[1])**2))
+     const xy=P(a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1]),1.7)
+     pool(...xy,m*2.5,Math.min(.84,(inside.lux[j]/800+inside.power[j]/130)/(1+dist*.35)),'255,230,162')
+    }
+    ctx.restore()
+   }
+  }
   for(const win of level.win){
    if(!win.some(v=>room.p.some((a,i)=>d(v,a,room.p[(i+1)%room.p.length])<.48)))continue
+   if(inside){
+    const a=win[0],b=win.reduce((best,v)=>Math.hypot(v[0]-a[0],v[1]-a[1])>Math.hypot(best[0]-a[0],best[1]-a[1])?v:best)
+    const pane=new Path2D()
+    for(const v of [P(...a,.7),P(...b,.7),P(...b,2.65),P(...a,2.65)])pane.lineTo(...v)
+    pane.closePath()
+    fill(pane,inside.sun.altitude>0?'#89e7ff75':'#23465a88','#42bcdc',1)
+    const {altitude,az,clouds}=inside.sun
+    if(altitude>0&&inside.direct){
+     const length=Math.min(8,2.6/Math.tan(altitude))
+     const shift=([x,y])=>[x-length*Math.sin(az),y-length*Math.cos(az)]
+     ctx.save();ctx.clip(path(room.p))
+     const ray=ctx.createLinearGradient(...P(...a),...P(...shift(a)))
+     ray.addColorStop(0,'rgba(255,238,152,'+(.65*(1-clouds)**2*inside.direct)+')')
+     ray.addColorStop(1,'#ffdb7000')
+     fill(path([a,b,shift(b),shift(a)]),ray)
+     ctx.restore()
+    }
+   }
    fill(path(win,.14),'#66cce7','#298bb1',1)
   }
  }else{

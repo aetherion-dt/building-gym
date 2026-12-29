@@ -1,0 +1,216 @@
+'use strict'
+// A one-day solar path stays in the same viewport as the room. Weather,
+// time, dimming and blinds use the twin's existing controls and models.
+;(()=>{
+ const t=say
+ const hourName=h=>String(h).padStart(2,'0')+':00'
+ const degrees=a=>Math.round(a*180/Math.PI)
+ const path=document.createElement('section')
+ path.id='sunTrace'
+ path.hidden=true
+ path.translate=false
+ path.setAttribute('aria-label',t('태양 고도와 조명','Sun elevation and lighting','太陽高度と照明'))
+ const openLabel=t('햇빛 경로','Sun path','太陽の軌道')
+ const explain=t('태양 고도 · 선 위를 눌러 시각 변경','Sun elevation · choose an hour','太陽高度・線上で時刻を選択')
+ const samples=[
+  ['clear',t('맑음','Clear','晴れ')],['patch',t('오후 흐림','Cloudy PM','午後曇り')],
+  ['rain',t('비','Rain','雨')],['fog',t('흐림','Overcast','曇り')]]
+ const shade=t('블라인드','Blinds','ブラインド')
+ const action=t('탈린 예보','Forecast','予報取得')
+ path.innerHTML=`
+ <div class="sunRibbon"><b id="traceOrigin"></b><span id="traceNow"></span>
+ <button id="traceDone" aria-label="${t('햇빛 경로 닫기','Close sun path','軌道を閉じる')}">×</button></div>
+ <div class="sunSteps">
+  <button type="button" id="tracePlay" aria-pressed="false"></button>
+  <div class="sunTrack">
+   <svg viewBox="0 0 460 42" preserveAspectRatio="none" aria-hidden="true"></svg>
+   <i></i>
+   <input type="range" id="traceAt" min="0" max="23" step="1" aria-label="${explain}">
+   <div aria-hidden="true"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div>
+  </div>
+  <div class="traceLight"><b id="traceLux"></b><span id="traceLamp"></span></div>
+ </div>
+ <div class="traceActions">
+  <select id="traceSky" aria-label="${t('예시 날씨','Weather scenario','天候の例')}"></select>
+  <select id="traceBlind" aria-label="${shade}"></select>
+  <button id="traceFetch">${action} ↓</button>
+ </div>
+ <div class="traceInfo" role="status" id="traceInfo"></div>
+ <div class="tracePoints"><span>${t('조명별 출력','Output by light','照明別の出力')}</span>
+ <div id="traceLights"></div></div>`
+ const stage=cv.closest('.stage')
+ stage.append(path)
+ const button=document.createElement('button')
+ button.id='sunTraceOpen'
+ button.textContent=openLabel
+ button.setAttribute('aria-expanded','false')
+ button.setAttribute('aria-controls',path.id)
+ button.translate=false
+ stage.append(button)
+ const sky=$('traceSky'),blind=$('traceBlind'),fetchButton=$('traceFetch'),at=$('traceAt'),cycle=$('cycle')
+ const status=$('traceInfo'),timeline=path.querySelector('svg')
+ for(const [v,name] of samples)sky.add(new Option(name,v))
+ for(const [v,name] of [['1',t('개방','Open','開')],['.45',t('반개방','Half','半開')],['.12',t('닫힘','Closed','閉')]]){
+  blind.add(new Option(shade+' · '+name,v))
+ }
+ let open=false,active=false,wasPlaying=false,last='',notice='',previous=''
+ function toggle(on){
+  if(on&&drill)return
+  open=on
+  button.setAttribute('aria-expanded',String(on))
+  if(on){
+   wasPlaying=cycle.checked
+   notice=''
+   last=''
+  }else{
+   if(!wasPlaying&&cycle.checked)stop()
+   wasPlaying=false
+  }
+  schedule()
+ }
+ function move(h){
+  if(drill)return
+  stop();$('hour').value=h
+  renew()
+ }
+ button.onclick=()=>{toggle(true);requestAnimationFrame(()=>at.focus({preventScroll:true}))}
+ function done(){
+  toggle(false)
+  requestAnimationFrame(()=>button.focus({preventScroll:true}))
+ }
+ $('traceDone').onclick=done
+ path.onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();done()}}
+ at.oninput=()=>move(+at.value)
+ $('tracePlay').onclick=()=>{
+  if(drill)return
+  cycle.click()
+  schedule()
+ }
+ for(const [local,id] of [[sky,'sky'],[blind,'blind']])local.onchange=()=>{
+  if(drill)return
+  notice=''
+  $(id).value=local.value
+  $(id).dispatchEvent(new Event('change',{bubbles:true}))
+ }
+ fetchButton.onclick=async()=>{
+  if(drill||fetchButton.disabled)return
+  notice=''
+  fetchButton.disabled=true
+  const job=$('fetchWeather').onclick()
+  schedule()
+  await job
+  fetchButton.disabled=false
+  if(!window.weatherHour?.(hr()))notice=t('예보 미적용 · 기존 조건 유지','No forecast applied · settings kept','予報は未適用・条件は維持')
+  schedule()
+ }
+ function readout(id,value){
+  if($(id).textContent!==value)$(id).textContent=value
+ }
+ function writeSource(text,met){
+  const key=text+met
+  if(key===previous)return
+  previous=key
+  status.replaceChildren()
+  if(met){
+   const a=document.createElement('a')
+   a.href='https://www.met.no/en'
+   a.target='_blank';a.rel='noopener'
+   a.textContent='MET Norway ↗'
+   status.append(a,' · ')
+  }
+  status.append(text)
+ }
+ const lights=$('traceLights')
+ lights.onclick=e=>{
+  const hit=e.target.closest('button')
+  if(hit)window.interior.inspect(+hit.dataset.index)
+ }
+ function sensors(lux,power,selected){
+  if(lights.children.length!==power.length){
+   lights.replaceChildren()
+   for(const k of power.keys()){
+    const b=document.createElement('button')
+    b.type='button';b.dataset.index=k
+    b.innerHTML='<i><i></i></i><span></span><b>L'+(k+1)+'</b>'
+    lights.append(b)
+   }
+  }
+  for(const [k,b] of Array.from(lights.children).entries()){
+   const powerText=power[k]+'%'
+   const value='L'+(k+1)+' · '+fig(lux[k])+' lx · '+powerText
+   if(b.title!==value){
+    b.title=value
+    b.setAttribute('aria-label',value)
+    b.querySelector('span').textContent=powerText
+    b.style.setProperty('--output',powerText)
+   }
+   b.setAttribute('aria-pressed',String(k===selected))
+  }
+ }
+ function show(h,lux,power,i){
+  if(stage.clientWidth>=680)sensors(lux,power,i)
+  const hour=window.weatherHour?.(h),a=sun(h),alt=degrees(a.altitude)
+  const label=t('구름 ','Clouds ','雲量 ')+Math.round(100*a.clouds)+'%'
+  const source=window.weatherSource?.()
+  const busy=source?.busy
+  const skyKey=$('sky').value
+  if(['met','custom'].includes(skyKey)&&!sky.querySelector('[value="'+skyKey+'"]')){
+   sky.add(new Option(skyKey==='met'?t('탈린 예보','Forecast','タリン予報'):'CSV',skyKey))
+  }
+  sky.value=skyKey
+  blind.value=$('blind').value
+  fetchButton.disabled=!!busy
+  fetchButton.classList.toggle('updating',!!busy)
+  readout('traceFetch',busy?t('수신 중…','Loading…','受信中…'):action+' ↓')
+  const sourceName=hour?(source?.old?t('이전 예보','Old forecast','以前の予報'):t('예보','Forecast','予報')):
+   skyKey==='custom'?'CSV':t('모의','Sim','模擬')
+  readout('traceOrigin',sourceName+' · '+hourName(h))
+  readout('traceNow',(a.altitude>0?t('태양 ','Sun ','高度 ')+Math.max(0,alt)+'°':t('밤','Night','夜間'))+' · '+label)
+  readout('traceLamp','L'+(i+1)+' · '+power[i]+'%')
+  readout('traceLux',fig(lux[i])+' lx')
+  const now=hour?source.format(hour.time).slice(0,5)+' · '+hour.temp+' °C · '+t('발표 ','Issued ','発表 ')+source.format(source.stamp):''
+  const hint=t('곡선은 태양 고도 · 막대는 구름의 양','Sun elevation curve · bars show cloud cover','曲線は太陽高度・棒は雲量')
+  writeSource(notice||now||hint,!!hour)
+  const running=cycle.checked
+  $('tracePlay').setAttribute('aria-pressed',String(running))
+  readout('tracePlay',running?'Ⅱ':'▶')
+  $('tracePlay').setAttribute('aria-label',running?t('일시 정지','Pause','一時停止'):t('하루 재생','Play day','1日を再生'))
+  at.value=h
+  at.setAttribute('aria-valuetext',hourName(h)+' · '+$('traceNow').textContent)
+  const series=range24.map(k=>sun(k))
+  const y=s=>37-32*Math.max(0,s.altitude*180/Math.PI)/65
+  const stamp=series.map(s=>[s.altitude,s.clouds]).join('/')
+  if(last!==stamp){
+   const points=series.map((s,k)=>k*20+','+y(s)).join(' ')
+   const bars=series.map((s,k)=>'<rect x="'+(k*20-5)+'" y="'+(40-s.clouds*33)+'" width="10" height="'+s.clouds*33+'" rx="2"/>').join('')
+   timeline.innerHTML='<g fill="var(--soft)" opacity=".28">'+bars+'</g><polygon points="0,37 '+points+' 460,37" fill="#ffc851" opacity=".29"/>'+
+    '<polyline points="'+points+'" stroke="#b3740a" stroke-width="2" vector-effect="non-scaling-stroke" fill="none"/>'
+   last=stamp
+  }
+  path.style.setProperty('--solarX',100*h/23+'%')
+  path.style.setProperty('--solarY',y(a)+'px')
+  path.classList.toggle('isNight',a.altitude<=0)
+ }
+ window.sunTrace=(visible,lux,power,i)=>{
+  if(!visible||drill){
+   if(open)toggle(false)
+   active=false
+   button.hidden=path.hidden=true
+   return 0
+  }
+  if(!active){
+   active=true
+   if(location.hash==='#inside'&&new URLSearchParams(location.search).get('sun')==='1'){
+    open=true
+    const url=new URL(location.href)
+    url.searchParams.delete('sun')
+    history.replaceState(history.state,'',url)
+   }
+  }
+  button.hidden=open;path.hidden=!open
+  button.setAttribute('aria-expanded',String(open))
+  if(!open)return 0
+  show(hr(),lux,power,i)
+  return path.offsetWidth===312&&stage.clientWidth>=680?{left:333,top:7}:{left:0,top:path.offsetHeight+8}
+ }
+})()

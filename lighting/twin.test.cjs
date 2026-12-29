@@ -23,7 +23,7 @@ function page(){
  const context={document,location:{search:''},innerWidth:1440,keepView(){},addEventListener(){},requestAnimationFrame:()=>1,cancelAnimationFrame(){},setInterval,clearInterval,URLSearchParams,MutationObserver:class{observe(){}},ResizeObserver:class{observe(){}}}
  context.window=context.parent=context
  context.attachOrbit=()=>({reset(){},enable(){},read:()=>({}),bar:stub()})
- vm.runInNewContext(script+';globalThis.page={all,lookup,choose,renew,outputAt,solar,daylightOutput,duty,impact:()=>lastImpact}',context)
+ vm.runInNewContext(script+';globalThis.page={all,levels,lookup,choose,renew,outputAt,solar,daylightOutput,duty,impact:()=>lastImpact}',context)
  return {...context.page,set(values){for(const [id,v] of Object.entries(values))element(id)[typeof v==='boolean'?'checked':'value']=v;context.page.renew()},text:id=>element(id).textContent}
 }
 const total=(p,k)=>p.impact()[0].reduce((s,pair)=>s+pair[k],0)
@@ -54,4 +54,58 @@ test('an unknown sensor holds the light all day instead of counting as vacant',(
 })
 test('one preset changes one room, not the colour of the building',()=>{
  assert.doesNotMatch(script,/data-power[^\n]*\$\('temp'\)/)
+})
+
+test('room lens uses model ray distances and the same dimming samples',()=>{
+ const p=page(),room=p.lookup.get(45)
+ p.set({sky:'patch',hour:14,harvest:true,presence:'on'})
+ for(const r of p.all){
+  assert.equal(r.rays.length,r.pts.length)
+  assert.ok(r.pts.length)
+ }
+ const d=room.rays.map(ray=>Math.min(...ray.map(v=>v[0])))
+ const near=d.indexOf(Math.min(...d)),far=d.indexOf(Math.max(...d))
+ const lux=p.solar(room,14),power=p.outputAt(room,14,true)
+ assert.deepEqual([near+1,lux[near],power[near]],[42,127,62])
+ assert.deepEqual([far+1,lux[far],power[far]],[46,8,82])
+ assert.ok(p.solar(room,0).every(x=>x===0))
+})
+
+test('windows project onto one wall, with overlaps merged and boundaries clipped',async()=>{
+ const {partitions}=await import('./space.js')
+ const r={p:[[0,0],[5,0],[5,3],[0,3],[0,0]]}
+ const panes=partitions(r,[[[-1,0],[1,0]],[[.9,0],[2,0]],[[3,0],[3.5,0]],[[4,0],[8,0]],[[0,5],[2,5]]])
+ assert.equal(panes.length,4)
+ assert.deepEqual(panes[0].panes,[[0,2],[3,3.5],[4,5]])
+ assert.equal(panes.flatMap(w=>w.panes).length,3)
+ assert.equal(panes[0].normal[1],-1)
+ const reverse=partitions({p:r.p.toReversed()},[]).find(w=>w.a[1]===w.b[1]&&w.a[1]===0)
+ assert.equal(reverse.normal[1],-1)
+})
+
+test('each IFC level supplies a valid cutaway and dimming inputs at every fixture',async()=>{
+ const {partitions}=await import('./space.js')
+ const p=page()
+ assert.equal(p.all.length,115)
+ assert.equal(p.all.reduce((s,r)=>s+r.pts.length,0),399)
+ for(const r of p.all){
+  const walls=partitions(r,p.levels[r.f].win)
+  assert.ok(walls.length>=3)
+  assert.equal(r.pts.length,r.rays.length)
+  for(const w of walls){
+   assert.ok(Math.abs(1-Math.hypot(...w.normal))<1e-8)
+   let edge=-1
+   for(const [from,to] of w.panes){
+    assert.ok(from>=0&&from>edge&&to<=w.length&&to>from)
+    edge=to
+   }
+  }
+  for(const h of [0,6,12,15,18,23]){
+   const lux=p.solar(r,h)
+   assert.equal(lux.length,r.pts.length)
+   assert.ok(lux.every(v=>Number.isFinite(v)&&v>=0))
+   const fixed=p.outputAt(r,h,false,false,'on'),smart=p.outputAt(r,h,true,false,'on')
+   for(const [i,v] of smart.entries())assert.ok(v>=10&&v<=fixed[i])
+  }
+ }
 })

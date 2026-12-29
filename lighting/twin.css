@@ -332,3 +332,98 @@ html[data-theme=dark] #twin details{background:none!important}
  #twin .divided~.timeCard{grid-row:2}
  #twin .divided~.readout{grid-row:3;position:static;box-shadow:none}
 }
+
+#twin #views{grid-template-columns:repeat(4,minmax(0,1fr))}
+#twin #views button{padding-inline:7px;min-height:44px}
+.stage.inside :is(.overlay,.layers,.orbitHint){display:none!important}
+#roomLens:not([hidden]){position:absolute;inset:4px 6px auto;display:flex;gap:4px;flex-wrap:wrap;justify-content:center;align-items:center;color:var(--ink)}
+#roomLens output{font-size:14px;font-weight:650;font-variant-numeric:tabular-nums;text-align:center}
+#twin #roomLens button{min-height:44px;min-width:55px;padding:4px 10px}
+#twin #roomLens button[aria-pressed=true]{background:var(--key);color:var(--on-key)}
+@media(max-width:1000px){
+ #twin #views button{padding-inline:2px;white-space:normal;line-height:1.15}
+ #roomLens output{flex-basis:100%;font-size:13px}
+ #twin .stage.inside canvas{min-height:340px}
+}
+#roomLens output:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+#twin .sceneCard:has(.stage.inside){scroll-margin-top:64px}
+#twin .sceneCard:has(.stage.inside) #legend{display:none}
+#twin #lightMode:not([hidden]){display:flex;align-items:center;gap:9px;padding:5px 12px;font-size:13px;font-weight:600;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+#twin #dayControl{display:flex;align-items:center;gap:5px;min-height:38px;padding:4px 7px;flex:none}
+#dayControl:before{content:"";width:21px;height:13px;background:radial-gradient(circle at 6px 50%,white 4px,transparent 5px),#7a8997;border-radius:8px}
+#dayControl[aria-checked=true]:before{background:radial-gradient(circle at 15px 50%,white 4px,transparent 5px),#008470}
+#twin #dayLink{margin-left:auto;color:var(--key);font-weight:650;text-decoration:underline;text-underline-offset:3px}
+#twin #lampBadge{position:absolute;z-index:2;background:#163545;color:#fff;font-size:12px;padding:5px 9px;border-radius:6px;transform:translateX(-50%);white-space:nowrap;pointer-events:none;box-shadow:0 3px 12px #14304333}
+#lampBadge::after{content:"";position:absolute;left:calc(50% - 5px);bottom:-5px;border:5px solid transparent;border-bottom:0;border-top-color:#163545}
+@media(max-width:640px){
+ #twin #lightMode:not([hidden]){padding-inline:6px;gap:4px;font-size:11px;line-height:1.3}
+ #twin #dayControl{font-size:12px;min-height:40px}
+ #twin #lightMode span{flex:1;text-align:center}
+ #twin #lampBadge{font-size:11px}
+ #twin #dayLink{max-width:27%;text-align:end}
+ #twin .sceneCard:has(.stage.inside) #lightCompare #compareHint{font-size:12px}
+}
+#twin #sunTraceOpen{position:absolute;left:8px;bottom:8px;z-index:3;min-height:39px;background:var(--paper);border-radius:11px;padding:6px 10px;color:var(--key);font-size:13px;display:flex;align-items:center;gap:6px}
+#sunTraceOpen:before{content:"";width:15px;height:15px;border-radius:50%;background:#f5b23e;box-shadow:inset 0 0 0 2px #ef991f}
+#twin #sunTrace{position:absolute;top:6px;left:6px;right:6px;max-width:720px;margin:auto;border-radius:14px;background:var(--paper);border:1px solid var(--line);padding:5px 10px 6px;box-shadow:0 3px 16px #081f3814;font-size:13px;z-index:4;line-height:1.25;font-variant-numeric:tabular-nums}
+.sunRibbon,.traceActions,.sunSteps{display:flex;align-items:center;gap:8px}
+.sunRibbon{justify-content:space-between}
+.sunRibbon b{color:var(--key);font-size:15px}
+#twin #sunTrace :is(button,select){min-width:0;font-size:13px;height:35px;min-height:35px;max-width:100%;padding:4px 8px;border-radius:8px;line-height:1.25}
+#twin #sunTrace #traceDone{min-width:34px;font-size:19px;margin-left:auto;padding:0}
+#twin #tracePlay{width:40px;color:var(--on-key);background:var(--key)}
+.sunSteps{margin-bottom:6px}
+.sunTrack{position:relative;flex:auto;margin:0 9px;height:55px;cursor:pointer}
+.sunTrack svg{display:block;width:100%;height:42px}
+.sunTrack div{position:absolute;display:flex;justify-content:space-between;left:-5px;right:-5px;bottom:0;font-size:10px;color:var(--soft)}
+.sunTrack i{position:absolute;left:var(--solarX);top:var(--solarY);width:13px;height:13px;border-radius:50%;background:#ffca4c;box-shadow:0 0 0 2px var(--paper),0 0 0 3px #b27309;transform:translate(-50%,-50%);transition:left .32s ease-out,top .32s ease-out}
+.isNight .sunTrack i{background:#466a8a;box-shadow:0 0 0 2px var(--paper),0 0 0 3px #466a8a}
+#twin #traceAt{position:absolute;cursor:pointer;left:-8px;top:0;width:calc(100% + 16px);height:100%;margin:0;opacity:0}
+.sunTrack:has(:focus-visible){outline:2px solid var(--key);outline-offset:2px}
+.traceLight{font-size:12px;min-width:69px;display:grid;text-align:right}
+.traceLight b{font-size:15px}
+.traceActions{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:6px}
+#twin #traceFetch{font-weight:700;color:var(--key)}
+#traceFetch.updating{background-image:linear-gradient(100deg,transparent,rgba(38,187,157,.22),transparent);background-position-x:130%;background-size:320%;animation:dayFetch 1.2s linear infinite}
+@keyframes dayFetch{to{background-position-x:0}}
+.traceInfo{color:var(--soft);text-align:center;font-size:11px;margin-top:5px;min-height:14px}
+.traceInfo a{color:var(--key)}
+#twin .stage.inside:has(#sunTrace:not([hidden])) canvas{min-height:382px}
+@media(max-width:580px){
+ #twin #sunTrace{padding:3px 6px 5px;font-size:12px}
+ #twin #sunTrace :is(button,select){font-size:11px;padding:3px 4px}
+ #twin #sunTrace #tracePlay{width:34px}
+ .traceActions{gap:4px;grid-template-columns:1fr 1.25fr .9fr}
+ .sunRibbon b,.traceLight b{font-size:13px}
+ .traceLight{min-width:60px}
+ #twin #sunTraceOpen{font-size:11px;margin:0;left:6px;bottom:7px;padding:4px 7px}
+ .traceInfo{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){.sunTrack i{transition:none}#twin #traceFetch.updating{animation:none}}
+#twin :is(#sunTrace,#sunTraceOpen,#roomLens,#lampBadge,#lightMode)[hidden]{display:none!important}
+#twin #inside{scroll-margin-top:340px}
+#twin .stage.inside:has(#sunTrace:not([hidden])) canvas{min-height:clamp(405px,51dvh,525px)}
+@container (min-width:680px){
+ #twin #sunTrace{width:312px;margin:0;top:13px;left:13px;padding:9px 10px}
+ #twin #sunTrace select{font-size:12px}
+ #twin #sunTrace .traceActions{grid-template-columns:.87fr 1.15fr}
+ #twin #sunTrace #traceFetch{grid-column:1/-1}
+ .sunRibbon{margin-bottom:6px}
+ .traceInfo{margin-top:7px}
+ .sunRibbon b{font-size:13px}
+ .sunRibbon span{font-size:12px}
+ .traceLight b{font-size:13px}
+}
+#twin #sunTrace #tracePlay{flex:none;min-width:36px}
+.sunTrack{min-width:0}
+.sunTrack svg{min-width:0}
+.tracePoints{display:none}
+@container (min-width:680px){
+ .tracePoints{display:block;margin-top:10px;padding-top:9px;border-top:1px solid var(--line);color:var(--soft);font-weight:650;font-size:12px}
+ #traceLights{display:flex;gap:3px;overflow-x:auto;padding:5px 0 0;scrollbar-width:thin}
+ #twin #sunTrace #traceLights button{min-height:80px;flex:1 0 36px;display:grid;place-items:center;padding:4px 1px;font-size:10px;line-height:1.1;background:var(--wash);border-color:transparent}
+ #twin #sunTrace #traceLights button[aria-pressed=true]{background:var(--key);color:var(--on-key)}
+ #traceLights i{display:flex;width:12px;height:37px;background:var(--paper);border-radius:4px;align-items:flex-end;overflow:hidden}
+ #traceLights i i{height:var(--output);background:#ebb43f;transition:height .25s ease-in-out;border-radius:2px}
+}
+@media(prefers-reduced-motion:reduce){#traceLights i i{transition:none}}

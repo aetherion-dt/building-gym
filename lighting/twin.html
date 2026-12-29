@@ -6,7 +6,7 @@
 </div>
 <div class="layout">
 <section class="sceneCard" aria-label="건물 모형">
- <div class="sceneBar"><nav id="views" aria-label="보기 방식"><button data-view="stack">건물 전체</button><button data-view="single">한 층</button><button data-view="plan">평면도</button></nav>
+ <div class="sceneBar"><nav id="views" aria-label="보기 방식"><button data-view="stack">건물 전체</button><button data-view="single">한 층</button><button data-view="plan">평면도</button><button translate="no" data-view="inside" id="inside">실내 3D</button></nav>
   <div id="legend"><span><i style="background:#146962"></i>선택 공간</span><span><i style="background:#ffc457"></i>점등</span><span><i style="background:#c3d2db"></i>소등</span><span><i style="background:#78b8cf"></i>창호</span><span id="mapKey" hidden><i class="sunScale"></i>자연광 0 → 500 lx 이상</span></div>
   <button id="mapMode" aria-pressed="false">자연광 분포</button></div>
  <div class="stage"><canvas aria-label="IFC에서 재구성한 건물 단면. 방을 누르거나 목록에서 선택하세요."></canvas>
@@ -188,8 +188,8 @@ function readout(q,linked){
  $('nowLabel').textContent=say('이 공간 · 지금','Room now','この部屋 · 現在')
  $('dayLabel').textContent=say('이 공간 · 하루','Room, one day','この部屋 · 1日')
  $('allLabel').textContent=say('건물 전체 · 지금','Building now','建物全体 · 現在')
- $('roomNow').textContent=fig(now)+' W'
- $('nowNote').textContent=drill?say('훈련 중 · 유지','Held during drill','訓練中 · 固定'):edits[current.id]!=null?say('직접 정한 밝기','Set by hand','手動設定'):!linked?say('자연광 연동 꺼짐','Daylight link off','昼光連動オフ'):Math.round(plain)===Math.round(now)?say('연동 전과 같음','Same without daylight','連動前と同じ'):say('연동 전 ','','連動前 ')+fig(plain)+' W'+say('',' without daylight','')
+ $('roomNow').textContent=fig(now,1)+' W'
+ $('nowNote').textContent=drill?say('훈련 중 · 유지','Held during drill','訓練中 · 固定'):edits[current.id]!=null?say('직접 정한 밝기','Set by hand','手動設定'):!linked?say('자연광 연동 꺼짐','Daylight link off','昼光連動オフ'):fig(plain,1)===fig(now,1)?say('연동 전과 같음','Same without daylight','連動前と同じ'):say('연동 전 ','','連動前 ')+fig(plain,1)+' W'+say('',' without daylight','')
  $('profile').hidden=drill;$('emergency').hidden=!drill
  if(drill){$('daytotal').textContent='—';$('dayNote').textContent=say('훈련 중 보류','On hold during drill','訓練中は保留');return}
  const nominal=range24.map(i=>avg(outputAt(current,i,false,false,dayState(i)))),adjusted=range24.map(i=>avg(outputAt(current,i,true,false,dayState(i))))
@@ -278,6 +278,7 @@ function sync(){
 }
 let sunMap=false
 $('mapMode').onclick=()=>{
+ if(view==="inside"){view="single";home();sync();sunMap=false}
  sunMap=!sunMap
  $('mapMode').setAttribute('aria-pressed',sunMap)
  for(const e of document.querySelectorAll('#legend>span'))e.hidden=sunMap!==(e.id==='mapKey')
@@ -403,6 +404,7 @@ function draw(){
  w=cv.clientWidth;h=cv.clientHeight;if(!w)return
  const ratio=Math.min(2,devicePixelRatio||1);cv.width=w*ratio;cv.height=h*ratio;g.scale(ratio,ratio)
  paths=[]
+ if(window.interior?.render(!study&&view==="inside"&&!window.fixtureCompare?.active))return
  if(study?.draw(g,w,h))return
  if(!study&&window.fixtureCompare?.active)return fixtureCompare.paint(g,w,h,camera.read(),ratio)
  // Camera and floor buttons sit on the canvas. Leave their rows free.
@@ -437,7 +439,7 @@ document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{
  if(view==='stack'&&!paired())view='single'
  home();choose(f===current.f?current:all.filter(r=>r.f===f).reduce((a,r)=>r.area>a.area?r:a))
 })
-document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{view=b.dataset.view;home();sync()})
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{if(b.dataset.view==='inside'&&sunMap)$('mapMode').click();view=b.dataset.view;home();sync()})
 document.querySelectorAll('[data-power]').forEach(b=>b.onclick=()=>{draft=+b.dataset.power;sync()})
 $('level').oninput=()=>{draft=+$('level').value;sync()}
 $('hour').oninput=()=>{stop();renew()}
@@ -453,6 +455,7 @@ function cameraLanguage(){
 function roomAt(x,y){return [...paths].reverse().find(([q])=>g.isPointInPath(q,x*cv.width/w,y*cv.height/h))?.[1]}
 function pickRoom(px,py){
  if($('tourDesk').open)return
+ if(window.interior?.pick(px,py))return
  if(!window.daylightStudy?.room&&window.fixtureCompare?.active)return fixtureCompare.pick(px,py)
  if(window.daylightStudy?.room&&window.daylightStudy.inspect(px,py))return
  const id=roomAt(px,py)
@@ -472,7 +475,7 @@ $('room').value=current.id
 keepView(['room','hour','harvest','sky','season','facing','blind','shift','presence','minimum','temp','priceK','coK','ratedH','usedH',['view',()=>view,v=>{if(['stack','single','plan'].includes(v))view=v}]])
 choose(current=lookup.get(+$('room').value))
 if(view!=='stack')home()
-</script><script src="guide.js"></script><script src="scene.js"></script><script src="weather.js"></script><script src="paired-load.js"></script><script src="fixture-view.js"></script><script src="compare.js"></script><script src="daylight-study.js"></script>
+</script><script src="guide.js"></script><script src="scene.js"></script><script src="weather.js"></script><script src="paired-load.js"></script><script src="fixture-view.js"></script><script src="interior.js"></script><script src="solar-path.js"></script><script src="compare.js"></script><script src="daylight-study.js"></script>
 <script>
 if(new URLSearchParams(location.search).has("compact") && parent!==window) {
  const link=document.createElement('link');link.rel='stylesheet';link.href='focus.css';document.head.append(link)

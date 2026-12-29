@@ -7,6 +7,7 @@
  const active=()=>$('sky').value==='met'
  const at=h=>active()?rows[h]:null
  window.weatherHour=at
+ window.weatherSource=()=>({busy,stamp,received,format:fmt,old:Date.now()-received>H||Date.now()-stamp>12*H})
  function parse(body,now){
   const update=Date.parse(body.properties.meta.updated_at)
   if(!Number.isFinite(update)||now-update>12*H||update>now+600000)throw Error()
@@ -72,7 +73,7 @@
  }
  $('fetchWeather').onclick=async()=>{
   if(busy||drill)return
-  busy=true;message='';draw(hr())
+  busy=true;message='';draw(hr());schedule()
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),10000)
   const startSky=$('sky').value
   try{
@@ -92,12 +93,13 @@
    message=reuse?'저장된 유효 예보 사용. ':''
    stop();renew()
   }catch{message='예보 수신 또는 검증 실패 · 기존 조건 유지. '}
-  finally{clearTimeout(timer);busy=false;draw(hr())}
+  finally{clearTimeout(timer);busy=false;draw(hr());schedule()}
  }
  function refreshLabel(){
   if(active()&&!busy&&!drill&&(Date.now()-received>H||Date.now()-stamp>12*H)){
    $('dataState').textContent='이전 예보 · 갱신 필요'
    $('dataState').className=''
+   schedule()
   }
  }
  setInterval(refreshLabel,60000)

@@ -1,5 +1,29 @@
 # 3D building operations
 
+## A meeting in R52
+
+[Open the room](https://labs.atrn.ai/demo/building-gym/operations/?role=desk&lang=en#meeting) or [start the guided tour](https://labs.atrn.ai/demo/building-gym/operations/?role=desk&lang=en&tour=1#meeting). Drag to rotate, pinch or scroll to zoom, and reset the camera with the curved arrow. **Compare lights** uses one camera, one time and two lighting policies. Drag the divider or focus it and press the arrow keys. Use the plan view for a top-down comparison.
+
+- **Operator** — compare the schedule and automatic response, then replay a no-show or missing presence signal.
+- **Tenant** — change the lighting preset or extend a meeting by 15 minutes.
+- **Owner** — read the energy breakdown and export the paired minute records as CSV.
+
+![Paired electricity breakdown and scenario assumptions](../docs/report.png)
+
+The default replay covers 14:45–16:35 local time on 1 July 2025. The input choices also include 5 July and 18 January from the Tallinn-Harku station archive. The [IFC source](https://doi.org/10.5281/zenodo.15782433) supplies the room boundary and window positions. The 55.33 m² room uses seven simulated 30 W fixtures. Seats, people, luminaire positions and airflow marks are illustrative. The window response is a bounded dimming signal. The [lighting twin](../lighting/README.md) uses a separate, hourly daylight estimate and sky controls.
+
+An unclaimed booking is released after ten confirmed empty minutes from its start. After a meeting, the default empty-room delay is five minutes. An unknown reading resets the delay. Both policies use the same air exchange schedule, with increased ventilation during a missing signal. The automatic controller also holds the lights at full output for this interval.
+
+Each run updates its own indoor temperature and HVAC demand. Electricity includes lighting and modelled heating and cooling at COP 3 and 3.5. Fan, pump and plug loads are excluded. The last 20 minutes include temperature recovery. Sum the first 110 minute samples per policy and divide watts by 60 to reproduce watt-hours. The final timestamp is the closing state. Run `node --test meeting.test.cjs` to check all 486 input combinations.
+
+The interactive room uses a local [Three.js distribution and MIT license](meeting/three/LICENSE).
+
+### Graphics recovery
+
+If a browser loses its 3D context, the meeting switches to a floor plan. The 3D button becomes available again after recovery. The lighting twin keeps its blind position and power reading while rendering in Canvas. The campus view keeps the assigned zone on a schematic for the rest of the session.
+
+To reproduce this in a local browser, install the optional Python Playwright package and its Chromium browser. Run `python3 operations/check_graphics.py` from the repository root. The check uses a temporary loopback server and requires WebGL 2 with the `WEBGL_lose_context` extension.
+
 ### Paired vacancy trial
 
 [Open the room trial](https://labs.atrn.ai/demo/building-gym/operations/?role=desk&lang=en#standby). Select any of the 24 rooms or jump to the highest modeled saving. Compare lighting alone, an HVAC setback alone or both. A continuous run of known zero counts starts the delay. A person or an unknown count immediately ends standby and resets the timer. Lighting control switches off fixtures during standby. The HVAC option widens the 22 °C target to 20–24 °C. These are controller setpoints, not guaranteed room temperatures.
