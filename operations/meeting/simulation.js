@@ -86,5 +86,9 @@ const meetingTrial=(()=>{
   const stops=c.story==='absent'?[0,10,15,25,90]:c.story==='lost'?[0,15,54,78,(c.extend?80:78)+c.delay]:[0,15,43,c.extend?80:65,(c.extend?80:65)+c.delay]
   return {settings:c,room,date,duration,start,fixed,smart,savings,maxGap,maxShift,stops,source}
  }
- return {duration,days,start,room,run}
+ // Vary only the weather record. Reuse the open trial and leave its clock untouched.
+ function compareDays(trial,archive=seasonData.records){
+  return days.map((day,weather)=>day===trial.date?trial:run({...trial.settings,weather},archive))
+ }
+ return {duration,days,start,room,run,compareDays}
 })()

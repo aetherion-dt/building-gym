@@ -118,7 +118,7 @@
  </div>
  </div>
  <dialog id="mtSheet" aria-labelledby="mtSheetTitle">
-  <div class="mtSheetHead"><h3 id="mtSheetTitle"></h3>${button('Dismiss',labels.close,'close',true)}</div>
+  <div class="mtSheetHead"><h3 id="mtSheetTitle"></h3><button type="button" id="mtDates" aria-controls="mtDetail" hidden></button>${button('Dismiss',labels.close,'close',true)}</div>
   <div id="mtDetail"></div>
  </dialog>`
  document.body.append(d)
@@ -393,6 +393,8 @@
  }
  function showPanel(title,body){
   pause()
+  $m('Dates').hidden=true
+  $m('Dates').onclick=null
   put('SheetTitle',title)
   $m('Detail').innerHTML=body
   $m('Sheet').showModal()
@@ -429,16 +431,75 @@
    $m('Sheet').close()
   }
  }
- function exportCSV(){
+ function exportCSV(trial){
   const data=['scenario,date,time,strategy,people,co2_ppm,air_changes_per_h,outdoor_c,indoor_c,lighting_w,heating_w,cooling_w,cumulative_wh,L1_pct,L2_pct,L3_pct,L4_pct,L5_pct,L6_pct,L7_pct']
-  for(const k of ['fixed','smart'])for(const f of series[k].frames){
-   data.push([settings.story,series.date,at(f.t),k,f.count??'',f.air,f.ach,f.sky.temp,f.temperature,f.power.lights,f.power.heat,f.power.cool,f.energy,...f.points.map(p=>p.output)].map(n=>typeof n==='number'?Math.round(n*10000)/10000:n).join(','))
+  for(const k of ['fixed','smart'])for(const f of trial[k].frames){
+   data.push([trial.settings.story,trial.date,at(f.t),k,f.count??'',f.air,f.ach,f.sky.temp,f.temperature,f.power.lights,f.power.heat,f.power.cool,f.energy,...f.points.map(p=>p.output)].map(n=>typeof n==='number'?Math.round(n*10000)/10000:n).join(','))
   }
   const link=document.createElement('a')
   link.href=URL.createObjectURL(new Blob([data.join('\r\n')+'\r\n'],{type:'text/csv;charset=utf-8'}))
-  link.download='R52-simulation-'+series.date+'.csv'
+  link.download='R52-simulation-'+trial.date+'.csv'
   link.click()
   setTimeout(()=>URL.revokeObjectURL(link.href),15000)
+ }
+ function enableDayComparison(){
+  const toggle=$m('Dates'),detail=$m('Detail'),sheet=$m('Sheet')
+  const open=T('Compare dates','기상별 비교','日別比較')
+  const back=T('Summary','요약','概要')
+  const summary=[...detail.children]
+  let trials,chart,active=settings.weather
+  function selectDay(i){
+   active=i
+   const trial=trials[i]
+   const current=trial.smart.wh,base=trial.fixed.wh
+   for(const row of chart.querySelectorAll('[data-day]'))row.setAttribute('aria-pressed',String(+row.dataset.day===i))
+   const outside=trial.smart.frames.slice(0,-1).reduce((sum,f)=>sum+f.sky.temp,0)/trial.duration
+   put('DateStamp',trial.date)
+   put('OutsideMean',T('Avg. outside','평균 외기','平均外気温')+' '+digits(outside)+' °C')
+   put('DateDelta',signed(-trial.savings)+' Wh')
+   put('DateTotal',digits(base.total)+' → '+digits(current.total)+' Wh')
+   for(const k of ['lights','heat','cool'])put('Change-'+k,signed(current[k]-base[k])+' Wh')
+  }
+  function build(){
+   trials=meetingTrial.compareDays(series)
+   const peak=Math.max(1,...trials.flatMap(q=>[q.fixed.wh.total,q.smart.wh.total]))
+   const bar=(v,kind)=>'<span><i aria-hidden="true" style="width:'+100*v/peak+'%"></i><span class="mtSpoken">'+kind+' </span>'+digits(v)+'</span>'
+   const rows=trials.map((trial,i)=>{
+    const a=trial.fixed.wh.total,b=trial.smart.wh.total
+    const stamp=trial.date.slice(5).replace('-','.')
+    const weather=[T('Sunny','맑음','晴れ'),T('No sun','일조 없음','日照なし'),T('Winter','겨울','冬')][i]
+    return '<button type="button" data-day="'+i+'"><span><b>'+stamp+'</b>'+weather+'</span>'+
+      '<span class="mtStrips">'+bar(a,labels.fixed)+bar(b,labels.smart)+'</span>'+
+      '<b>'+signed((b-a)*100/a)+'%</b></button>'
+   }).join('')
+   chart=document.createElement('div')
+   chart.className='mtDateChart'
+   chart.innerHTML='<small>R52 · 2025 · '+at(0)+'–'+at(series.duration)+' · '+labels.chip+'</small>'+
+    '<div class="mtKeyRow"><span>'+labels.fixed+'</span><span>'+labels.smart+'</span><b>Wh</b></div>'+
+    '<div class="mtDaily" role="group" aria-label="'+open+'">'+rows+'</div>'+
+    '<div class="mtDayData" aria-live="polite" aria-atomic="true"><div><b id="mtDateStamp"></b><b id="mtDateDelta"></b></div>'+
+    '<div class="mtDayContext"><span id="mtDateTotal"></span><span id="mtOutsideMean"></span></div><dl>'+[['lights',labels.lights],['heat',labels.heat],['cool',labels.cool]].map(([k,title])=>
+      '<div><dt>'+title+'</dt><dd id="mtChange-'+k+'"></dd></div>').join('')+'</dl></div>'+
+    '<small>'+T('Select a date to inspect the change. The simulation keeps meeting settings fixed and uses three days of recorded weather in Tallinn.',
+      '날짜를 선택하면 항목별 증감을 볼 수 있습니다. 회의 조건은 같고 탈린의 기상 기록만 바꾼 모의 결과입니다.',
+      '日付を選ぶと項目別の増減を確認できます。会議の条件は変えず、タリンの気象記録だけを変えたシミュレーションです。')+'</small>'+
+    button('DayCSV',T('CSV for this date','선택한 날짜 CSV','選択日のCSV'),'down')
+   detail.append(chart)
+   for(const row of chart.querySelectorAll('[data-day]'))row.onclick=()=>selectDay(+row.dataset.day)
+   $m('DayCSV').onclick=()=>exportCSV(trials[active])
+   selectDay(active)
+  }
+  toggle.hidden=false
+  toggle.textContent=open
+  toggle.onclick=()=>{
+   const compare=!chart||chart.hidden
+   if(!chart)build()
+   for(const item of summary)item.hidden=compare
+   chart.hidden=!compare
+   toggle.textContent=compare?back:open
+   put('SheetTitle',compare?open:labels.report)
+   sheet.scrollTop=0
+  }
  }
  $m('Report').onclick=()=>{
   const a=series.fixed.wh,b=series.smart.wh
@@ -450,7 +511,8 @@
     '<p>'+labels.shift+' · '+(series.maxShift===null?'—':digits(series.maxShift,2)+' °C')+
     (missing?'<br>'+T('Minutes excluded for missing counts','재실 신호 누락으로 제외한 시간','人数不明で除外した時間')+' · '+missing+labels.mins:'')+'</p><p>'+assumptions()+'</p></div>'+
     '<div class="mtLinks">'+button('Gap',at(series.maxGap)+' · '+T('Largest drop','전력 차이 최대','最大削減時刻'),'live')+button('CSV','CSV','down')+'</div>')
-  $m('CSV').onclick=exportCSV
+  $m('CSV').onclick=()=>exportCSV(series)
+  enableDayComparison()
   $m('Gap').onclick=()=>{adoptReport=true;$m('Sheet').close();seek(series.maxGap)}
  }
  function recalc(patch){

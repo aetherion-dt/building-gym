@@ -55,3 +55,22 @@ test('consistent energy ledger, occupancy and ventilation across scenario combin
   assert.equal(savings,fixed.wh.total-smart.wh.total)
  }
 })
+
+test('date comparison changes only weather and leaves the selected trial intact',()=>{
+ for(const story of ['regular','lost','absent']){
+  const base=meeting.run({story,count:4,delay:10,weather:1,extend:true,mode:'present'})
+  const snapshot=JSON.stringify(base)
+  const trials=meeting.compareDays(base)
+  assert.equal(trials.length,3)
+  assert.equal(trials[1],base)
+  for(const [i,trial] of trials.entries()){
+   assert.equal(trial.date,meeting.days[i])
+   assert.deepEqual({...trial.settings},{...base.settings,weather:i})
+   assert.deepEqual(trial.smart.frames.map(f=>f.count),base.smart.frames.map(f=>f.count))
+   assert.equal(trial.savings,meeting.run({...base.settings,weather:i}).savings)
+  }
+  assert.equal(JSON.stringify(base),snapshot)
+ }
+ const days=meeting.compareDays(meeting.run())
+ assert.deepEqual(Array.from(days,d=>Math.round(d.savings*10)),[1623,964,1960])
+})

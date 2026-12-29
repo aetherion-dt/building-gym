@@ -19,6 +19,12 @@ Eight people enter R52. At 15:28, seven scheduled lights draw **210 W**. The day
 
 The [room simulation](operations/README.md), [wireless lighting model](lighting/README.md) and [campus inspection](campus/README.md) document their assumptions separately. Indoor readings, bookings, power and repair outcomes are simulations. The browser sends no instructions to equipment.
 
+### How much does the weather matter?
+
+Open the [R52 meeting report](https://labs.atrn.ai/demo/building-gym/operations/?lang=en&role=desk#meeting) and select **Compare dates**. Each pair of bars shows scheduled and automatic operation over the same 110 minutes. Select a date to see changes in lighting, heating and cooling, or download the minute records for that date. Closing the comparison preserves the original scenario.
+
+For the default meeting, the model saves 162.3 Wh on 1 July, 96.4 Wh on 5 July and 196.0 Wh on 18 January. The three 2025 station records illustrate sensitivity to weather. They do not measure site savings or estimate a typical year.
+
 ## What changes when a room is empty?
 
 [Try the 3D vacancy controls](https://labs.atrn.ai/demo/building-gym/operations/?role=desk&lang=en#standby) · [한국어](https://labs.atrn.ai/demo/building-gym/operations/?role=desk&lang=ko#standby) · [日本語](https://labs.atrn.ai/demo/building-gym/operations/?role=desk&lang=ja#standby)
