@@ -70,3 +70,52 @@ const css=fs.readFileSync(path.join(__dirname,'fleet.css'),'utf8')
 assert(!/#list[^{}]*\{[^}]*(ellipsis|nowrap)/.test(css));assert(!/#audit[^{}]*\{[^}]*order:/.test(css));assert(script.includes("layout.prepend($('audit'))"))
 assert(script.includes("sessionStorage.setItem('fleet-checked'"))
 console.log('Check order, reasons and printed totals passed')
+
+// The same hour and policy can give opposite power deltas for two different faults.
+{
+ const restored=new Set(['A-01-18'])
+ const lamp=campus({restored})
+ assert.deepEqual(r.rows[17].failed,[7])
+ assert.deepEqual(lamp.rows[17].failed,[])
+ assert.equal(lamp.faults,87)
+ assert.equal(lamp.unknown,63)
+ assert.equal((lamp.rows[17].after-r.rows[17].after).toFixed(1),'6.3')
+ restored.add('A-01-10')
+ const both=campus({restored})
+ assert.equal(both.unknown,62)
+ assert.equal(both.rows[9].people,6)
+ assert.equal(both.rows[9].level,29)
+ assert.equal((both.rows[9].after-r.rows[9].after).toFixed(1),'-255.6')
+ assert.equal(both.next.toFixed(4),'237.9438')
+ assert.equal(campus({restored,hour:0}).rows[9].after,0)
+ assert.equal(campus({restored,policy:'presence'}).rows[9].after,360)
+ assert(campus({restored,cloud:true}).rows[9].after>both.rows[9].after)
+ const day=load('en').day({restored})
+ for(const policy of ['presence','smart'])for(let hour=0;hour<24;hour++){
+  const actual=campus({restored,policy,hour})
+  const [base,next]=day[policy].all[hour]
+  assert(Math.abs(base-actual.base)<1e-7&&Math.abs(next-actual.next)<1e-7)
+ }
+ restored.delete('A-01-10')
+ assert.deepEqual(campus({restored}),lamp)
+ restored.clear()
+ assert.deepEqual(campus({restored}),r)
+}
+console.log('Restoration, reversal and 24-hour policy comparisons passed')
+{
+ const lamp=campus.compareRepair('A-01-18')
+ assert.equal(lamp.hours[14].change.toFixed(1),'6.3')
+ assert.equal(lamp.kWh.toFixed(4),'-0.3594')
+ assert.equal(campus.compareRepair('A-01-10').kWh.toFixed(4),'-7.3728')
+ assert.equal(campus.compareRepair('A-01-10',{missing:false}).kWh,0)
+ assert.throws(()=>campus.compareRepair('A-21-01'))
+ for(const policy of ['smart','presence']){
+  const id='B-03-08',restored=new Set([id])
+  const opts={policy,cloud:true}
+  const day=campus.compareRepair(id,opts)
+  for(const [hour,row] of day.hours.entries()){
+   const a=campus({...opts,hour}),b=campus({...opts,hour,restored})
+   assert(Math.abs((b.next-a.next)*1000-row.change)<1e-7)
+  }
+ }
+}

@@ -23,11 +23,11 @@
 <section class="box" id="audit">
  <div class="cardHead"><h2 data-en="Which zones first?" data-ja="どこから点検する？">어디부터 점검할까요?</h2><small id="count" role="status"></small></div>
  <div class="find">
-  <select id="filter"><option value="issue" data-en="All zones to check" data-ja="点検する区画すべて">점검할 구역 전체</option><option value="new" data-en="Not checked yet" data-ja="未確認のみ">아직 확인 안 한 구역</option><option value="offline" data-en="Light offline" data-ja="通信断の照明">통신 끊긴 조명</option><option value="missing" data-en="No occupancy signal" data-ja="在室信号なし">재실 신호 없음</option><option value="all" data-en="Every zone" data-ja="全区画">모든 구역</option></select>
+  <select id="filter"><option value="issue" data-en="All zones to check" data-ja="点検する区画すべて">점검할 구역 전체</option><option value="jobs" data-en="Assigned or restored" data-ja="担当割当済み・復旧済み">배정·복구 내역</option><option value="new" data-en="Not checked yet" data-ja="未確認のみ">아직 확인 안 한 구역</option><option value="offline" data-en="Light offline" data-ja="通信断の照明">통신 끊긴 조명</option><option value="missing" data-en="No occupancy signal" data-ja="在室信号なし">재실 신호 없음</option><option value="all" data-en="Every zone" data-ja="全区画">모든 구역</option></select>
   <input id="query" type="search">
  </div>
  <div class="pick"><div><div id="list"></div><div class="pager"><button id="prev"></button><small id="page"></small><button id="more"></button></div></div>
- <div id="detail" tabindex="-1"></div></div>
+ <div id="notice" role="status" style="position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden"></div><div id="detail" tabindex="-1"></div></div>
 </section>
 </div>
 <div class="ls-note"><a id="desk" href="index.html?role=desk" data-en="Running cost and brightness requests →" data-ja="運営費と明るさの依頼 →">운영비와 밝기 요청 →</a> <a href="../lighting/index.html" data-en="Compare policies in one building →" data-ja="1棟で方式を比べる →">한 건물에서 정책 비교 →</a> <a href="../lighting/studio.html" data-en="Real buildings in 3D →" data-ja="実在の建物を3Dで見る →">실제 건물 3D →</a></div>
@@ -42,6 +42,8 @@ const {say,n,power,energy,policies,lang}=Floor
 if(lang!=='ko')document.querySelectorAll('[data-en]').forEach(e=>{e.textContent=e.dataset[lang]})
 const params=new URLSearchParams(location.search),field=params.get('view')==='field'
 // The marks stay in this tab, also after a reload.
+const assigned=new Set(),restored=new Set()
+let original,preview,pin,matched,pinIndex
 let checked=new Set()
 try{checked=new Set(JSON.parse(sessionStorage.getItem('fleet-checked')))}catch{}
 const names={schedule:policies.schedule,smart:policies.smart,presence:say('재실만','Occupancy only','在室のみ')}
@@ -64,8 +66,11 @@ function fill(group,value,kwh,share,width){
 function draw(){
  const building=chosen('building'),policy=chosen('policy'),hour=+$('hour').value
  const conditions={kind:$('kind').value,cloud:$('weather').value==='cloud',missing:$('missing').value==='some'}
- if(key!==JSON.stringify(conditions)){key=JSON.stringify(conditions);week=Fleet.day(conditions)}
- data=campus({...conditions,building,policy,hour})
+ if(key!==JSON.stringify(conditions)){key=JSON.stringify(conditions);week=Fleet.day({...conditions,restored})}
+ const input={...conditions,building,policy,hour}
+ original=campus(input)
+ preview=campus({...input,restored:new Set(original.rows.map(r=>r.id))})
+ data=campus({...input,restored})
  const hours=week[policy][building],sum=(b,p,k)=>Fleet.total(week[p][b],k),before=Fleet.total(hours,0),after=Fleet.total(hours,1)
  $('kwh').textContent=energy(after)
  $('diff').textContent=say('예약보다 ','vs schedule ','時間指定比 ')+Fleet.less(after,before)
@@ -85,9 +90,17 @@ function draw(){
 }
 function list(keep){
  const query=$('query').value.trim().toUpperCase(),mode=$('filter').value
- const rows=data.rows.filter(r=>r.id.includes(query)&&(mode==='all'||(mode==='offline'?r.failed.length:mode==='missing'?r.people===null:Fleet.urgency(r)<3&&(mode==='issue'||!checked.has(r.id)))))
+ const rows=data.rows.filter(r=>r.id.includes(query)&&(mode==='all'||(mode==='jobs'?assigned.has(r.id):mode==='offline'?r.failed.length:mode==='missing'?r.people===null:Fleet.urgency(r)<3&&(mode==='issue'||!checked.has(r.id)))))
+ matched=rows.length
  items=mode==='all'?rows:Fleet.order(rows)
- if(!keep)page=open=0
+ if(!keep){page=open=0;pin=null}
+ if(pin){
+  const row=data.rows.find(r=>r.id===pin)
+  if(row){
+   items=items.filter(r=>r.id!==pin)
+   items.splice(pinIndex,0,row)
+  }else pin=null
+ }
  page=Math.min(page,Math.max(0,Math.ceil(items.length/5)-1))
  show()
 }
@@ -95,10 +108,73 @@ function show(){
  const rows=items.slice(5*page,5*page+5)
  open=Math.min(open,Math.max(0,rows.length-1))
  $('count').textContent=items.length?say(`${n(items.length)}곳 · ${$('hour').value}시 · ${$('filter').value==='all'?'번호 순':'급한 순'}`,`${n(items.length)} zones at ${$('hour').value}:00, ${$('filter').value==='all'?'by number':'most urgent first'}`,`${n(items.length)}区画 · ${$('hour').value}時 · ${$('filter').value==='all'?'番号順':'急ぐ順'}`):say('맞는 구역이 없습니다','No matching zone','該当する区画がありません')
- $('list').innerHTML=rows.map((r,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===open}"><i class="tag u${Fleet.urgency(r)}">${Fleet.tags[Fleet.urgency(r)]}</i><b>${r.id}</b><span>${checked.has(r.id)?'<em>'+say('확인함','Checked','確認済み')+'</em> ':''}${Fleet.reason(r)}</span></button>`).join('')
+ if(matched<items.length)$('count').textContent=say(`검색 ${matched}곳 + 고정 1곳`,`${matched} matches + 1 pinned`,`該当${matched}区画 + 固定1区画`)
+ $('list').innerHTML=rows.map((r,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===open}"><i class="tag u${Fleet.urgency(r)}">${Fleet.tags[Fleet.urgency(r)]}</i><b>${r.id}</b><span>${restored.has(r.id)?'<em>'+say('복구','Restored','復旧')+'</em>':assigned.has(r.id)?'<em>'+say('배정','Assigned','割当済')+'</em>':checked.has(r.id)?'<em>'+say('확인함','Checked','確認済み')+'</em> ':''}${Fleet.reason(r)}</span></button>`).join('')
  $('prev').disabled=!page;$('more').disabled=5*page+5>=items.length
  $('page').textContent=items.length?page+1+' / '+Math.ceil(items.length/5):'—'
  detail(rows[open])
+}
+function repairPanel(r){
+ const id=r.id,a=original.rows.find(x=>x.id===id),b=preview.rows.find(x=>x.id===id)
+ const done=restored.has(id),job=assigned.has(id),lost=a.people===null
+ if(!job&&!lost&&!a.failed.length)return
+ const panel=document.createElement('section')
+ panel.className='repair'
+ const delta=b.after-a.after
+ const hour=+$('hour').value
+ const pair=campus.compareRepair(id,{cloud:$('weather').value==='cloud',policy:chosen('policy'),missing:$('missing').value==='some'})
+ const signed=(value,digits)=>((value>0?'+':'')+n(value,digits))
+ const span=Math.max(1,...pair.hours.map(h=>Math.abs(h.change)))
+ const columns=pair.hours.map(({change},i)=>{
+  const size=Math.abs(change)*19/span
+  const y=change>0?22-size:22
+  return '<rect x="'+(i*10+1)+'" y="'+y+'" width="8" height="'+size+'" rx="1.5" fill="'+(change>0?'#dd782f':'var(--key)')+'"><title>'+i+':00 · '+signed(change,1)+' W</title></rect>'
+ }).join('')
+ const comparison=say('복구 후 전력 증감 · 위는 증가, 아래는 감소','Power change · above zero is an increase','復旧後の電力差 · 上は増加、下は減少')
+ const bar=(label,w)=>`<div class="powerRow"><span>${label}</span><i><i style="width:${100*w/(30*r.count)}%"></i></i><b>${n(w,1)} W</b></div>`
+ const status=done?say('복구 완료','Restored','復旧済み'):job?say('시설팀 배정','Facilities assigned','設備班に割当済み'):say('미배정','Unassigned','未割当')
+ const issue=lost?say('재실 수신 누락 → '+b.people+'명','Missing occupancy → '+b.people+' people','在室信号なし → '+b.people+'人'):a.failed.length?say('조명 통신 단절 '+a.failed.length+'개 → 0개','Offline lights '+a.failed.length+' → 0','照明通信断 '+a.failed.length+'灯 → 0灯'):say('누락 모의 꺼짐','Signal loss disabled','信号欠落の設定はオフ')
+ const label=done?say('복구 되돌리기','Undo restoration','復旧を取り消す'):job?say('모의 복구','Simulate restoration','模擬復旧'):say('시설팀 점검 배정','Assign to facilities','設備班に点検を割り当てる')
+ panel.innerHTML=`<strong>${say('모의 점검','Simulation','模擬点検')} · ${status}</strong>
+ <div>${issue} · ${say('기기 고장 미확인','Hardware fault unconfirmed','機器故障は未確認')}</div>
+ <div class="fixtures" aria-hidden="true">${Array.from({length:r.count},(_,i)=>`<span class="${r.failed.includes(i+1)?'offline':''}">${r.failed.includes(i+1)?'!':''}${i+1}</span>`).join('')}</div>
+ ${bar(say('복구 전','Before','復旧前'),a.after)}
+ ${bar(done?say('복구 후','After','復旧後'):say('복구 예상','Estimate','復旧予測'),b.after)}
+ <div class="repairValues">
+  <div><small>${hour}:00</small><b id="repairDelta" class="${delta>0?'increase':''}">${signed(delta,1)} W</b></div>
+  <div><small>${say('24시간 모의 합계','24-hour scenario','24時間の試算')}</small><b id="repairDay" class="${pair.kWh>0?'increase':''}">${signed(pair.kWh,3)} kWh</b></div>
+ </div>
+ <div class="repairPlot">
+  <svg viewBox="0 0 240 45" preserveAspectRatio="none" role="img" aria-label="${comparison}">
+   <rect x="${10*hour}" width="10" height="45" fill="currentColor" opacity=".12"/>
+   <path d="M0 22H240" stroke="currentColor" opacity=".5"/>${columns}
+  </svg>
+  <div><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+  <small>${comparison}</small>
+ </div>
+ <button type="button" id="repairAction">${label}</button>`
+ const change=cancel=>{
+  if(cancel)assigned.delete(id)
+  else if(!job)assigned.add(id)
+  else {done?restored.delete(id):restored.add(id);key=''}
+  pinIndex=page*5+open
+  pin=cancel?null:id
+  draw()
+  const next=document.getElementById('repairAction')
+  ;(next||$('filter')).focus({preventScroll:true})
+  $('notice').textContent=id+' · '+(cancel?say('배정 취소','Assignment cancelled','割当解除'):next.closest('.repair').innerText)
+ }
+ const action=panel.querySelector('button')
+ action.onclick=()=>change(false)
+ if(job&&!done){
+  action.disabled=!lost&&!a.failed.length
+  const cancel=document.createElement('button')
+  cancel.textContent=say('배정 취소','Cancel assignment','割当解除')
+  cancel.type='button'
+  cancel.onclick=()=>change(true)
+  panel.append(cancel)
+ }
+ $('detail').querySelector('.cells').after(panel)
 }
 function detail(r){
  $('detail').innerHTML=''
@@ -113,6 +189,7 @@ function detail(r){
   +'</div><p class="note">'+(r.failed.length?say(`통신이 끊긴 조명: ${r.count}개 중 ${r.failed.join(', ')}번`,`Light offline: no. ${r.failed.join(', ')} of ${r.count}`,`通信断の照明: ${r.count}灯のうち${r.failed.join(', ')}番`):say('조명 통신은 모두 정상입니다.','All lights answer.','照明の通信はすべて正常です。'))
   +'<br>'+say(`${r.b}동 ${r.f}층 전체 `,`Building ${r.b}, floor ${r.f}: `,`${r.b}棟${r.f}階の合計 `)+watts('after')+say(` · 예약이면 ${watts('before')}`,`, schedule ${watts('before')}`,` · 時間指定なら${watts('before')}`)+'</p><div class="act"><button type="button" id="mark"></button>'
   +'<a href="https://labs.atrn.ai/demo/occupancy-engine/campus/scale.html?role=desk&amp;level='+level+'" target="_blank" rel="noopener">'+say('이 층의 재실 ↗','People on this floor ↗','この階の在室 ↗')+'</a><a href="https://labs.atrn.ai/demo/room-intelligence/campus/campus.html?role=desk&amp;level='+level+'" target="_blank" rel="noopener">'+say('이 층의 회의실 ↗','Rooms on this floor ↗','この階の会議室 ↗')+'</a></div>'
+ repairPanel(r)
  const mark=$('mark')
  mark.disabled=Fleet.urgency(r)===3
  mark.textContent=checked.has(r.id)?say('확인 표시 지우기','Clear the mark','確認の印を消す'):say('확인함으로 표시','Mark as checked','確認済みにする')
@@ -134,6 +211,7 @@ const level=params.get('level')||''
 const linked=!field&&/^[ABC]-[0-9]{2}$/.test(level)&&+level.slice(2)>0&&+level.slice(2)<={A:20,B:32,C:48}[level[0]]
 if(linked){$('query').value=level+'-';$('filter').value='all'}
 keepView(['building','policy','kind','weather','missing','hour','filter','query'])
+if($('filter').value==='jobs')$('filter').value='issue'
 // On a narrow screen the list comes first, for the eye and for the Tab key.
 const layout=$('audit').parentElement,narrow=matchMedia('(max-width:1020px)'),arrange=()=>narrow.matches?layout.prepend($('audit')):layout.append($('audit'))
 narrow.addEventListener('change',arrange);arrange()

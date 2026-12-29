@@ -74,3 +74,24 @@ html[data-theme=dark] #floorPage .u1{background:#4b3d14;color:#ffdc8a}
  .cells{grid-template-columns:repeat(2,minmax(0,1fr))}
  .fleet .readout small{min-height:3em}
 }
+#list:has(button:only-child),#list:empty{height:auto}
+.repair{display:grid;gap:7px;background:var(--paper);border:1px solid var(--line);padding:10px;border-radius:10px;font-size:14px;font-variant-numeric:tabular-nums}
+.repair strong,#repairDelta{color:var(--key)}
+.fixtures,.powerRow{display:flex;align-items:center;gap:3px}
+.fixtures span{flex:1;text-align:center;background:var(--wash);border-radius:4px;font-size:12px;line-height:26px}
+.fixtures .offline{background:var(--warn-wash);color:var(--warn);font-weight:800}
+.powerRow span{width:5em}
+.powerRow b{min-width:5em;text-align:right}
+.powerRow i{display:block;flex:1;height:9px;background:var(--wash);border-radius:3px}
+.powerRow i i{background:var(--soft)}
+.powerRow+.powerRow i i{background:var(--key)}
+#floorPage .repair button{min-height:44px}
+#floorPage #repairAction{background:var(--key);color:var(--on-key)}
+.repairValues{display:grid;grid-template-columns:1fr 1.2fr;gap:8px;border-top:1px solid var(--line);padding-top:6px}
+.repairValues b{display:block;font-size:16px;color:var(--key)}
+.repairValues>div:last-child{text-align:right}
+.repairValues .increase,#repairDelta.increase{color:#a5450b}
+html[data-theme=dark] .repairValues .increase,html[data-theme=dark] #repairDelta.increase{color:#ffb481}
+.repairPlot svg{width:100%;height:48px;display:block}
+.repairPlot div{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums;font-size:11px}
+.repairPlot small,.repairValues small{display:block;line-height:1.4;font-size:12px}

@@ -53,10 +53,12 @@ function exposure(r,sky){
  return Math.min(.7,gain/r.fixtures*sky.light)*(1-.0065*sky.cover)
 }
 // Exact one-minute update for a lumped thermal mass. W, J/K and degrees Celsius.
-function heatStep(room,indoor,outdoor,ach,occupants,watts,daylight,conditioning){
+function heatStep(room,indoor,outdoor,ach,occupants,watts,daylight,conditioning,band=0){
  const loss=room.area*(.65+1.2*1005*3*ach/3600)
  const gains=occupants*75+watts+room.area*daylight*34
- const hvac=conditioning?Math.max(-90,Math.min(90,(22-indoor)*28))*room.area:0
+ const error=22-indoor
+ const demand=Math.sign(error)*Math.max(0,Math.abs(error)-band)
+ const hvac=conditioning?Math.max(-90,Math.min(90,demand*28))*room.area:0
  const net=gains+hvac-loss*(indoor-outdoor)
  return {next:indoor+net*(-Math.expm1(-60*loss/(room.area*110000)))/loss,hvac,gains}
 }
@@ -64,7 +66,7 @@ function stepAir(ppm,count,volume,ach){
  const k=ach/60
  return ppm+(count*300/volume-k*(ppm-420))*(-Math.expm1(-k))/k
 }
-function day(policy,lightDelay=null){
+function day(policy,lightDelay=null,trial=null){
  if(lightDelay!==null&&(!Number.isInteger(lightDelay)||lightDelay<1))throw RangeError('Invalid delay')
  const history=new Map()
  const sky=Array.from({length:lengthMinutes+1},(_,i)=>skyAt(i,policy))
@@ -72,7 +74,7 @@ function day(policy,lightDelay=null){
  const full=rooms.reduce((n,r)=>n+r.fixtures*30,0)
  for(const r of rooms){
   const seed=policy.seed?.room===r.id?policy.seed:null
-  let litVacancy=0
+  let litVacancy=0,vacancy=0
   let temperature=seed?.temperature??21,freeTemp=temperature
   let bookedTemp=temperature,allDayTemp=temperature
   let co2=seed?.co2??510,baseCO2=co2,empty=0,ever=false,returned=false
@@ -96,15 +98,21 @@ function day(policy,lightDelay=null){
    // reset the timer, as does normal switch-off. Keep it across the hour.
    litVacancy=people===0&&!lost&&output>0?litVacancy+1:0
    if(lightDelay!==null&&litVacancy>lightDelay)output=0
+   // Only confirmed vacancy advances standby. A new arrival or a lost reading
+   // restores the normal thermostat and lighting rules at this minute.
+   vacancy=people===0&&!lost?vacancy+1:0
+   const standby=!!trial&&vacancy>trial.delay
+   if(standby&&trial.lights)output=0
    const watts=r.fixtures*30*output/100
    const ach=!policy.vent ? .5:lost||co2>=920?6:people?3:.5
-   const thermal=heatStep(r,temperature,sky[t].temp,ach,occupants,watts,daylight,policy.conditioning)
+   const thermal=heatStep(r,temperature,sky[t].temp,ach,occupants,watts,daylight,policy.conditioning,standby&&trial.hvac?2:0)
    // Keep exogenous loads identical. Re-simulate the heating response to each lighting policy.
    const bookedWatts=scheduled?r.fixtures*30:0,allWatts=r.fixtures*30
    const bookedHeat=heatStep(r,bookedTemp,sky[t].temp,ach,occupants,bookedWatts,daylight,policy.conditioning)
    const allHeat=heatStep(r,allDayTemp,sky[t].temp,ach,occupants,allWatts,daylight,policy.conditioning)
    bookedTemp=bookedHeat.next;allDayTemp=allHeat.next
    const state={bookedWatts,bookedHVAC:bookedHeat.hvac,allWatts,allHVAC:allHeat.hvac,temperature,freeTemp,hvac:thermal.hvac,gains:thermal.gains,t,people,lost,returned,reserved,output,watts,ach,daylight,co2,baseCO2}
+   if(trial)state.standby=standby
    series.push(state)
    freeTemp=heatStep(r,freeTemp,sky[t].temp,ach,occupants,watts,daylight,false).next
    temperature=thermal.next

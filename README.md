@@ -1,5 +1,25 @@
 # Building Gym
 
+## What changes when a room is empty?
+
+[Try the 3D vacancy controls](https://labs.atrn.ai/demo/building-gym/operations/?role=desk&lang=en#standby) · [한국어](https://labs.atrn.ai/demo/building-gym/operations/?role=desk&lang=ko#standby) · [日本語](https://labs.atrn.ai/demo/building-gym/operations/?role=desk&lang=ja#standby)
+
+Try **Empty · lit** in R52. Switch between current and proposed settings at the same minute, then jump to re-entry. The default five-minute delay reduces modeled electricity use from 3.275 to 2.530 kWh over 08:00–19:00. The maximum occupied temperature difference is 0.62 °C. Missing counts suspend the trial for 38 minutes. Open **Owner report** to download all 660 pairs of minute readings. [Model and limits](operations/README.md)
+
+![Room model, paired watt traces, lighting and HVAC electricity breakdown](docs/standby.png)
+
+## Does a lighting repair always lower power?
+
+[Inspect 20,000 lights](https://labs.atrn.ai/demo/building-gym/campus/fleet.html?lang=en) · [한국어](https://labs.atrn.ai/demo/building-gym/campus/fleet.html?lang=ko) · [日本語](https://labs.atrn.ai/demo/building-gym/campus/fleet.html?lang=ja)
+
+Search for **A-01-18**, assign the issue to facilities and simulate a repair. The recovered fixture needs 6.3 W more at 14:00. Over a full day the zone uses 0.359 kWh less. Compare **A-01-10** where restoring the occupancy signal reduces power by 255.6 W at the same hour. [Reproduce the repair scenarios](campus/README.md)
+
+![Lighting inspection and hourly power changes after restoring the occupancy signal](docs/repair.png)
+
+The room study uses public building geometry and simulated schedules. The three-building portfolio is a separate synthetic example. Neither page sends device commands or dispatches staff.
+
+## Daylight and room histories
+
 [Inspect point daylight in R45](https://labs.atrn.ai/demo/building-gym/lighting/twin.html?lang=en#sunlight) · [Compare four floors at one minute](https://labs.atrn.ai/demo/building-gym/operations/?role=desk&lang=en#rooms)
 
 At 11:00, choose **Min** and **Max** in the daylight map. In this simulated shift, the darkest fixture position receives 16 lx of daylight and runs at 81% output. The brightest receives 1,258 lx and runs at the 10% minimum. Tap a sample to follow that position through the day.

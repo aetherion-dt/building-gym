@@ -272,7 +272,7 @@ function floorMap(canvas,select){
      g.restore()
     }
    }
-   if(layer===4||layer===2){
+   if(layer===4||layer===2||s.combined){
     const ink=layer===2?'#176561':state.hvac>0?'#bf5327':'#2074ae'
     const flow=layer===2?state.ach/6:Math.min(1,Math.abs(state.hvac)/r.area/30)
     if(flow>.005){
@@ -333,7 +333,7 @@ function floorMap(canvas,select){
      sunlight(l,height,path)
      if(layouts[r.id])tables.push([r,state,height])
     }
-    if(layer===1&&!window.gridTone?.(state)){
+    if(layer===1&&(s.combined||!window.gridTone?.(state))){
      for(const v of r.pts){
       const [x,y]=map(v,height)
       const a=g.createRadialGradient(x,y,0,x,y,scale*1.5)

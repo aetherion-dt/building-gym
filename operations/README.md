@@ -1,5 +1,17 @@
 # 3D building operations
 
+### Paired vacancy trial
+
+[Open the room trial](https://labs.atrn.ai/demo/building-gym/operations/?role=desk&lang=en#standby). Select any of the 24 rooms or jump to the highest modeled saving. Compare lighting alone, an HVAC setback alone or both. A continuous run of known zero counts starts the delay. A person or an unknown count immediately ends standby and resets the timer. Lighting control switches off fixtures during standby. The HVAC option widens the 22 °C target to 20–24 °C. These are controller setpoints, not guaranteed room temperatures.
+
+Both runs use matching weather, ventilation, booking and occupancy inputs. Each thermostat responds to its own temperature and lighting heat gain. Read **Current** and **Trial** in W at a time, then check the full 08:00–19:00 electrical totals in Wh and the maximum temperature change during occupancy. Shaded intervals mark standby. A positive change means higher consumption. End-of-window temperature can differ. Later recovery, fan and pump electricity are excluded.
+
+**Owner report** exports one room's summary and 660 one-minute records to a local CSV. The two COP values are for heating and cooling. The last two columns mark standby and missing counts. A one-day model cannot establish billing savings or comfort compliance.
+
+Run `node --test operations/room-action.test.cjs` from the repository root to check the time window, controls, recovery, unknown counts and component sums.
+
+![Selected room and minute traces](../docs/standby.png)
+
 [Compare all 24 rooms](https://labs.atrn.ai/demo/building-gym/operations/?role=desk&lang=en#rooms). Change the metric to compare combined electrical input, lighting power, CO₂ or headcount. **Highest** follows the largest current value. Select a cell to stop playback and locate it on the model. Each sparkline uses the same zero baseline and maximum across the trailing 30 minutes, sampled once per minute. Gaps before 08:00 and unknown counts are left blank. Power includes lighting and electric heating and cooling input only.
 
 ![Room grid and selected room on the building model](../docs/room-grid.png)
