@@ -55,9 +55,16 @@
  $('nextHour').onclick=()=>{$('hour').value=(hr()+1)%24;$('hour').oninput()}
  function fromLink(){
   if(location.hash!=='#inside')return
-  if(new URLSearchParams(location.search).get('space')==='52'){
-   $('room').value='52'
-   choose(lookup.get(52))
+  const query=new URLSearchParams(location.search)
+  const number=key=>/^[1-9][0-9]{0,3}$/.test(query.get(key))?Number(query.get(key)):0
+  const room=lookup.get(number('space'))
+  if(room){
+   $('room').value=String(room.id)
+   choose(room)
+   const lamp=number('lamp')
+   id=room.id
+   mode=0
+   selected=lamp<=room.pts.length?lamp-1:-1
    $('hour').value=15
    $('presence').value='on'
    $('sky').value='clear'
@@ -68,7 +75,11 @@
    $('hour').oninput()
   }
   $('inside').click()
-  if(location.hash==='#inside')requestAnimationFrame(()=>window.scrollTo({top:0,behavior:'instant'}))
+  if(location.hash==='#inside')requestAnimationFrame(()=>{
+   if(matchMedia('(orientation:landscape) and (min-width:600px) and (max-height:540px)').matches){
+    stage.scrollIntoView({block:'start',behavior:'instant'})
+   }else window.scrollTo({top:0,behavior:'instant'})
+  })
  }
  window.addEventListener('hashchange',fromLink)
  window.addEventListener('load',fromLink,{once:true})

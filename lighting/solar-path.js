@@ -28,7 +28,10 @@
    <input type="range" id="traceAt" min="0" max="23" step="1" aria-label="${explain}">
    <div aria-hidden="true"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div>
   </div>
-  <div class="traceLight"><b id="traceLux"></b><span id="traceLamp"></span></div>
+  <div class="traceLight">
+   <b id="traceLux"></b><span id="traceLamp"></span>
+   <select id="traceFixture" aria-label="${t('조명 선택','Choose a light','照明を選択')}"></select>
+  </div>
  </div>
  <div class="traceActions">
   <select id="traceSky" aria-label="${t('예시 날씨','Weather scenario','天候の例')}"></select>
@@ -39,6 +42,16 @@
  <div class="tracePoints"><span>${t('조명별 출력','Output by light','照明別の出力')}</span>
  <div id="traceLights"></div></div>`
  const stage=cv.closest('.stage')
+ const landscape=matchMedia('(orientation:landscape) and (min-width:600px) and (max-height:540px)')
+ function frameDaylight(){
+  requestAnimationFrame(()=>{
+   if(open&&landscape.matches&&!path.hidden)stage.scrollIntoView({block:'start',behavior:'instant'})
+  })
+ }
+ landscape.addEventListener('change',()=>{
+  const bounds=stage.getBoundingClientRect()
+  if(open&&bounds.bottom>60&&bounds.top<innerHeight)frameDaylight()
+ })
  stage.append(path)
  const button=document.createElement('button')
  button.id='sunTraceOpen'
@@ -73,7 +86,7 @@
   stop();$('hour').value=h
   renew()
  }
- button.onclick=()=>{toggle(true);requestAnimationFrame(()=>at.focus({preventScroll:true}))}
+ button.onclick=()=>{toggle(true);frameDaylight();requestAnimationFrame(()=>at.focus({preventScroll:true}))}
  function done(){
   toggle(false)
   requestAnimationFrame(()=>button.focus({preventScroll:true}))
@@ -120,7 +133,22 @@
   }
   status.append(text)
  }
- const lights=$('traceLights')
+ const lights=$('traceLights'),picker=$('traceFixture')
+ picker.onchange=()=>window.interior.inspect(picker.selectedIndex)
+ const marker={room:0,index:-1,width:0}
+ function showFixture(lux,power,index){
+  if(picker.length!==power.length){
+   picker.replaceChildren()
+   for(const k of power.keys())picker.add(new Option('L'+(k+1),String(k+1)))
+   picker.disabled=power.length===1
+  }
+  for(const k of power.keys()){
+   const option=picker.options[k],text='L'+(k+1)+' · '+power[k]+'% · '+fig(lux[k])+' lx'
+   if(option.textContent!==text)option.textContent=text
+  }
+  if(picker.selectedIndex!==index)picker.selectedIndex=index
+  if(landscape.matches||stage.clientWidth>=680)sensors(lux,power,index)
+ }
  lights.onclick=e=>{
   const hit=e.target.closest('button')
   if(hit)window.interior.inspect(+hit.dataset.index)
@@ -146,9 +174,15 @@
    }
    b.setAttribute('aria-pressed',String(k===selected))
   }
+  // Keep the selected bar visible without scrolling the page or interrupting a manual swipe.
+  if(marker.room!==current.id||marker.index!==selected||marker.width!==lights.clientWidth){
+   const item=lights.children[selected]
+   lights.scrollLeft+=item.getBoundingClientRect().left-lights.getBoundingClientRect().left+(item.offsetWidth-lights.clientWidth)/2
+   Object.assign(marker,{room:current.id,index:selected,width:lights.clientWidth})
+  }
  }
  function show(h,lux,power,i){
-  if(stage.clientWidth>=680)sensors(lux,power,i)
+  showFixture(lux,power,i)
   const hour=window.weatherHour?.(h),a=sun(h),alt=degrees(a.altitude)
   const label=t('구름 ','Clouds ','雲量 ')+Math.round(100*a.clouds)+'%'
   const source=window.weatherSource?.()
@@ -202,6 +236,7 @@
    active=true
    if(location.hash==='#inside'&&new URLSearchParams(location.search).get('sun')==='1'){
     open=true
+    frameDaylight()
     const url=new URL(location.href)
     url.searchParams.delete('sun')
     history.replaceState(history.state,'',url)
@@ -209,8 +244,9 @@
   }
   button.hidden=open;path.hidden=!open
   button.setAttribute('aria-expanded',String(open))
-  if(!open)return 0
+  if(!open){marker.index=-1;return 0}
   show(hr(),lux,power,i)
-  return path.offsetWidth===312&&stage.clientWidth>=680?{left:333,top:7}:{left:0,top:path.offsetHeight+8}
+  const side=landscape.matches||(path.offsetWidth===312&&stage.clientWidth>=680)
+  return side?{left:path.offsetLeft+path.offsetWidth+8,top:7}:{left:0,top:path.offsetHeight+8}
  }
 })()

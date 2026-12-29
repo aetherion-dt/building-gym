@@ -89,7 +89,7 @@
   </div>
   <div class="mtPanel">
    <div class="mtStory">
-    <div class="mtSituation">${select('Story',labels.scenario,scenarios)} ${button('Guide',T('45 s tour','45초 시연','45秒体験'),'play')}${button('Options',labels.settings,'adjust',true)}</div>
+    <div class="mtSituation">${select('Story',labels.scenario,scenarios)} ${button('Guide',T('45 s tour','45초 시연','45秒体験'),'play')}<button id="mtHint" aria-haspopup="dialog">${T('Help','안내','解説')}</button>${button('Options',labels.settings,'adjust',true)}</div>
     <div class="mtReason"><b id="mtReason"></b><p id="mtNote"></p></div>
    </div>
    <div class="mtMetrics">${groupLabels.map((title,i)=>'<button class="mtMetric" id="mtMeasure'+i+'"><span>'+icon(icons[['group','bulb','temp','air'][i]],15)+title+'</span><b id="mtValue'+i+'"></b><svg viewBox="0 0 100 26" preserveAspectRatio="none" aria-hidden="true" id="mtSpark'+i+'"></svg></button>').join('')}</div>
@@ -400,6 +400,10 @@
  }
  $m('Dismiss').onclick=()=>$m('Sheet').close()
  $m('Sheet').onclose=requestFrame
+ $m('Hint').onclick=()=>{
+  showPanel($m('Reason').textContent,'<p></p>')
+  $m('Detail').firstElementChild.textContent=$m('Note').textContent
+ }
  $m('Info').onclick=()=>showPanel(labels.info,
   '<b>TalTech · R52 · 55.33 m²</b><p>'+
   T('The room outline and windows use the SmartlivingEPC IFC. The furniture, seven 30 W lights, people, bookings and airflow are illustrative.','SmartlivingEPC 건물 도면의 방 윤곽과 창 위치를 썼습니다. 가구, 30 W 조명 7개, 재실 인원, 예약과 공기 흐름은 가상입니다.','部屋の輪郭と窓はSmartlivingEPCのIFCを使用。家具、30 Wの照明7台、人数、予約、気流は仮想です。')+

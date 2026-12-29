@@ -162,3 +162,59 @@ html:has(#estate[open]){overflow:hidden}
  #estate #esSchedule{max-width:43%;font-size:11px}
  #esClock{font-size:17px}
 }
+
+/* The work order can scroll independently of the floor and its hour. */
+@media(orientation:landscape) and (min-width:600px) and (max-height:540px){
+ #estate .esShell{
+  display:grid;grid-template-rows:auto minmax(0,1fr);height:100%;max-width:none;min-height:300px;
+  padding:0 max(9px,env(safe-area-inset-right)) 5px max(9px,env(safe-area-inset-left))
+ }
+ #estate header{padding:4px 0;gap:7px}
+ #estate header div{display:flex;gap:8px;flex-wrap:wrap}
+ #estate header h2{font-size:16px}
+ #estate header span{font-size:11px}
+ #estate :is(button,select){font-size:12px;padding:5px 7px;min-height:34px}
+ .esWork{display:grid;grid-template-columns:minmax(0,1fr) clamp(271px,39vw,362px);gap:12px;min-height:0}
+ .esVisual{grid-template-rows:minmax(0,1fr) auto;min-height:0}
+ .esScene{border-radius:11px}
+ .esTabs{top:5px;left:5px}
+ #esEngine{top:5px;right:5px;font-size:11px;padding:3px 6px}
+ #esTools{right:5px;bottom:5px;gap:0}
+ #estate #esAnchors button{min-height:25px;font-size:11px;padding:3px 6px}
+ #estate #esTools button,#estate .esTabs button{min-width:32px;min-height:31px;padding:4px 6px;font-size:11px}
+ #esKey{bottom:5px;left:5px;font-size:10px;gap:3px;padding:5px 7px}
+ #esKey i{width:6px;height:6px}
+ #esKey i+i{margin-left:2px}
+ .esTime{padding-top:4px}
+ .esRead{gap:7px}
+ .esRead strong{font-size:19px}
+ #esPower,#estate #esSchedule{font-size:12px}
+ #estate #esSchedule{max-width:42%;min-height:31px;padding:3px}
+ .esTrack{grid-template-columns:65px minmax(0,1fr);gap:8px;margin:1px 0}
+ #esChart{height:clamp(18px,6dvh,31px)}
+ .esTicks,#estate #esTotal{font-size:10px}
+ .esInfo{
+  display:flex;min-width:0;min-height:0;align-self:stretch;align-items:stretch;
+  flex-direction:column;gap:7px;padding:0 2px;margin:0;border:0;
+  overflow:auto;overscroll-behavior:contain;scroll-padding-bottom:55px
+ }
+ .esInfo>*{flex:none}
+ .esTitle{padding-top:4px;border-top:1px solid var(--line)}
+ #esSummary,#esReason,#esDay{font-size:13px}
+ #esReason{min-height:0}
+ .esTitle h3{font-size:16px}
+ .esReadings{padding:8px;gap:4px}
+ #estate .esReadings small{font-size:11px}
+ .esReadings b{font-size:15px}
+ #estate .esJump button{min-height:34px;font-size:12px}
+ #esCompare{background:none;display:block;padding:6px 0 0;border-top:1px solid var(--line);border-radius:0}
+ #estate #esPair{font-size:17px}
+ #esActions{position:sticky;bottom:0;padding:5px 0;background:var(--paper);border-top:1px solid var(--line)}
+ #estate #esActions button{min-height:36px;font-size:13px}
+}
+@media(orientation:landscape) and (min-width:600px) and (max-width:743px) and (max-height:540px){
+ #esKey{max-width:calc(100% - 178px);display:grid;grid-template-columns:6px auto 6px auto;gap:1px 4px}
+ #esKey i+i{margin-left:0}
+ #esPower{white-space:normal}
+ #esClock:before{display:none}
+}

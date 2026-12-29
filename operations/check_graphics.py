@@ -1,4 +1,4 @@
-"""Check model state during WebGL loss using a local Chromium tab."""
+"""Check WebGL recovery and room lighting selection using a local Chromium tab."""
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -62,6 +62,30 @@ def check(page, base):
     page.evaluate('recover()')
     page.wait_for_selector('.stage[data-renderer="webgl"]')
     assert page.inner_text('#roomNow') == power
+
+    page.goto(base + '/lighting/twin.html?lang=en&space=45&lamp=42&sun=1#inside')
+    page.wait_for_selector('#traceFixture')
+    assert page.input_value('#room') == '45'
+    assert page.locator('#traceFixture option').count() == 84
+    assert page.input_value('#traceFixture') == '42'
+    desktop = page.viewport_size
+    page.set_viewport_size({'width': 390, 'height': 844})
+    page.select_option('#traceFixture', '84')
+    page.wait_for_function("document.querySelector('#traceLamp').textContent.startsWith('L84 ')")
+    page.set_viewport_size({'width': 844, 'height': 390})
+    selected = page.locator('#traceLights button[aria-pressed=true]')
+    selected.wait_for()
+    page.wait_for_function("""() => {
+        const chart = document.querySelector('#traceLights')
+        const light = chart.querySelector('[aria-pressed=true]')
+        if (!light || light.dataset.index !== '83') return false
+        const a = chart.getBoundingClientRect(), b = light.getBoundingClientRect()
+        return b.left >= a.left - 1 && b.right <= a.right + 1
+    }""")
+    page.select_option('#room', '52')
+    page.wait_for_function("document.querySelector('#traceFixture').length === 7")
+    assert 1 <= int(page.input_value('#traceFixture')) <= 7
+    page.set_viewport_size(desktop)
 
     page.goto(base + '/campus/fleet.html?lang=en#estate')
     page.wait_for_selector('#estate[data-engine="3d"]')

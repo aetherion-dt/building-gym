@@ -11,6 +11,7 @@ Eight people enter R52. At 15:28, seven scheduled lights draw **210 W**. The day
 | Question | Try it | Inputs |
 | --- | --- | --- |
 | How does a blind change lighting demand? | [Move the sun through R52](https://labs.atrn.ai/demo/building-gym/lighting/twin.html?space=52&lang=en&sun=1#inside) and change the blind position. | TalTech room boundaries, illustrative fixtures and optional hourly weather forecast |
+| Which lights get the most daylight? | [Find light 42 of 84 in R45](https://labs.atrn.ai/demo/building-gym/lighting/twin.html?lang=en&space=45&lamp=42&sun=1#inside). Choose another light beside the sun chart, then lower the blinds and compare its output. | TalTech room geometry with simulated illuminance and fixture output. |
 | How does a missing occupancy signal affect the booking? | [Switch the meeting scenario](https://labs.atrn.ai/demo/building-gym/operations/?role=desk&lang=en#meeting) and compare the two controls. | Archived Tallinn-Harku weather and a simulated booking |
 | Where should a facilities team start? | [Open the campus](https://labs.atrn.ai/demo/building-gym/campus/fleet.html?lang=en#estate), inspect a floor, then apply and undo a repair. | Separate synthetic campus with 100 floors, 1,800 zones and 20,000 lights |
 
