@@ -18,6 +18,18 @@ Each run updates its own indoor temperature and HVAC demand. Electricity include
 
 The interactive room uses a local [Three.js distribution and MIT license](meeting/three/LICENSE).
 
+### Hourly blind planning
+
+[Open the day](https://labs.atrn.ai/demo/building-gym/operations/?day=1&lang=en#meeting). Select **Fixed** or **Auto** to view the same minute. The upper strip gives hourly transmission. The darker the strip, the more light is blocked. Amber shading behind the power curves indicates a higher sunshine contribution. The schedule button lists changes and exports all 1,440 minutes, including separate heating and cooling input power. Summing the minute values in W and dividing by 60,000 yields kWh.
+
+Five illustrative meetings start at 09:00, 11:00, 13:10, 15:00 and 16:30, including on the weekend weather samples. Both runs start at 22 °C and 470 ppm, share the attendance and ventilation sequence and control seven 30 W lights with the same daylight rule. Conditioning targets 22 °C between 08:00 and 19:00 and allows a 1 °C band outside those hours. The first and last samples start at 00:00 and 23:59 local time. The energy total includes the last interval.
+
+The planner scores 1,123 candidates. Three are constant at 100%, 45% or 12%. The others start and end open and use one continuous shaded interval with one or two levels between 06:00 and 20:00, changing only at whole hours. It carries the room temperature between intervals. Relative to full opening, an eligible plan must keep the maximum occupied deviation from 22 °C from increasing and the midnight temperature within 0.05 °C. It minimizes combined lighting, heating and cooling electricity within that set. Ties favor fewer moves. Changing the fixed comparison level leaves the optimized plan intact. The selected fixed setting can violate those constraints.
+
+The full station record is known during optimization. It is a retrospective study. The analysis omits glare, localized comfort, drive electricity, wear, tariffs and plug loads. The window shape comes from the IFC. Roller travel, people and device states are illustrative. No field devices are controlled.
+
+Run `node --test operations/daily.test.cjs operations/meeting.test.cjs` from the project root.
+
 ### Graphics recovery
 
 If a browser loses its 3D context, the meeting switches to a floor plan. The 3D button becomes available again after recovery. The lighting twin keeps its blind position and power reading while rendering in Canvas. The campus view keeps the assigned zone on a schematic for the rest of the session.

@@ -486,3 +486,11 @@ html[data-theme=dark] #twin details{background:none!important}
  #twin #sunTrace .traceActions>*{min-height:35px}
  @media(max-height:350px){#twin #sunTrace .tracePoints{display:none}}
 }
+#traceBeam{display:block;font-weight:650;color:var(--ink);line-height:1.35;min-height:2.7em;align-content:center}
+#traceBeam[hidden]{display:none}
+#traceBeam:not(:is([data-state=night],[data-state=behind],[data-state=weak])):before{content:"";display:inline-block;width:8px;height:8px;background:#f5b23e;border-radius:50%;margin-right:5px}
+#twin #lampBadge.beside::after{display:none}
+#twin #sunTrace #traceBeam{font-size:12px}
+@media(max-width:600px) and (min-height:750px){
+ #twin .stage.inside:has(#traceBeam:not([hidden])):has(#sunTrace:not([hidden])) canvas{min-height:clamp(440px,59dvh,540px)}
+}

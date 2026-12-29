@@ -6,6 +6,10 @@
 
 [Try south-facing R52 with 45% blind transmission](https://labs.atrn.ai/demo/building-gym/lighting/twin.html?space=52&sun=1&bearing=180&shade=45#inside). The sun path shows modeled daylight at one fixture (lx), its output (%) and simulated lighting power across the room (W). At 15:00, L1 receives 1,286 lx and runs at 10%, with 103.2 W across R52. The blind percentage scales daylight before the glazing factor. Use `bearing=ifc|0|90|180|270` and `shade=100|45|12`. Unrecognized values use the original window orientation and open blinds.
 
+In R52, select a fixture on the model or in the sun path. The amber arrow at its projected floor point follows the incoming horizontal direction. Its length scales with the square root of the modeled direct contribution, capped at 2,000 lx and limited by the viewport. This is a direction indicator, not a traced ray or a shadow measurement. The point reading includes diffuse daylight. Direct light is the same calculation with the diffuse term removed. The arrow disappears when direct light rounds to zero. The panel distinguishes night, the sun behind the wall, cloud attenuation and blind attenuation. Forecast inputs still produce simulated indoor values.
+
+At 15:00 in the south-facing example above, direct light falls from 877 lx at L1 to 21 lx at L7. Turn the window north to retain diffuse daylight without direct sun. Move the time to midnight to see both terms drop to zero.
+
 For R52 the renderer rotates the sun by 275° minus the selected bearing to keep the window fixed in the drawing. The daylight calculation retains geographic azimuth. No other room inherits this orientation.
 
 Move the marker along the solar curve. Bars represent cloud cover. Change the blinds, then select lights near and far from the windows. **Compare lights** uses the same camera on both sides. The divider reveals the change in lamp output under the same daylight and occupancy conditions.

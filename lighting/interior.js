@@ -110,6 +110,29 @@
    focus,lux,power,sun:sky,direct:(current.id===52||$('facing').value==='ifc')&&lux.some(Boolean)?+$('blind').value:0
   })
  }
+ // Project the incoming horizontal direction into the orbit frame.
+ // Arrow length encodes contribution, not distance through the window.
+ function drawBeam(point,sky,lx,width,height){
+  const cam=camera.read(),angle=sky.az+.32-cam.azimuth
+  const pitch=Math.max(.35,Math.min(1.5,.89+cam.elevation))
+  const turn=Math.atan2(Math.cos(angle)*Math.sin(pitch),-Math.sin(angle))
+  const strength=Math.min(1,Math.sqrt(lx/2000))
+  const len=Math.min(width*.32,height*.43,29+strength*59)
+  g.save()
+  g.translate(point.a,point.b)
+  g.rotate(turn)
+  const ribbon=g.createLinearGradient(-len,0,0,0)
+  ribbon.addColorStop(0,'#ffc44a00')
+  ribbon.addColorStop(1,'rgba(255,187,43,'+(.25+.6*strength)+')')
+  g.fillStyle=ribbon
+  g.beginPath();g.moveTo(-len,-10);g.lineTo(-6,-3);g.lineTo(-6,3);g.lineTo(-len,10);g.fill()
+  g.lineJoin=g.lineCap='round'
+  g.beginPath();g.moveTo(-len,0);g.lineTo(-8,0);g.moveTo(-14,-4);g.lineTo(-8,0);g.lineTo(-14,4)
+  g.moveTo(4,0);g.arc(0,0,4,0,2*Math.PI)
+  g.strokeStyle='#182d3dd9';g.lineWidth=4;g.stroke()
+  g.strokeStyle='#ffe496';g.lineWidth=2;g.stroke()
+  g.restore()
+ }
  window.interior={
   roomScene,
   inspect(i){
@@ -121,7 +144,7 @@
   },
   get gpuReady(){return !!gpu},
   pick(x,y){
-   if(bar.hidden)return false
+   if(bar.hidden&&!stage.classList.contains('inside'))return false
    const dist=t=>Math.min(Math.hypot(x-t.u,y-t.v),Math.hypot(x-t.a,y-t.b))
    const hit=hits.slice().sort((a,b)=>dist(a)-dist(b))[0]
    if(hit&&dist(hit)<24){selected=hit.i;schedule()}
@@ -159,7 +182,8 @@
     read.setAttribute('aria-valuenow',i+1)
     read.setAttribute('aria-valuetext',text)
    }
-   const trace=window.sunTrace?.(true,lux,power,i)
+   const beam=beamAt(current,hr(),i)
+   const trace=window.sunTrace?.(true,lux,power,i,beam)
    // Only R52 shares its window and fixture numbering with the meeting scene.
    const study=trace&&current.id===52
    const params=study?'&lamp='+(i+1)+'&bearing='+$('facing').value+'&shade='+Math.round(100*$('blind').value)+
@@ -171,7 +195,10 @@
    const ch=Math.max(65,h-top-(bottom>h*.45?50:bottom))
    g.save();g.translate(left,top);g.beginPath();g.rect(0,0,w-left,ch);g.clip()
    const scene=roomScene(g,w-left,ch,camera.read(),power,i,lux,sky,mode?current.pts[i]:null)
-   if(sky.altitude>0){
+   if(study){
+    const point=scene.targets.find(t=>t.i===i)
+    if(point&&beam.lx)drawBeam(point,localSky(sky),beam.lx,w-left,ch)
+   }else if(sky.altitude>0){
     // Plan direction of incoming sunlight in the rotating room frame.
     const cam=camera.read(),a=localSky(sky).az-(cam.azimuth-.32)
     const tilt=Math.sin(Math.min(1.51,Math.max(.35,.89+cam.elevation)))
@@ -188,8 +215,10 @@
    const marker=hits.find(t=>t.i===i)
    badge.hidden=!marker||marker.u<left+8||marker.u>w-8||marker.v<top+5||marker.v>top+ch
    if(!badge.hidden){
-    badge.style.left=Math.max(left+43,Math.min(w-43,marker.u))+'px'
-    badge.style.top=Math.max(top+1,marker.v-35)+'px'
+    const side=study&&beam.lx?(marker.u<(left+w)/2?1:-1):0
+    badge.classList.toggle('beside',!!side)
+    badge.style.left=Math.max(left+43,Math.min(w-43,marker.u+side*54))+'px'
+    badge.style.top=Math.max(top+1,marker.v-(side?13:35))+'px'
     badge.textContent='L'+(i+1)+' · '+power[i]+'%'
    }
    return true

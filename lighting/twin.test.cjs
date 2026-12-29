@@ -23,7 +23,7 @@ function page(){
  const context={document,location:{search:''},innerWidth:1440,keepView(){},addEventListener(){},requestAnimationFrame:()=>1,cancelAnimationFrame(){},setInterval,clearInterval,URLSearchParams,MutationObserver:class{observe(){}},ResizeObserver:class{observe(){}}}
  context.window=context.parent=context
  context.attachOrbit=()=>({reset(){},enable(){},read:()=>({}),bar:stub()})
- vm.runInNewContext(script+';globalThis.page={all,levels,lookup,choose,renew,outputAt,solar,daylightOutput,duty,impact:()=>lastImpact}',context)
+ vm.runInNewContext(script+';globalThis.page={all,levels,lookup,choose,renew,outputAt,solar,beamAt,daylightOutput,duty,impact:()=>lastImpact}',context)
  return {...context.page,set(values){for(const [id,v] of Object.entries(values))element(id)[typeof v==='boolean'?'checked':'value']=v;context.page.renew()},text:id=>element(id).textContent}
 }
 const total=(p,k)=>p.impact()[0].reduce((s,pair)=>s+pair[k],0)
@@ -117,4 +117,20 @@ test('R52 daylight, lamp output and room watts respond to bearing and blinds',()
   const power=p.outputAt(r,15,true,false,'on')
   assert.deepEqual([p.solar(r,15)[0],power[0],Number((power.reduce((a,b)=>a+b,0)*.3).toFixed(1))],[lux,output,w])
  }
+})
+
+test('R52 distinguishes direct light from diffuse daylight and night',()=>{
+ const p=page(),room=p.lookup.get(52)
+ p.set({hour:15,sky:'clear',season:'172',facing:'180',blind:'.45'})
+ assert.deepEqual(Array.from(room.pts,(_,i)=>p.beamAt(room,15,i).lx),[877,387,156,121,43,38,21])
+ assert.equal(p.beamAt(room,15,0).state,'shade')
+ assert.equal(p.beamAt(p.lookup.get(45),15,0),null)
+ p.set({facing:'0'})
+ assert.equal(p.beamAt(room,15,0).state,'behind')
+ assert.equal(p.beamAt(room,15,0).lx,0)
+ assert.ok(p.solar(room,15)[0]>0)
+ assert.equal(p.beamAt(room,0,0).state,'night')
+ p.set({facing:'ifc',blind:'1',sky:'rain'})
+ assert.equal(p.beamAt(room,15,0).state,'cloud')
+ for(let h=0;h<24;h++)p.solar(room,h).forEach((total,i)=>assert.ok(p.beamAt(room,h,i).lx<=total))
 })

@@ -130,17 +130,27 @@ function sun(h){
  const clouds=({met:external?.cloud,clear:5,rain:95,fog:80,patch:h<12?12:h<16?93:45,custom:customSky?.[h]})[$('sky').value]/100
  return {altitude,az,clouds}
 }
-function solar(r,h){
+function solar(r,h,component="total"){
  const {altitude:a,az,clouds:c}=sun(h),transmission=.65*+$('blind').value,dir=$('facing').value
  return r.rays.map(ray=>{
  if(a<=0)return 0
  let sum=0
  for(let [d,b,width] of ray){
  const direct=Math.max(0,Math.cos(az-deg(dir==='ifc'?b:+dir)))*Math.cos(a)
- sum+=width/(1.2+d*d)*Math.exp(-d/6)*Math.sin(a)*transmission*(2400*(1-.65*c)+15500*direct*(1-c)**2)
+ sum+=width/(1.2+d*d)*Math.exp(-d/6)*Math.sin(a)*transmission*((component==='direct'?0:2400*(1-.65*c))+15500*direct*(1-c)**2)
  }
  return Math.round(sum)
  })
+}
+// A modeled contribution at the sample, not a geometric visibility test.
+function beamAt(room,h,i){
+ if(room.id!==52)return null
+ const sky=sun(h),bearing=$('facing').value
+ const front=room.rays[i].some(([,b])=>Math.cos(sky.az-deg(bearing==='ifc'?b:+bearing))>0)
+ const lx=solar(room,h,'direct')[i]
+ const state=sky.altitude<=0?'night':!front?'behind':!lx?'weak':
+  sky.clouds>=.8?'cloud':+$('blind').value<1?'shade':'sun'
+ return {lx,state}
 }
 function duty(h){return $('shift').value==='day'?h>=8&&h<18:$('shift').value==='flex'?h>=10&&h<20:h>=20||h<6}
 function present(r,h,assumption){

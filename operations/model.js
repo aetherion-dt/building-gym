@@ -37,7 +37,7 @@ function skyAt(t,policy){
   const altitude=57*Math.sin(Math.PI*(t+40)/740)
   return {temp:13+7*Math.sin(Math.PI*(t-85)/720),cover:policy.cloud?100:0,az:95+t*170/660,altitude,light:Math.sin(Math.PI*(t+40)/740)}
  }
- const i=Math.min(10,Math.floor(t/60)),a=f.points[i],b=f.points[i+1],u=t/60-i
+ const i=Math.min(f.points.length-2,Math.floor(t/60)),a=f.points[i],b=f.points[i+1],u=t/60-i
  const date=new Date(a.ms+u*3600000),rad=Math.PI/180
  const n=1+Math.floor((date-Date.UTC(date.getUTCFullYear(),0,1))/86400000)
  const phase=rad*360*(n-81)/364
@@ -53,14 +53,18 @@ function exposure(r,sky){
  return Math.min(.7,gain/r.fixtures*sky.light)*(1-.0065*sky.cover)
 }
 // Exact one-minute update for a lumped thermal mass. W, J/K and degrees Celsius.
-function heatStep(room,indoor,outdoor,ach,occupants,watts,daylight,conditioning,band=0){
+function heatResponse(room,ach){
  const loss=room.area*(.65+1.2*1005*3*ach/3600)
+ return {loss,factor:-Math.expm1(-60*loss/(room.area*110000))/loss}
+}
+function heatStep(room,indoor,outdoor,ach,occupants,watts,daylight,conditioning,band=0){
+ const {loss,factor}=heatResponse(room,ach)
  const gains=occupants*75+watts+room.area*daylight*34
  const error=22-indoor
  const demand=Math.sign(error)*Math.max(0,Math.abs(error)-band)
  const hvac=conditioning?Math.max(-90,Math.min(90,demand*28))*room.area:0
  const net=gains+hvac-loss*(indoor-outdoor)
- return {next:indoor+net*(-Math.expm1(-60*loss/(room.area*110000)))/loss,hvac,gains}
+ return {next:indoor+net*factor,hvac,gains}
 }
 function stepAir(ppm,count,volume,ach){
  const k=ach/60

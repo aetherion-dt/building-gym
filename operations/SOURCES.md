@@ -18,6 +18,10 @@ Device placement relative to the floor plan is unverified. The replay does not e
 
 The hourly archive provides instantaneous temperature TA (°C) and hourly sunshine duration SDUR1H (minutes). The 2025 input contains 8,760 observations of each. UTC observations are aligned to Europe/Tallinn, including summer time. Temperature is interpolated between hourly values from 08:00 through 19:00. Each hourly sunshine sum is assigned to the preceding hour. The sunshine fraction drives an illustrative daylight factor of 0.35 plus 0.65 times that fraction. Sunshine duration is neither measured irradiance nor observed cloud cover. Derived energy is rounded to the nearest Wh per component and day. The day view computes with unrounded values.
 
+### R52 midnight-to-midnight samples
+
+`meeting/day-records.js` uses the 2025 Tallinn-Harku file from the download instructions below. For 1 July, 5 July and 18 January in that order, let `d` be 00:00 in Europe/Tallinn. Each row contains the epoch seconds of `d`, TA at hours 0 through 24 and SDUR1H at hours 1 through 24. The latter gives sunshine minutes over the preceding hour. The last temperature is the next local midnight. None of these dates crosses a clock change. The daytime overlap is checked against `season-data.js`. The same station data are used for hypothetical orientations. No indoor measurements enter this comparison.
+
 ## Daily forecast check
 
 Two cumulative SmartlivingEPC meter series from the archive cited above are evaluated separately. The source reports kWh. End use and meter boundaries are unverified. The source timestamps have no explicit offset. Weather is matched by calendar date assuming the meter dates follow local civil dates. The check does not establish billing accuracy, real-time data availability or the performance of the 3D room model.

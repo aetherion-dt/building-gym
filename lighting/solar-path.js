@@ -40,7 +40,7 @@
   <button id="traceFetch" >${action} ↓</button>
  </div>
  <div class="traceSummary"><strong id="traceWatts" aria-live="polite"></strong>
- <div class="traceInfo"  role="status" id="traceInfo"></div></div>
+ <div class="traceInfo"><span id="traceBeam" hidden></span><div role="status" id="traceInfo"></div></div></div>
  <div class="tracePoints"><span>${t('조명별 출력','Output by light','照明別の出力')}</span>
  <div id="traceLights"></div></div>`
  const stage=cv.closest('.stage')
@@ -189,7 +189,7 @@
    Object.assign(marker,{room:current.id,index:selected,width:lights.clientWidth})
   }
  }
- function show(h,lux,power,i){
+ function show(h,lux,power,i,beam){
   showFixture(lux,power,i)
   const hour=window.weatherHour?.(h),a=sun(h),alt=degrees(a.altitude)
   const label=t('구름 ','Clouds ','雲量 ')+Math.round(100*a.clouds)+'%'
@@ -214,7 +214,21 @@
   readout('traceLux',fig(lux[i])+' lx')
   const now=hour?source.format(hour.time).slice(0,5)+' · '+hour.temp+' °C · '+t('발표 ','Issued ','発表 ')+source.format(source.stamp):''
   const hint=t('곡선은 태양 고도 · 막대는 구름의 양','Sun elevation curve · bars show cloud cover','曲線は太陽高度・棒は雲量')
-  writeSource(notice||now||hint,!!hour)
+  const direct=$('traceBeam')
+  direct.hidden=!beam
+  if(beam){
+   const reason={
+    night:t('해가 진 뒤','Night','日没後'),
+    behind:t('창 반대편','Sun behind wall','窓の反対側'),
+    weak:t('미미함','Negligible','ごく弱い'),
+    cloud:t('구름 감쇠','Cloud cover','雲で減衰'),
+    shade:t('블라인드 감쇠','Blinds','ブラインドで減衰'),
+    sun:t('창을 향한 해','Sun facing window','窓側から入射')
+   }[beam.state]
+   direct.dataset.state=beam.state
+   readout('traceBeam','L'+(i+1)+' · '+t('직사광','Direct','直射光')+' '+fig(beam.lx)+' lx · '+reason)
+  }
+  writeSource(notice||now||(beam?'':hint),!!hour)
   const running=cycle.checked
   $('tracePlay').setAttribute('aria-pressed',String(running))
   readout('tracePlay',running?'Ⅱ':'▶')
@@ -235,7 +249,7 @@
   path.style.setProperty('--solarY',y(a)+'px')
   path.classList.toggle('isNight',a.altitude<=0)
  }
- window.sunTrace=(visible,lux,power,i)=>{
+ window.sunTrace=(visible,lux,power,i,beam)=>{
   if(!visible||drill){
    if(open)toggle(false)
    active=false
@@ -255,7 +269,7 @@
   button.hidden=open;path.hidden=!open
   button.setAttribute('aria-expanded',String(open))
   if(!open){marker.index=-1;return 0}
-  show(hr(),lux,power,i)
+  show(hr(),lux,power,i,beam)
   const side=landscape.matches||(path.offsetWidth===312&&stage.clientWidth>=680)
   return side?{left:path.offsetLeft+path.offsetWidth+8,top:7}:{left:0,top:path.offsetHeight+8}
  }

@@ -16,6 +16,28 @@ const meetingTrial=(()=>{
   const leave=c.extend?80:65
   return clip(Math.min(t-13,leave-t),0,c.count)
  }
+ function loadAt(station,sky,rotation,blind,on,auto,lost,count,target){
+  // Preserve the reference curve. Only the clear-sky share
+  // of the solar gain changes with orientation. The shade affects both
+  // diffuse and direct light and is a simplified solar gain multiplier.
+  const base=exposure(room,station)
+  const sunlight=blind*(base+(rotation?(exposure(room,sky)-base)*(1-sky.cover/100):0))
+  const demand=room.rays.map(rays=>{
+   // A bounded control signal, not lux. Use each point's window bearing,
+   // a 1.9 m head-to-workplane gap and a soft edge at the reach of direct sun.
+   const incident=clip(blind*rays.reduce((sum,[d,bearing,width])=>{
+    const facing=Math.max(0,Math.cos((sky.az-bearing)*Math.PI/180))
+    const reach=1.9*facing/Math.tan(Math.max(.1,sky.altitude)*Math.PI/180)
+    const direct=clip(.5+(reach-d)/.9,0,1)*facing*(1-sky.cover/100)
+    const diffuse=Math.exp(-d/3.8)*(1-.68*sky.cover/100)
+    return sum+clip(width/4,0,1)*(.84*direct+.92*diffuse)*sky.light
+   },0),0,.85)
+   const output=!on?0:!auto||lost?100:count===0?30:clip(target-Math.round(incident*100),15,100)
+   return {output,incident,watts:30*output/100}
+  })
+  const watts=demand.reduce((v,p)=>v+p.watts,0)
+  return {sunlight,demand,watts}
+ }
  function run(opts={},archive=seasonData.records){
   const c={story:'regular',weather:0,count:8,extend:false,mode:'work',delay:5,bearing:'ifc',shade:100,...opts}
   if(!bearings.includes(c.bearing)||!shades.includes(c.shade)||
@@ -51,26 +73,8 @@ const meetingTrial=(()=>{
     const active=hasBooking&&released===null
     const standby=auto&&t<90&&count===0&&(expired||released!==null)
     const on=auto?lost||peopleHere>0||(active&&t>=10):t>=10&&hasBooking
-    // Preserve the reference curve. Only the clear-sky share
-    // of the solar gain changes with orientation. The shade affects both
-    // diffuse and direct light and is a simplified solar gain multiplier.
-    const base=exposure(room,station)
-    const sunlight=blind*(base+(rotation?(exposure(room,sky)-base)*(1-sky.cover/100):0))
     const target=c.mode==='present'?56:c.mode==='bright'?100:85
-    const demand=room.rays.map(rays=>{
-     // A bounded control signal, not lux. Use each point's window bearing,
-     // a 1.9 m head-to-workplane gap and a soft edge at the reach of direct sun.
-     const incident=clip(blind*rays.reduce((sum,[d,bearing,width])=>{
-      const facing=Math.max(0,Math.cos((sky.az-bearing)*Math.PI/180))
-      const reach=1.9*facing/Math.tan(Math.max(.1,sky.altitude)*Math.PI/180)
-      const direct=clip(.5+(reach-d)/.9,0,1)*facing*(1-sky.cover/100)
-      const diffuse=Math.exp(-d/3.8)*(1-.68*sky.cover/100)
-      return sum+clip(width/4,0,1)*(.84*direct+.92*diffuse)*sky.light
-     },0),0,.85)
-     const output=!on?0:!auto||lost?100:count===0?30:clip(target-Math.round(incident*100),15,100)
-     return {output,incident,watts:30*output/100}
-    })
-    const watts=demand.reduce((v,p)=>v+p.watts,0)
+    const {sunlight,demand,watts}=loadAt(station,sky,rotation,blind,on,auto,lost,count,target)
     // The fresh air schedule is shared to isolate the lighting and HVAC impact.
     if(air>=700)vent=true
     if(air<650)vent=false
@@ -102,5 +106,5 @@ const meetingTrial=(()=>{
  function compareDays(trial,archive=seasonData.records){
   return days.map((day,weather)=>day===trial.date?trial:run({...trial.settings,weather},archive))
  }
- return {duration,days,start,room,reference,bearings,shades,run,compareDays}
+ return {duration,days,start,room,reference,bearings,shades,loadAt,run,compareDays}
 })()

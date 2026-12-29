@@ -72,7 +72,7 @@
  <div class="mtSpace">
   <div class="mtViewport">
    <div class="mtBar">
-    <b>TalTech <i>/</i> 1F <i>/</i> R52</b>
+    <div class="dcEntry"><b>TalTech <i>/</i> 1F <i>/</i> R52</b><button id="mtDay" aria-controls="mtDayPanel" aria-expanded="false"></button></div>
     <div class="mtMode">${rows('Layer',[labels.all,labels.light,labels.air])}${button('Plan','2D')}</div>
    </div>
    <div id="mtWorld">
@@ -92,6 +92,7 @@
      <button id="mtCompare" aria-pressed="false"></button>
      ${button('Window',daylight.title,'sun')}
     </div>
+    <div id="mtDayChoice" hidden></div>
     <div id="mtLoading" role="status"></div><div id="mtProgress" hidden><i></i></div>
    </div>
    <div class="mtContext">
@@ -99,6 +100,7 @@
     <div id="mtSceneInfo"></div>
    </div>
   </div>
+  <div class="mtPanel" id="mtDayPanel" hidden></div>
   <div class="mtPanel" id="mtStandard">
    <div class="mtStory">
     <div class="mtSituation">${select('Story',labels.scenario,scenarios)} ${button('Guide',T('45 s tour','45초 시연','45秒体験'),'play')}<button id="mtHint" aria-haspopup="dialog">${T('Help','안내','解説')}</button>${button('Options',labels.settings,'adjust',true)}</div>
@@ -137,6 +139,7 @@
    </div>
    <div class="mtLegend"><b id="mtPower"></b><span id="mtRef"></span><span id="mtAuto"></span></div>
   </div>
+  <div id="mtDayStrip" hidden></div>
   <div class="mtLine">
    <svg id="mtChart" viewBox="0 0 1100 74" preserveAspectRatio="none" aria-hidden="true"></svg>
    <input id="mtSeek" min="0" max="110" type="range" step="1" aria-label="${labels.time}">
@@ -159,7 +162,7 @@
  let chartDirty=true,fraction=0,tour=null,compare=false,cut=.50,adoptReport=false,entryEpoch=0
  // In the window study the chart compares two automatic runs. Keep
  // the scheduled run intact for the standard report and the guided tour.
- let study=null
+ let study=null,daily=null
  const reference=()=>study?study.original.smart:series.fixed
  const selectOn=(k,i)=>[...$m(k).children].forEach((q,n)=>q.setAttribute('aria-pressed',String(n===i)))
  const put=(k,s)=>{const o=$m(k);if(o.textContent!==s)o.textContent=s}
@@ -207,7 +210,7 @@
   for(let i=0;i<34;i++){
    g.fillStyle='#cfb48330';g.fillRect(...xy([-22,-2+i*.27]),10*s,1)
   }
-  if(study){
+  if(study||daily){
    // Project a 2.6 m window head onto the floor, clipped to the room.
    const r=Math.PI/180,sky=f.sky
    const facing=Math.cos((sky.az-meetingTrial.reference)*r)
@@ -273,8 +276,23 @@
   if(after!=null&&after<f.count)return {i:f.count-1,t:fraction,outward:true}
   return null
  }
+ let travel=null
+ function roomFrame(f){
+  if(!daily||flatMode||!three||reduced.matches){travel=null;return daily?{...f,fullDay:true}:f}
+  const now=performance.now()
+  if(!travel)travel={value:f.blind,goal:f.blind}
+  if(travel.goal!==f.blind)travel={start:now,from:travel.value,goal:f.blind}
+  if(travel.start!==undefined){
+   const t=Math.min(1,(now-travel.start)/380)
+   travel.value=travel.from+(travel.goal-travel.from)*t*t*(3-2*t)
+   if(t<1)requestFrame()
+   else travel={value:f.blind,goal:f.blind}
+  }
+  return {...f,roller:travel.value,fullDay:true}
+ }
  function draw(){
   if(!d.open||!series||!controller||document.hidden)return
+  if(reduced.matches)travel=null
   const view=controller.view(),f=frame()
   const pair=compare?{fixed:series.fixed.frames[minute],smart:series.smart.frames[minute],cut}:null
   if(flatMode||!three){
@@ -282,7 +300,7 @@
     overview2D(pair.fixed,0,cut)
     positions=overview2D(pair.smart,cut,1)
    }else positions=overview2D(f)
-  }else positions=three.draw(view,f,fixture,['all','light','air'][layer],phase,walking(),pair)||[]
+  }else positions=three.draw(view,roomFrame(f),fixture,['all','light','air'][layer],phase,walking(),pair)||[]
   $m('Compass').style.transform='rotate('+((flatMode||!three?0:-view.yaw)+f.rotation)+'deg)'
   const marker=$m('Beacon'),xy=positions[fixture]
   marker.hidden=compare||layer!==1||!xy||xy[0]<0||xy[1]<0||xy[0]>world.clientWidth||xy[1]>world.clientHeight
@@ -298,11 +316,11 @@
   if(!d.open||document.hidden||$m('Sheet').open)return
   if(tour)advanceTour(now)
   else if(play){
-   const time=clamp(playingFrom+(now-startTime)*Number($m('Speed').value)/1000,0,series.duration)
+   const time=clamp(playingFrom+(now-startTime)*Number($m('Speed').value)*(daily?15:1)/1000,0,series.duration)
    // Retain every minute at the base speed even if a busy GPU stalls.
    // An overdue frame is shown for at least one repaint before catching up.
    let t=Math.floor(time)
-   if($m('Speed').value==='1'&&t>minute+1){
+   if(!daily&&$m('Speed').value==='1'&&t>minute+1){
     t=minute+1
     startTime=now-(t-playingFrom)*1000
    }
@@ -315,13 +333,14 @@
    if(!flatMode&&three&&!reduced.matches&&three.ready())draw()
    prev=now
   }
-  if(tour||play||(!flatMode&&three&&!reduced.matches&&(frame().count||layer===2)))requestFrame()
+  if(travel?.start!==undefined||tour||play||(!flatMode&&three&&!reduced.matches&&(frame().count||layer===2)))requestFrame()
  }
  function requestFrame(){
   if(!activity&&d.open&&!document.hidden&&!$m('Sheet').open)activity=requestAnimationFrame(animate)
  }
  function display(){
   const usePlan=flatMode||!three
+  if(usePlan)travel=null
   studio.hidden=usePlan;plan.hidden=!usePlan
   $m('Plan').disabled=!three||contextLost
   $m('Plan').textContent=usePlan?'3D':'2D'
@@ -387,6 +406,7 @@
  const signed=(x,n=1)=>(Math.abs(x)<.5*10**-n?'':x>0?'+':'−')+digits(Math.abs(x),n)
  function update(repaint=true){
   if(!series||!d.open)return
+  if(daily)return dayUpdate()
   if(chartDirty)renderChart()
   const f=frame(),story=tour?tour.chapters[tour.part].text:describe(f),left=reference().frames[minute].power,right=series.smart.frames[minute].power
   d.dataset.minute=minute
@@ -465,7 +485,7 @@
   showPanel($m('Reason').textContent,'<p></p>')
   $m('Detail').firstElementChild.textContent=$m('Note').textContent
  }
- $m('Info').onclick=()=>showPanel(labels.info,
+ $m('Info').onclick=()=>daily?dailyInfo():showPanel(labels.info,
   '<b>TalTech · R52 · 55.33 m²</b><p>'+
   T('The room outline and windows use the SmartlivingEPC IFC. The furniture, seven 30 W lights, people, bookings and airflow are illustrative.','SmartlivingEPC 건물 도면의 방 윤곽과 창 위치를 썼습니다. 가구, 30 W 조명 7개, 재실 인원, 예약과 공기 흐름은 가상입니다.','部屋の輪郭と窓はSmartlivingEPCのIFCを使用。家具、30 Wの照明7台、人数、予約、気流は仮想です。')+
   '</p><p><a href="https://doi.org/10.5281/zenodo.15782433" target="_blank" rel="noopener">Veliskaki et al. (2025) · CC BY 4.0 ↗</a></p>'+
@@ -787,10 +807,203 @@
  $m('Record').onchange=e=>changeStudy({weather:+e.target.value})
  tabsFor('Facing',i=>changeStudy({bearing:meetingTrial.bearings[i]}))
  tabsFor('Blind',i=>changeStudy({shade:meetingTrial.shades[i]}))
- tabsFor('Roles',n=>{leaveStudy();role=n;if(n!==0)simulation=true;chartDirty=true;update()})
+ // A daily plan and the 110-minute meeting have independent clocks.
+ const dayLabels={
+  title:T('24 h blinds','하루 자동 제어','1日の自動制御'),
+  fixed:T('Fixed','고정','固定'),auto:T('Auto','자동','自動'),
+  schedule:T('Blind schedule','블라인드 시간표','ブラインド時刻表'),
+  fixedLevel:T('Fixed blind','고정 투과율','固定透過率'),
+  open:T('Open all day','하루 종일 개방','終日全開'),
+  time:T('Time','시각','時刻')
+ }
+ const clockDay=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')
+ const axis=d.querySelector('.mtAxis')
+ const nav=d.querySelector('.mtExperiments')
+ const speed=$m('Speed')
+ const dayInput=$m('Day')
+ const dayPane=$m('DayPanel')
+ const stamp=t=>clockDay(t)+' · '+series.smart.plan[Math.floor(t/60)]+'%'
+ const miniTable=()=>[labels.light,daylight.hvac,labels.sum].map((name,i)=>
+  '<b>'+name+'</b><span id="mtDF'+i+'"></span><span id="mtDA'+i+'"></span><b id="mtDD'+i+'"></b>').join('')
+ dayPane.innerHTML=`
+  <div class="dcSettings">
+   <div class="mtSunHead"><b>${dayLabels.schedule}</b>${select('DayWeather',labels.solar,[[0,'07.01'],[1,'07.05'],[2,'01.18']].map(([key,date])=>[key,date+' · '+[T('Sun','맑음','晴れ'),T('Dim','흐림','曇り'),T('Cold','겨울','冬')][key]]))}</div>
+   <div class="mtSunField"><span id="mtDAngle"></span>${rows('DBearing',daylight.bearing)}</div>
+   <div class="mtSunField"><span id="mtDLevel">${dayLabels.fixedLevel}</span>${rows('DShade',['100%','45%','12%'])}</div>
+  </div>
+  <div class="dcResult">
+   <div class="mtSunHead"><b>${T('24 h · simulation','24시간 모의 결과','24時間の試算')}</b><strong id="mtDSaving"></strong></div>
+   <div class="mtSunLedger" aria-live="polite" aria-atomic="true"><span>kWh</span><span>${dayLabels.fixed}</span><span>${dayLabels.auto}</span><span>${T('Change','증감','差')}</span>${miniTable()}</div>
+   <p id="mtDWhy"></p>
+  </div>
+  <div class="dcLinks">${button('Jump',T('Next change','다음 전환','次の切替'),'go')}${button('DayReport',T('Plan & data','운영표와 근거','運転表と根拠'),'live')}</div>`
+ $m('DayChoice').innerHTML=rows('DView',[dayLabels.fixed,dayLabels.auto])
+ for(const [group,id] of [['DBearing','DAngle'],['DShade','DLevel']]){
+  $m(group).setAttribute('role','group')
+  $m(group).setAttribute('aria-labelledby','mt'+id)
+ }
+ function dayLedger(){
+  const a=series.fixed.wh,b=series.smart.wh
+  const list=w=>[w.lights,w.heat+w.cool,w.total].map(v=>v/1000)
+  const base=list(a),auto=list(b)
+  for(let i=0;i<3;i++){
+   put('DF'+i,digits(base[i],2));put('DA'+i,digits(auto[i],2))
+   put('DD'+i,signed(auto[i]-base[i],2))
+   $m('DD'+i).classList.toggle('more',auto[i]-base[i]>=.005)
+  }
+  put('DSaving',signed(100*(b.total-a.total)/a.total)+'%')
+  $m('DSaving').classList.toggle('more',b.total>a.total)
+  const events=series.smart.changes
+  const why=!events.length?T('The plan leaves the blind open. Extra daylight helps more than shading today.','오늘은 블라인드를 계속 엽니다. 햇빛을 들이는 쪽이 전력을 덜 씁니다.','今日は終日全開です。日射を取り入れる方が電力量を抑えられます。'):
+   T('Select a point on the strip to inspect the room at that hour.','아래 시간표를 눌러 블라인드가 바뀌는 시점의 실내를 확인하세요.','下の時刻表で切替時の室内を確認できます。')
+  const moreLight=a.lights<b.lights
+  const different=moreLight&&a.total>b.total
+  const held=Math.abs(series.fixed.end-daily.open.end)>.05||series.fixed.comfort>daily.open.comfort+1e-8
+  put('DWhy',held&&a.total<b.total?
+   T('The fixed setting uses less electricity but falls outside the temperature limits.','고정 설정이 전력을 덜 쓰지만 온도 조건을 충족하지 못합니다.','固定の方が省電力ですが温度条件を満たしません。'):
+   different?T('Lights use more, but lower HVAC use cuts the total. Switch between the two views below the room.','조명은 더 쓰지만 냉난방이 더 많이 줄어듭니다. 실내 화면에서 고정과 자동을 번갈아 보세요.','照明は増えても空調がそれ以上に減ります。室内で固定と自動を切り替えてみましょう。'):why)
+  $m('Jump').disabled=!events.length
+  $m('Jump').querySelector('span').textContent=events.length?T('Next change','다음 전환','次の切替'):dayLabels.open
+  $m('Jump').setAttribute('aria-label',$m('Jump').querySelector('span').textContent)
+  $m('Jump').title=$m('Jump').getAttribute('aria-label')
+ }
+ function dayChart(){
+  const {smart,fixed}=series
+  const peak=Math.max(1,smart.peak,fixed.peak)
+  // Keep power curves, sun hours and transmission on a single time axis.
+  const path=run=>run.frames.map((f,i)=>(i?'L':'M')+(1100*i/1439).toFixed(2)+','+(71-66*f.power.total/peak).toFixed(1)).join(' ')
+  const ticks=smart.plan.map((pct,h)=>{
+   const sky=smart.frames[h*60+30].sky
+   const weight=sky.light*(1-sky.cover/100)
+   return '<rect x="'+1100*h/24+'" y="0" width="'+1100/24+'" height="74" fill="#e9ae46" opacity="'+(weight*.30)+'"/>'
+  }).join('')
+  $m('Chart').innerHTML=ticks+'<path class="mtFixed" d="'+path(fixed)+'"/><path class="mtSmart" d="'+path(smart)+'"/>'
+  const moves=smart.changes
+  series.stops=moves.length?[0,...moves].map(h=>h*60):[480,720,960,1200]
+  $m('Steps').innerHTML=series.stops.map((t,i)=>'<button data-n="'+i+'" aria-label="'+dayLabels.auto+' '+stamp(t)+'"><b>'+clockDay(t)+'</b> '+smart.plan[t/60]+'%</button>').join('')
+  $m('DayStrip').innerHTML=smart.plan.map((pct,h)=>'<button type="button" data-level="'+pct+'" aria-label="'+stamp(h*60)+'" title="'+stamp(h*60)+'"></button>').join('')
+ }
+ function refreshDay(patch,initial=false){
+  const opts={...daily.opts,...patch}
+  if(!daily.solver||opts.weather!==daily.opts.weather||opts.bearing!==daily.opts.bearing)
+   daily.solver=blindDay.solve(opts.weather,opts.bearing)
+  daily.opts=opts
+  series=daily.solver.compare(opts.shade)
+  if(initial)minute=60*(series.smart.changes[0]??14)+20
+  daily.open=daily.solver.compare(100).fixed
+  const {weather,bearing,shade}=opts
+  $m('DayWeather').value=weather
+  put('DAngle',T('Facing','창 방향','窓の向き')+' · '+(bearing==='ifc'?meetingTrial.reference:bearing)+'°')
+  selectOn('DBearing',meetingTrial.bearings.indexOf(bearing))
+  selectOn('DShade',meetingTrial.shades.indexOf(shade))
+  daily.hour=null;dayLedger();dayChart()
+  for(const [k,v] of Object.entries({day:1,weather,bearing,shade}))url.searchParams.set(k,v)
+  setHash('meeting')
+  update()
+ }
+ function dayUpdate(){
+  const f=frame(),hr=Math.floor(minute/60),pct=Math.round(100*f.blind)
+  const state=simulation?dayLabels.auto:dayLabels.fixed
+  d.toggleAttribute('data-night',f.sky.altitude<0)
+  d.dataset.minute=minute
+  d.dataset.current=simulation?'auto':'fixed'
+  put('Clock',clockDay(minute));put('State',state+' · '+pct+'%')
+  put('Date',series.date+' · '+labels.history)
+  put('Weather',digits(f.sky.temp)+' °C · '+Math.round((100-f.sky.cover)*.6)+labels.mins+T(' sun',' 일조',' 日照'))
+  put('Focus',layer===1?'L'+(fixture+1)+' · '+f.points[fixture].output+'% · '+power(f.power.lights):
+   layer===2?f.ach+' ACH · '+fmt(f.air)+' ppm':digits(f.temperature)+' °C · '+f.count+T(' people','명','人'))
+  $m('Focus').disabled=layer!==1
+  put('Power',labels.power+' · '+power(f.power.total))
+  put('Ref',dayLabels.fixed+' '+power(series.fixed.frames[minute].power.total))
+  put('Auto',dayLabels.auto+' '+power(series.smart.frames[minute].power.total))
+  selectOn('DView',+simulation);selectOn('Layer',layer)
+  const current=series.stops.reduce((n,t,i)=>t<=minute?i:n,-1)
+  selectOn('Steps',current)
+  if(daily.hour!==hr){daily.hour=hr;selectOn('DayStrip',hr)}
+  $m('Seek').value=minute
+  $m('Seek').setAttribute('aria-valuetext',clockDay(minute)+' · '+state+' '+pct+'%')
+  d.style.setProperty('--mtAt',100*minute/1439+'%')
+  draw();requestFrame()
+ }
+ function dailyInfo(){
+  const {smart,fixed}=series
+  const plan=[0,...smart.changes].map((h,i,a)=>'<tr><td>'+clockDay(h*60)+'–'+clockDay((a[i+1]??24)*60)+'</td><td>'+smart.plan[h]+'%</td></tr>').join('')
+  const desc=T('Five simulated meetings, the same weather and ventilation. The blind can move up to three times between 06:00 and 20:00. All-day fixed settings are also tested.','가상 회의 5건과 같은 기상·환기 조건으로 비교합니다. 오전 6시부터 오후 8시 사이에 최대 세 번 조정하며 종일 고정하는 경우도 계산합니다.','同じ天候と換気で仮想会議5件を比較。6時から20時に最大3回調整します。終日固定も計算します。')
+  const limit=T('The plan minimizes simulated lighting and HVAC electricity among eligible schedules. Compared with open blinds, occupied peak temperature deviation from 22 °C may not increase and the final temperature must be within 0.05 °C.','조건을 통과한 후보 중 조명과 냉난방의 합이 가장 작습니다. 완전 개방 때보다 재실 중 22°C 기준 최대 편차가 커지지 않고 자정 실온 차이가 0.05°C 이내여야 합니다.','条件を満たす中で照明と空調の合計電力量が最小の案です。全開時より在室中の22°Cからの最大偏差が増えず、終了時の室温差が0.05°C以内の案に限定します。')
+  const endDiff=series.fixed.end-daily.open.end
+  const fixedNote=Math.abs(endDiff)>.05||fixed.comfort>daily.open.comfort+1e-8?
+   T('The selected fixed setting is outside the temperature limits.','선택한 고정 설정은 온도 조건을 벗어납니다.','選択した固定設定は温度条件を外れます。'):''
+  const note=T('Full-day replay with recorded weather. The amber bands indicate modeled sunshine. Glare, actuator power and equipment wear are outside the model.','하루 전체의 기상 관측을 이용한 사후 모의 분석입니다. 그래프의 금색은 일조가 강한 시간입니다. 눈부심과 구동 전력, 마모는 계산에서 제외합니다.','観測後の気象記録による試算です。金色は日照の強さ。まぶしさ、駆動電力、摩耗は含みません。')
+  showPanel(dayLabels.schedule,'<b>R52 · '+series.date+' · Tallinn-Harku</b><table><thead><tr><th>'+dayLabels.time+'</th><th>'+daylight.blind+'</th></tr></thead><tbody>'+plan+'</tbody></table><p>'+desc+'</p><b>'+T('Eligible','조건 통과','条件適合')+' '+series.eligible+' / '+series.checked+'</b><p>'+limit+'</p><p>'+labels.shift+' · '+digits(smart.comfort,2)+' °C</p><p>'+T('End temperature vs. open','개방 대비 종료 시 실온 차이','全開時との終了室温差')+' · '+signed(smart.end-daily.open.end,3)+' °C</p><p>'+fixedNote+'</p><p>'+note+'</p>'+button('DailyCSV','CSV · 24 h','down'))
+  $m('DailyCSV').onclick=()=>{
+   const lines=['date,time,bearing_deg,fixed_pct,auto_pct,people,outdoor_c,sun_min_per_hour,fixed_room_c,auto_room_c,fixed_light_w,fixed_heat_w,fixed_cool_w,auto_light_w,auto_heat_w,auto_cool_w']
+   for(const f of smart.frames){
+    const g=fixed.frames[f.t]
+    const values=v=>[v.power.lights,v.power.heat,v.power.cool]
+    lines.push([series.date,clockDay(f.t),meetingTrial.reference-f.rotation,g.blind*100,f.blind*100,f.count,f.sky.temp,(100-f.sky.cover)*.6,g.temperature,f.temperature,...values(g),...values(f)].map(v=>typeof v==='number'?Math.round(v*1e5)/1e5:v).join(','))
+   }
+   const a=document.createElement('a')
+   a.href=URL.createObjectURL(new Blob([lines.join('\r\n')+'\r\n'],{type:'text/csv;charset=utf-8'}))
+   a.download='R52-blinds-'+series.date+'-'+series.settings.bearing+'-'+series.settings.shade+'.csv'
+   a.click();setTimeout(()=>URL.revokeObjectURL(a.href),15000)
+  }
+ }
+ function enterDay(opts){
+  pause()
+  daily={saved:{series,settings,minute,compare,layer,simulation,fixture,study,query:url.search,axis:axis.innerHTML,speed:speed.innerHTML,rate:speed.value}}
+  study=null;compare=false;simulation=true;layer=1
+  d.setAttribute('data-daily','')
+  d.removeAttribute('data-window')
+  $m('Wipe').hidden=$m('Standard').hidden=$m('SunPanel').hidden=nav.hidden=true
+  $m('DayChoice').hidden=dayPane.hidden=$m('DayStrip').hidden=false
+  put('Title',T('R52 · Blind control','R52 · 블라인드 제어','R52・日射制御'))
+  dayInput.textContent=T('← Meeting','← 회의 비교','← 会議比較')
+  dayInput.setAttribute('aria-expanded','true')
+  $m('Seek').max=1439
+  axis.innerHTML=['00:00','06:00','12:00','18:00','24:00'].map(t=>'<span>'+t+'</span>').join('')
+  speed.innerHTML=[1,2,4].map(i=>'<option value="'+i+'"'+(i===2?' selected':'')+'>'+15*i+T(' min/s','분/초','分/秒')+'</option>').join('')
+  refreshDay(opts,true)
+ }
+ function leaveDay(){
+  if(!daily)return
+  pause()
+  const saved=daily.saved
+  ;({series,settings,minute,compare,layer,simulation,fixture,study}=saved)
+  daily=null;travel=null
+  d.removeAttribute('data-daily');d.removeAttribute('data-night');delete d.dataset.current
+  $m('DayChoice').hidden=dayPane.hidden=$m('DayStrip').hidden=true
+  nav.hidden=false
+  showStudy(!!study)
+  put('Title',labels.title)
+  dayInput.textContent=dayLabels.title
+  dayInput.setAttribute('aria-expanded','false')
+  $m('Seek').max=110
+  axis.innerHTML=saved.axis
+  speed.innerHTML=saved.speed;speed.value=saved.rate
+  url.search=saved.query
+  setHash(location.hash)
+  chartDirty=true;update()
+ }
+ dayInput.textContent=dayLabels.title
+ dayInput.onclick=()=>daily?leaveDay():enterDay({weather:settings.weather,bearing:settings.bearing,shade:settings.shade})
+ $m('DayWeather').onchange=e=>refreshDay({weather:+e.target.value})
+ $m('DayReport').onclick=dailyInfo
+ $m('Jump').onclick=()=>{
+  const jumps=series.smart.changes.map(h=>h*60)
+  simulation=true;seek(jumps.find(t=>t>minute)??jumps[0])
+ }
+ $m('DayStrip').onclick=e=>{
+  const h=[...$m('DayStrip').children].indexOf(e.target)
+  if(h>=0){simulation=true;seek(h*60)}
+ }
+ tabsFor('DBearing',i=>refreshDay({bearing:meetingTrial.bearings[i]}))
+ tabsFor('DShade',i=>refreshDay({shade:meetingTrial.shades[i]}))
+ tabsFor('DView',i=>{simulation=!!i;update()})
+
+ tabsFor('Roles',n=>{leaveDay();leaveStudy();role=n;if(n!==0)simulation=true;chartDirty=true;update()})
  tabsFor('Policy',n=>{simulation=!!n;chartDirty=true;update()})
  tabsFor('Mode',n=>{layer=1;recalc({mode:modes[n][0]})})
- tabsFor('Steps',n=>seek(series.stops[n]))
+ tabsFor('Steps',n=>{if(daily)simulation=true;seek(series.stops[n])})
  tabsFor('Layer',selectLayer)
  ;[0,1,2,2].forEach((k,i)=>{$m('Measure'+i).onclick=()=>selectLayer(k)})
  $m('Play').onclick=()=>play?pause():begin()
@@ -842,7 +1055,11 @@
   if(!guided&&!study){
    const param=(k,values)=>values.find(x=>String(x)===url.searchParams.get(k))
    const bearing=param('bearing',meetingTrial.bearings),shade=param('shade',meetingTrial.shades)
-   if(bearing!==undefined||shade!==undefined)enterStudy({
+   if(url.searchParams.get('day')==='1'){
+    const opts={weather:param('weather',[0,1,2])??0,bearing:bearing??'ifc',shade:shade??100}
+    for(const k of ['day','bearing','shade','weather'])url.searchParams.delete(k)
+    enterDay(opts)
+   }else if(bearing!==undefined||shade!==undefined)enterStudy({
     bearing:bearing??'ifc',shade:shade??100,weather:param('weather',[0,1,2])??settings.weather
    },param('lamp',[1,2,3,4,5,6,7]))
   }
@@ -861,7 +1078,7 @@
  entry.onclick=()=>{setHash('meeting');show()}
  $m('Close').onclick=$m('Back').onclick=()=>d.close()
  d.onclose=()=>{
-  entryEpoch++;pause();endTour();leaveStudy()
+  entryEpoch++;pause();endTour();leaveDay();leaveStudy()
   if(activity)cancelAnimationFrame(activity)
   activity=null
   if(location.hash==='#meeting')setHash('')

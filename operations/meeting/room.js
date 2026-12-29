@@ -161,7 +161,10 @@ export function makeStudio(canvas,room){
   box(windows,ink,0,k*.974,1.7,.081,k%3===0?.105:.048,1.9)
  }
  box(windows,metal,0,2.93,2.22,.075,5.86,.04)
- const shade=box(windows,'#e2e4e0',.132,2.93,1.68,.028,5.85,1)
+ const shade=box(windows,'#d7dfdf',.132,2.93,1.68,.028,5.85,1)
+ const hem=box(windows,'#537780',.14,2.93,2.58,.046,5.87,.046)
+ const pleats=Array.from({length:12},(_,i)=>box(windows,'#afbfbe',.149,2.93,2.55-i*.14,.009,5.84,.009))
+ const moving=new Set([shade,hem,...pleats])
  shade.visible=false
  // A clerestory, door jamb and small bench in the return.
  box(east,ink,3.916,.82,1.54,.04,1.98,.91)
@@ -335,7 +338,7 @@ export function makeStudio(canvas,room){
   root.updateWorldMatrix(true,true)
   const batches=new Map(),inv=root.matrixWorld.clone().invert()
   function visit(q){
-   if(q===walk||q===shade)return
+   if(q===walk||moving.has(q))return
    if(q!==root&&(shells.some(a=>a.top===q)||figures.some(o=>o.person===q)))return
    if(q.isMesh&&!q.material.transparent){
     const k=[q.geometry.id,q.material.id,q.castShadow].join('.')
@@ -394,6 +397,7 @@ export function makeStudio(canvas,room){
   const pips=[0,1,2].map(()=>orb(studio,new T.MeshBasicMaterial({color:'#31c4cb'}),0,0,0,.045,.057,.045,false))
   paths.push({wire,curve,pips})
  }
+ const night=new T.Color(0xaac8fa)
  const skyLight=new T.HemisphereLight(0xfffaff,0xdbe7f2,1.46)
  const sun=new T.DirectionalLight(0xffe2b4,2.3)
  sun.castShadow=true
@@ -464,17 +468,22 @@ export function makeStudio(canvas,room){
   const az=sky.az*rad,alt=sky.altitude*rad
   sun.position.copy(xyz(20*Math.sin(az)*Math.cos(alt),20*Math.cos(az)*Math.cos(alt),20*Math.sin(alt)))
   const transmittance=frame.blind??1
-  shade.visible=transmittance<.98
-  shade.scale.y=1.85*(1-transmittance)
+  const roller=frame.roller??transmittance
+  shade.visible=hem.visible=roller<.98
+  shade.scale.y=1.85*(1-roller)
   shade.position.y=2.6-shade.scale.y*.5
+  hem.position.y=2.6-shade.scale.y
+  for(const slat of pleats)slat.visible=shade.visible&&slat.position.y>hem.position.y+.025
   const clear=frame.manualBearing?0:1-sky.cover/100
   const daylight=sky.light*(.36+.64*clear)*transmittance
   // A cutaway wall must not admit direct light from behind the glazing.
   const facesSun=Math.cos(az-275*rad)>0
   sun.intensity=facesSun?clear*transmittance*clamp(sky.light*5,0,1)*1.72:0
   const lamp=frame.power.lights/(room.fixtures*30)
-  skyLight.intensity=.88+.78*daylight+lamp*1.21
-  soft.intensity=.42+lamp*.49+daylight*.48
+  const dusk=frame.fullDay?clamp((5-sky.altitude)/12,0,1):0
+  skyLight.color.set('#fffaff').lerp(night,dusk)
+  skyLight.intensity=.88-.54*dusk+.78*daylight+lamp*1.21
+  soft.intensity=.42-.29*dusk+lamp*.49+daylight*.48
   soft.color.setRGB(1,.95-lamp*.097,.9-lamp*.177)
   for(const {top,normal:[a,b]} of shells){
    top.visible=v.pitch>73||forward.x*a-forward.z*b>-.09
@@ -525,7 +534,7 @@ export function makeStudio(canvas,room){
    }
   }
   // Moving occupants and the sun cast into the same depth buffer as the room.
-  const key=[count,sky.az.toFixed(1),v.yaw.toFixed(0),v.pitch.toFixed(0),sky.cover,transmittance,frame.manualBearing].join('/')
+  const key=[count,sky.az.toFixed(1),v.yaw.toFixed(0),v.pitch.toFixed(0),sky.cover,roller,transmittance,frame.manualBearing].join('/')
   renderer.shadowMap.autoUpdate=false
   renderer.shadowMap.needsUpdate=last!==key||!!motion
   last=motion?null:key
