@@ -34,7 +34,18 @@ test('hourly selection replays through all 1,440 minutes with independent room t
   assert.ok(smart.wh.total<=open.wh.total+1e-6)
   assert.throws(()=>solution.compare(80))
   for(const shade of [100,45,12]){
-   const {smart:other,fixed}=solution.compare(shade)
+   const {smart:other,fixed,hourly}=solution.compare(shade)
+   assert.equal(hourly.rows.length,24)
+   for(const key of ['lights','hvac','total']){
+    const value=w=>key==='hvac'?w.heat+w.cool:w[key]
+    const delta=value(smart.wh)-value(fixed.wh)
+    assert.ok(Math.abs(hourly.rows.reduce((sum,row)=>sum+row[key],0)-delta)<1e-6)
+    for(const row of hourly.rows){
+     const start=row.hour*60
+     const wh=run=>run.frames.slice(start,start+60).reduce((sum,f)=>sum+value(f.power)/60,0)
+     assert.ok(Math.abs(row[key]-(wh(smart)-wh(fixed)))<1e-6)
+    }
+   }
    assert.equal(other,smart)
    assert.equal(smart.frames.length,1440)
    if(fixed.comfort<=open.comfort+1e-8&&Math.abs(fixed.end-open.end)<=.05)assert.ok(smart.wh.total<=fixed.wh.total+1e-6)
@@ -59,4 +70,23 @@ test('hourly selection replays through all 1,440 minutes with independent room t
   }
   if(weather)assert.ok(smart.plan.every(v=>v===100))
  }
+})
+
+test('net extrema ignore zero, retain offsets, and choose the first tied hour',()=>{
+ const run=(lights=0,cool=0)=>({frames:Array.from({length:1440},()=>({power:{lights,heat:0,cool}}))})
+ const base=run()
+ const same=m.hourly(run(10),run(0,10))
+ assert.equal(same.saving,null)
+ assert.equal(same.rise,null)
+ assert.ok(same.rows[0].lights>0&&same.rows[0].hvac<0)
+ const more=m.hourly(run(12),base)
+ assert.equal(more.saving,null)
+ assert.equal(more.rise.hour,0)
+ assert.equal(m.hourly(run(.001),base).rise,null)
+ const last=run()
+ last.frames[1439].power.heat=60
+ const less=m.hourly(base,last)
+ assert.equal(less.rise,null)
+ assert.equal(less.saving.hour,23)
+ assert.equal(less.saving.total,-1)
 })

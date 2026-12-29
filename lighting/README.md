@@ -87,3 +87,7 @@ Run `node --test lighting/twin.test.cjs lighting/daylight-study.test.cjs` from t
 **실내 3D**에서 창가와 안쪽을 선택하면 같은 시각의 자연광 추정치와 조명 출력을 비교할 수 있습니다. 화살표는 빛의 진행 방향입니다. 색과 그림자는 이해를 돕는 모의 표현입니다.
 
 **室内3D**で窓側と奥を切り替えると、同じ時刻の推定昼光照度と照明出力を比較できます。矢印は光の進行方向です。色と影は説明用の模式表現です。
+
+### Peak daylight at one light
+
+[Open R52 at 09:00](https://labs.atrn.ai/demo/building-gym/lighting/twin.html?lang=en&space=52&sun=1&lamp=1&hour=9&bearing=180&shade=45#inside). Choose a light in the 3D room or the list. The solid curve shows sun elevation. The dashed curve scales the modeled daylight at that light to its own daily maximum. Select **Peak daylight** to pause at the earliest hour with the highest illuminance. Change the blinds, sky or window direction and compare the lux readings. The two curves have different scales. A daylight peak may occur outside working hours and does not measure energy savings.

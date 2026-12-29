@@ -23,7 +23,7 @@ function page(){
  const context={document,location:{search:''},innerWidth:1440,keepView(){},addEventListener(){},requestAnimationFrame:()=>1,cancelAnimationFrame(){},setInterval,clearInterval,URLSearchParams,MutationObserver:class{observe(){}},ResizeObserver:class{observe(){}}}
  context.window=context.parent=context
  context.attachOrbit=()=>({reset(){},enable(){},read:()=>({}),bar:stub()})
- vm.runInNewContext(script+';globalThis.page={all,levels,lookup,choose,renew,outputAt,solar,beamAt,daylightOutput,duty,impact:()=>lastImpact}',context)
+ vm.runInNewContext(script+';globalThis.page={all,levels,lookup,choose,renew,outputAt,solar,fixtureDaylight,beamAt,daylightOutput,duty,impact:()=>lastImpact}',context)
  return {...context.page,set(values){for(const [id,v] of Object.entries(values))element(id)[typeof v==='boolean'?'checked':'value']=v;context.page.renew()},text:id=>element(id).textContent}
 }
 const total=(p,k)=>p.impact()[0].reduce((s,pair)=>s+pair[k],0)
@@ -133,4 +133,23 @@ test('R52 distinguishes direct light from diffuse daylight and night',()=>{
  p.set({facing:'ifc',blind:'1',sky:'rain'})
  assert.equal(p.beamAt(room,15,0).state,'cloud')
  for(let h=0;h<24;h++)p.solar(room,h).forEach((total,i)=>assert.ok(p.beamAt(room,h,i).lx<=total))
+})
+
+test('daylight jump selects the earliest maximum for each light and skips dark rooms',()=>{
+ const p=page()
+ const dark=p.fixtureDaylight({...p.lookup.get(52),rays:[[]]},0)
+ assert.equal(dark.peak,0)
+ assert.equal(dark.hour,null)
+ assert.equal(p.fixtureDaylight(p.lookup.get(52),-1),null)
+ for(const facing of ['ifc','0','90','180','270'])for(const sky of ['clear','patch','rain']){
+  p.set({facing,sky,season:'172',blind:'.45'})
+  const room=p.lookup.get(52)
+  room.pts.forEach((_,i)=>{
+   const profile=p.fixtureDaylight(room,i)
+   const readings=Array.from({length:24},(_,h)=>p.solar(room,h)[i])
+   assert.deepEqual(Array.from(profile.values),readings)
+   assert.equal(profile.hour,readings.indexOf(Math.max(...readings)))
+   assert.equal(readings[profile.hour],profile.peak)
+  })
+ }
 })

@@ -73,7 +73,8 @@
    id=room.id
    mode=0
    selected=lamp<=room.pts.length?lamp-1:-1
-   $('hour').value=15
+   const time=query.get('hour')
+   $('hour').value=/^(?:[01]?\d|2[0-3])$/.test(time)?Number(time):15
    $('presence').value='on'
    $('sky').value='clear'
    $('season').value='172'

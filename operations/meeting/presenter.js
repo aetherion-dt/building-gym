@@ -145,6 +145,10 @@
    <input id="mtSeek" min="0" max="110" type="range" step="1" aria-label="${labels.time}">
   </div>
   <div class="mtAxis" aria-hidden="true"><span>14:45</span><span>15:15</span><span>15:40</span><span>16:05</span><span>16:35</span></div>
+  <div id="mtHourTools">
+   <button id="mtBest"></button><button id="mtWorst"></button>
+   <button id="mtUnits"></button>
+  </div>
   <div class="mtMarks" id="mtSteps"></div>
  </div>
  </div>
@@ -867,6 +871,29 @@
   $m('Jump').setAttribute('aria-label',$m('Jump').querySelector('span').textContent)
   $m('Jump').title=$m('Jump').getAttribute('aria-label')
  }
+ function hourlyChart(){
+  const {rows,saving,rise}=series.hourly
+  const peak=Math.max(1,...rows.flatMap(r=>[Math.abs(r.lights),Math.abs(r.hvac)]))
+  const step=1100/24
+  const bar=(v,x,color)=>{
+   const dy=v*34/peak
+   return '<rect x="'+x+'" y="'+(37-Math.max(dy,0))+'" width="17" height="'+Math.abs(dy)+'" fill="'+color+'"/>'
+  }
+  $m('Chart').innerHTML='<rect id="mtBin" width="'+step+'" height="74" fill="currentColor" opacity=".18"/>'+
+   rows.map(r=>bar(r.lights,r.hour*step+4,'var(--lampBar)')+bar(r.hvac,r.hour*step+23,'var(--mtKey)')).join('')+
+   '<line x2="1100" y1="37" y2="37" stroke="var(--ink)" opacity=".65" vector-effect="non-scaling-stroke"/>'
+  for(const [key,row,title] of [['Best',saving,T('Peak saving','최대 절감','最大削減')],['Worst',rise,T('Peak rise','최대 증가','最大増加')]]){
+   const b=$m(key)
+   b.disabled=!row
+   b.textContent=title+' '+(row?clockDay(row.hour*60):'—')
+   b.onclick=row?()=>seek(row.hour*60):null
+  }
+ }
+ $m('Units').onclick=()=>{
+  daily.delta=!daily.delta
+  daily.hour=null
+  dayChart();update()
+ }
  function dayChart(){
   const {smart,fixed}=series
   const peak=Math.max(1,smart.peak,fixed.peak)
@@ -878,6 +905,9 @@
    return '<rect x="'+1100*h/24+'" y="0" width="'+1100/24+'" height="74" fill="#e9ae46" opacity="'+(weight*.30)+'"/>'
   }).join('')
   $m('Chart').innerHTML=ticks+'<path class="mtFixed" d="'+path(fixed)+'"/><path class="mtSmart" d="'+path(smart)+'"/>'
+  d.toggleAttribute('data-hourly',daily.delta)
+  put('Units',daily.delta?T('Power W','전력 W','電力 W'):T('Change Wh','증감 Wh','差 Wh'))
+  if(daily.delta)hourlyChart()
   const moves=smart.changes
   series.stops=moves.length?[0,...moves].map(h=>h*60):[480,720,960,1200]
   $m('Steps').innerHTML=series.stops.map((t,i)=>'<button data-n="'+i+'" aria-label="'+dayLabels.auto+' '+stamp(t)+'"><b>'+clockDay(t)+'</b> '+smart.plan[t/60]+'%</button>').join('')
@@ -913,15 +943,27 @@
   put('Focus',layer===1?'L'+(fixture+1)+' · '+f.points[fixture].output+'% · '+power(f.power.lights):
    layer===2?f.ach+' ACH · '+fmt(f.air)+' ppm':digits(f.temperature)+' °C · '+f.count+T(' people','명','人'))
   $m('Focus').disabled=layer!==1
-  put('Power',labels.power+' · '+power(f.power.total))
-  put('Ref',dayLabels.fixed+' '+power(series.fixed.frames[minute].power.total))
-  put('Auto',dayLabels.auto+' '+power(series.smart.frames[minute].power.total))
+  if(!daily.delta){
+   put('Power',labels.power+' · '+power(f.power.total))
+   put('Ref',dayLabels.fixed+' '+power(series.fixed.frames[minute].power.total))
+   put('Auto',dayLabels.auto+' '+power(series.smart.frames[minute].power.total))
+  }
   selectOn('DView',+simulation);selectOn('Layer',layer)
   const current=series.stops.reduce((n,t,i)=>t<=minute?i:n,-1)
   selectOn('Steps',current)
+  let description=''
+  if(daily.delta){
+   const row=series.hourly.rows[hr]
+   const net=clockDay(hr*60)+'–'+(hr===23?'24:00':clockDay((hr+1)*60))+' · '+T('Net ','순 ','計 ')+signed(row.total)+' Wh'
+   const lights=T('Lights','조명','照明')+' '+signed(row.lights)
+   const hvac=T('HVAC','냉난방','空調')+' '+signed(row.hvac)
+   put('Power',net);put('Ref',lights);put('Auto',hvac)
+   description=' · '+dayLabels.auto+' − '+dayLabels.fixed+' · '+net+' · '+lights+' Wh · '+hvac+' Wh'
+   if(daily.hour!==hr)$m('Bin').setAttribute('x',1100*hr/24)
+  }
   if(daily.hour!==hr){daily.hour=hr;selectOn('DayStrip',hr)}
   $m('Seek').value=minute
-  $m('Seek').setAttribute('aria-valuetext',clockDay(minute)+' · '+state+' '+pct+'%')
+  $m('Seek').setAttribute('aria-valuetext',clockDay(minute)+' · '+state+' '+pct+'%'+description)
   d.style.setProperty('--mtAt',100*minute/1439+'%')
   draw();requestFrame()
  }
@@ -950,7 +992,7 @@
  }
  function enterDay(opts){
   pause()
-  daily={saved:{series,settings,minute,compare,layer,simulation,fixture,study,query:url.search,axis:axis.innerHTML,speed:speed.innerHTML,rate:speed.value}}
+  daily={delta:true,saved:{series,settings,minute,compare,layer,simulation,fixture,study,query:url.search,axis:axis.innerHTML,speed:speed.innerHTML,rate:speed.value}}
   study=null;compare=false;simulation=true;layer=1
   d.setAttribute('data-daily','')
   d.removeAttribute('data-window')
@@ -970,7 +1012,7 @@
   const saved=daily.saved
   ;({series,settings,minute,compare,layer,simulation,fixture,study}=saved)
   daily=null;travel=null
-  d.removeAttribute('data-daily');d.removeAttribute('data-night');delete d.dataset.current
+  d.removeAttribute('data-daily');d.removeAttribute('data-hourly');d.removeAttribute('data-night');delete d.dataset.current
   $m('DayChoice').hidden=dayPane.hidden=$m('DayStrip').hidden=true
   nav.hidden=false
   showStudy(!!study)

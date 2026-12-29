@@ -373,6 +373,16 @@ html[data-theme=dark] #twin details{background:none!important}
 #twin #sunTrace #traceDone{min-width:34px;font-size:19px;margin-left:auto;padding:0}
 #twin #tracePlay{width:40px;color:var(--on-key);background:var(--key)}
 .sunSteps{margin-bottom:6px}
+#twin #sunTrace #tracePeak{display:flex;align-items:center;justify-content:space-between;width:100%;gap:3px;margin-bottom:5px;
+ padding:0 7px;color:var(--key);background:var(--wash);font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#tracePeak span{display:flex;align-items:center;gap:5px}
+#tracePeak:enabled span:before{content:"";width:14px;border-top:2px dashed currentColor}
+#twin #sunTrace #tracePeak:disabled{color:var(--soft);opacity:1;cursor:default}
+#twin #sunTrace #tracePeak:enabled:is(:hover,:focus-visible){outline:2px solid var(--key);outline-offset:-2px}
+@media(max-width:355px),(max-height:540px) and (orientation:landscape){
+ #twin #sunTrace #tracePeak{font-size:11px;padding:0 4px}
+ #tracePeak:enabled span:before{width:8px}
+}
 .sunTrack{position:relative;flex:auto;margin:0 9px;height:55px;cursor:pointer}
 .sunTrack svg{display:block;width:100%;height:42px}
 .sunTrack div{position:absolute;display:flex;justify-content:space-between;left:-5px;right:-5px;bottom:0;font-size:10px;color:var(--soft)}

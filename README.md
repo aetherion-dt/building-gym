@@ -27,6 +27,10 @@ The lighting twin link carries the room, fixture, window direction and blind set
 
 [English](https://labs.atrn.ai/demo/building-gym/operations/?role=desk&lang=en&day=1#meeting) · [한국어](https://labs.atrn.ai/demo/building-gym/operations/?role=desk&lang=ko&day=1#meeting) · [日本語](https://labs.atrn.ai/demo/building-gym/operations/?role=desk&lang=ja&day=1#meeting)
 
+The timeline compares **automatic minus fixed** in 60-minute bins. Each pair shows lighting on the left and HVAC on the right, in Wh. Above zero means more electricity. Drag or use the arrow keys to inspect the hour containing the current minute. **Peak saving** and **Peak rise** jump to the first hour with the largest net decrease or increase. A direction with no change visible at 0.1 Wh precision is disabled. **Power W** switches back to minute-level power and blind transitions.
+
+On July 1 with the original window bearing and 100% fixed transmission, 17:00–18:00 saves 269.2 Wh net. Lighting uses 24.5 Wh more while HVAC uses 293.7 Wh less. The comparison includes the thermal history of each schedule.
+
 At the original window bearing, using July 1 weather, the selected plan changes transmission to 45% at 10:00, 12% at 11:00 and 100% at 18:00. Lighting rises by 0.18 kWh and HVAC falls by 1.80 kWh in this simulation. On July 5 and January 18 the plan keeps the blind open all day. These are retrospective comparisons using the entire day's weather. See [operating assumptions and limits](operations/README.md#hourly-blind-planning).
 
 [![Three virtual towers, the selected storey and paired repair demand](docs/estate.png)](https://labs.atrn.ai/demo/building-gym/campus/fleet.html?lang=en#estate)

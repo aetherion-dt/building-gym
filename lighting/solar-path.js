@@ -33,6 +33,9 @@
    <select id="traceFixture" aria-label="${t('조명 선택','Choose a light','照明を選択')}"></select>
   </div>
  </div>
+ <div class="tracePeak">
+  <button type="button" id="tracePeak"><span></span><strong></strong></button>
+ </div>
  <div class="traceActions">
   <select id="traceSky" aria-label="${t('예시 날씨','Weather scenario','天候の例')}"></select>
   <select id="traceBlind" aria-label="${shade}"></select>
@@ -141,6 +144,23 @@
   }
   status.append(text)
  }
+ const peakButton=$('tracePeak')
+ let peakHour=null
+ peakButton.onclick=()=>{if(peakHour!==null)move(peakHour)}
+ function fixtureProfile(i){
+  const day=fixtureDaylight(current,i)
+  peakHour=day?.hour??null
+  peakButton.disabled=peakHour===null
+  const label='L'+(i+1)+' · '+t('최대 자연광','Peak daylight','昼光のピーク')
+  const value=!day?t('자료 부족','Incomplete','データ不足'):peakHour===null?
+   t('자연광 없음','No daylight','昼光なし'):hourName(peakHour)+' · '+fig(day.peak)+' lx →'
+  const [name,reading]=peakButton.children
+  if(name.textContent!==label)name.textContent=label
+  if(reading.textContent!==value)reading.textContent=value
+  const help=label+' · '+value.replace(' →','')+(peakHour===null?'':t(' · 이 시각으로 이동',' · Jump to this hour',' · この時刻へ移動'))
+  if(peakButton.title!==help){peakButton.title=help;peakButton.setAttribute('aria-label',help)}
+  return day
+ }
  const lights=$('traceLights'),picker=$('traceFixture')
  picker.onchange=()=>window.interior.inspect(picker.selectedIndex)
  const marker={room:0,index:-1,width:0}
@@ -234,15 +254,23 @@
   readout('tracePlay',running?'Ⅱ':'▶')
   $('tracePlay').setAttribute('aria-label',running?t('일시 정지','Pause','一時停止'):t('하루 재생','Play day','1日を再生'))
   at.value=h
-  at.setAttribute('aria-valuetext',hourName(h)+' · '+$('traceNow').textContent)
+  at.setAttribute('aria-valuetext',hourName(h)+' · '+$('traceNow').textContent+' · '+$('traceLux').textContent)
+  const scale=t('실선은 태양 고도, 점선은 선택 지점의 하루 최대 자연광 대비 비율, 막대는 구름의 양','Solid line: sun elevation. Dashed line: daylight relative to the selected point’s peak. Bars: cloud cover.','実線は太陽高度、破線は選択地点の最大昼光照度に対する割合、棒は雲量')
+  if(at.title!==scale){at.title=scale;at.setAttribute('aria-description',scale)}
   const series=range24.map(k=>sun(k))
   const y=s=>37-32*Math.max(0,s.altitude*180/Math.PI)/65
-  const stamp=series.map(s=>[s.altitude,s.clouds]).join('/')
+  const stamp=[current.id,i,$('facing').value,$('blind').value,...series.map(s=>[s.altitude,s.az,s.clouds])].join('/')
   if(last!==stamp){
    const points=series.map((s,k)=>k*20+','+y(s)).join(' ')
    const bars=series.map((s,k)=>'<rect x="'+(k*20-5)+'" y="'+(40-s.clouds*33)+'" width="10" height="'+s.clouds*33+'" rx="2"/>').join('')
    timeline.innerHTML='<g fill="var(--soft)" opacity=".28">'+bars+'</g><polygon points="0,37 '+points+' 460,37" fill="#ffc851" opacity=".29"/>'+
     '<polyline points="'+points+'" stroke="#b3740a" stroke-width="2" vector-effect="non-scaling-stroke" fill="none"/>'
+   const day=fixtureProfile(i)
+   if(day?.peak>0){
+    // A separate, relative scale for the selected light, without changing the elevation cursor.
+    const points=day.values.map((lx,k)=>k*20+','+(37-32*lx/day.peak).toFixed(2)).join(' ')
+    timeline.insertAdjacentHTML('beforeend','<polyline class="traceProfile" points="'+points+'" fill="none" stroke="var(--key)" stroke-width="1.8" stroke-dasharray="4 2" vector-effect="non-scaling-stroke"/>')
+   }
    last=stamp
   }
   path.style.setProperty('--solarX',100*h/23+'%')

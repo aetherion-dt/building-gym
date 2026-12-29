@@ -113,9 +113,28 @@ const blindDay=(()=>{
   function compare(shade){
    if(!shades.includes(shade))throw RangeError('Blind transmission')
    if(!fixed.has(shade))fixed.set(shade,replay(Array(24).fill(shade)))
-   return {settings:{weather,bearing,shade},smart,fixed:fixed.get(shade),date,duration:1439,checked,eligible}
+   const baseline=fixed.get(shade)
+   return {settings:{weather,bearing,shade},smart,fixed:baseline,hourly:hourly(smart,baseline),date,duration:1439,checked,eligible}
   }
   return {compare}
  }
- return {solve,candidates,attendance}
+ function hourly(smart,fixed){
+  const rows=Array.from({length:24},(_,hour)=>{
+   let lights=0,hvac=0
+   for(let t=hour*60;t<(hour+1)*60;t++){
+    const a=smart.frames[t].power,b=fixed.frames[t].power
+    lights+=(a.lights-b.lights)/60
+    hvac+=(a.heat-b.heat+a.cool-b.cool)/60
+   }
+   return {hour,lights,hvac,total:lights+hvac}
+  })
+  // Do not offer a jump to a change that displays as zero at 0.1 Wh.
+  let saving=null,rise=null
+  for(const r of rows){
+   if(r.total<=-.05&&(!saving||r.total<saving.total))saving=r
+   if(r.total>=.05&&(!rise||r.total>rise.total))rise=r
+  }
+  return {rows,saving,rise}
+ }
+ return {solve,candidates,attendance,hourly}
 })()

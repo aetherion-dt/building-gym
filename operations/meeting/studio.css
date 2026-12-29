@@ -721,3 +721,23 @@ html[data-theme=dark] :is(#meetingStudio,#mtSheet){
 @media(orientation:landscape) and (min-width:600px) and (max-width:670px) and (max-height:540px){
  #meetingStudio[data-daily] #mtRestart{width:29px}
 }
+
+/* Hourly electricity changes share the minute seek control and time axis. */
+#meetingStudio #mtHourTools{display:none}
+#meetingStudio[data-daily] #mtHourTools{display:flex;gap:5px;margin-top:4px}
+#meetingStudio[data-daily] #mtHourTools button{flex:1;font-size:12px;padding:4px;min-height:34px;color:var(--mtKey)}
+#meetingStudio[data-daily] #mtHourTools button:disabled{color:var(--mtMuted);opacity:.7;cursor:default}
+#meetingStudio[data-daily] #mtHourTools #mtUnits{flex:0 0 auto;padding-inline:9px}
+#meetingStudio[data-daily]:not([data-hourly]) #mtHourTools{float:right;margin-left:5px}
+#meetingStudio[data-daily]:not([data-hourly]) #mtHourTools button:not(#mtUnits),
+#meetingStudio[data-hourly] #mtSteps{display:none}
+#meetingStudio[data-hourly]{--lampBar:#b65c0d}
+[data-theme=dark] #meetingStudio[data-hourly]{--lampBar:#ffbc65}
+#meetingStudio[data-hourly] .mtLegend span:before{display:inline-block;width:8px;height:8px;border:0;background:var(--lampBar);margin-right:3px}
+#meetingStudio[data-hourly] #mtAuto:before{background:var(--mtKey)}
+#meetingStudio[data-hourly] .mtLine{min-height:40px}
+#meetingStudio[data-hourly] .mtLine:before{background:var(--ink)}
+#meetingStudio[data-hourly] .mtLine:after{content:"0";top:50%;left:0;transform:translateY(-50%);font-size:10px;width:auto;height:auto;background:var(--paper);color:var(--ink);box-shadow:none}
+@media(max-width:735px){
+ #meetingStudio[data-daily] #mtHourTools button{font-size:11px;padding:2px}
+}

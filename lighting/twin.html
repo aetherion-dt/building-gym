@@ -142,6 +142,13 @@ function solar(r,h,component="total"){
  return Math.round(sum)
  })
 }
+// Use the same 24 hourly samples as the room. Keep the earliest maximum on ties.
+function fixtureDaylight(room,index){
+ const values=range24.map(h=>solar(room,h)[index])
+ if(!values.every(x=>Number.isFinite(x)&&x>=0))return null
+ const peak=Math.max(...values)
+ return {values,peak,hour:peak>0?values.indexOf(peak):null}
+}
 // A modeled contribution at the sample, not a geometric visibility test.
 function beamAt(room,h,i){
  if(room.id!==52)return null
