@@ -1,5 +1,15 @@
 # Building Gym
 
+[Inspect point daylight in R45](https://labs.atrn.ai/demo/building-gym/lighting/twin.html?lang=en#sunlight) · [Compare four floors at one minute](https://labs.atrn.ai/demo/building-gym/operations/?role=desk&lang=en#rooms)
+
+At 11:00, choose **Min** and **Max** in the daylight map. In this simulated shift, the darkest fixture position receives 16 lx of daylight and runs at 81% output. The brightest receives 1,258 lx and runs at the 10% minimum. Tap a sample to follow that position through the day.
+
+![Modeled daylight and dimming at 84 points in one room](docs/daylight-field.png)
+
+In the operations view, select **Total W** and follow the highest load to its floor. Each row represents one floor, with all 24 traces on the same rolling scale. At **14:09**, select **People** to inspect a gap in R52. The public TalTech geometry is shared. Fixture readings and schedules are simulated, and the operations view models a subset of rooms with a separate control policy.
+
+![Simulated room power and synchronized 30-minute histories](docs/room-grid.png)
+
 [Compare dimming in a 3D room](https://labs.atrn.ai/demo/building-gym/lighting/twin.html?lang=en#compare) · [Trace the effect on heating and cooling](https://labs.atrn.ai/demo/building-gym/operations/?lang=en&role=desk#balance)
 
 Choose **Peak gap** in R45. Drag the divider to compare the same fixtures under the same daylight, then select one to see estimated daylight in lux and its two output levels. In the default simulation the largest hourly difference is at 11:00. The room draws 2,092 W with daylight control off and 1,383 W with it on. These are modeled lighting loads.

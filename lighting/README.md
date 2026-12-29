@@ -1,5 +1,9 @@
 # Wireless lighting simulation
 
+[Open the daylight field](https://labs.atrn.ai/demo/building-gym/lighting/twin.html?lang=en#sunlight). Each colored cell corresponds to a virtual fixture position. The fixed color scale saturates at 500 lx. Select the point for the uncapped modeled daylight value. The white arc indicates lamp output, from zero off shift to a minimum of 10% during the occupied shift. **Min** and **Max** track the daylight extremes each hour. Tap a fixture or use the left and right arrow keys on **Lights** to pin a point through playback. The gaps outside the sampled grid carry no estimate.
+
+![Daylight estimates and lamp output in R45](../docs/daylight-field.png)
+
 [Explore window-side lighting in 3D](https://labs.atrn.ai/demo/building-gym/lighting/studio.html?site=sg). The view opens when the selected building and its first power estimate are ready. If initialization fails, check WebGL and retry without changing the selected site.
 
 [Dimming after a sunlight data gap](solar-replay/) · Compare three paces on a measured day and in brighter sun.

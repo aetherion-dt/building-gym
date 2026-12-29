@@ -1,5 +1,7 @@
 // Orthographic cutaway. All polygons, fixture picks and light pools share a camera.
-window.drawLuminaireView=function(ctx,w,h,camera,level,room,scope,frame,mark,dark) {
+window.drawLuminaireView=function(ctx,w,h,camera,level,room,scope,frame,mark,dark,daylight=null) {
+ // One sampled cell per virtual luminaire. No extrapolation beyond the grid.
+ const field=daylight!=null&&scope==='room'
  const {azimuth,elevation,scale,dx,dy}=camera
  const local=scope==='room',angle=(local?-.32:-.56)+azimuth
  const C=Math.cos(angle),S=Math.sin(angle)
@@ -15,7 +17,7 @@ window.drawLuminaireView=function(ctx,w,h,camera,level,room,scope,frame,mark,dar
  const height=2*Math.max(...homeExtent.map(v=>Math.abs(v[1])))*(local?.78:.63)+2.85
  const m=Math.min((w-28)/(width+.6),(h-14)/height)*scale
  const zLight=2.6
- const P=(x,y,z=0)=>[w/2+dx+m*(C*(x-cx)-S*(y-cy)),h/2+dy-m*((S*(x-cx)+C*(y-cy))*k+(z-1)*up)]
+ const P=(x,y,z=0)=>[w/2+dx+m*(C*(x-cx)-S*(y-cy)),h/2+dy-m*((S*(x-cx)+C*(y-cy))*k+(z-(field?0:1))*up)]
  const depth=([x,y])=>-S*x-C*y
  const path=(points,z=0)=>{
   const p=new Path2D()
@@ -77,6 +79,17 @@ window.drawLuminaireView=function(ctx,w,h,camera,level,room,scope,frame,mark,dar
   }
   for(const [i,[x,y]] of r.pts.entries()){
    const n=data[i],power=n/100,[u,v]=P(x,y,zLight),[a,b]=P(x,y)
+   if(field){
+    const q=Math.min(1,daylight[i]/500)
+    const stops=[[39,68,101],[30,126,148],[86,190,176],[235,218,141],[255,177,66]]
+    const j=Math.min(3,Math.floor(q*4))
+    const rgb=stops[j].map((c,d)=>Math.round(c+(stops[j+1][d]-c)*(q*4-j)))
+    const step=1.213
+    const cell=path([[x-step,y-step],[x+step,y-step],[x+step,y+step],[x-step,y+step]])
+    fill(cell,'rgb('+rgb.join(',')+')','#0b2c423b',.6)
+    lights.push({x,y,i,u:a,v:b,a,b,n,room:r.id,shape,chosen,cell})
+    continue
+   }
    if(n)pool(a,b,m*1.96,Math.min(.94,power*1.04),'255,194,94')
    if(n)pool(a,b,m*.9,power*.78,'255,239,179')
    lights.push({x,y,i,u,v,a,b,n,room:r.id,shape,chosen})
@@ -100,9 +113,27 @@ window.drawLuminaireView=function(ctx,w,h,camera,level,room,scope,frame,mark,dar
  }
  lights.sort((a,b)=>a.v-b.v)
  const targets=[]
- for(const {x,y,i,u,v,a,b,n,room:id,shape,chosen} of lights){
+ for(const {x,y,i,u,v,a,b,n,room:id,shape,chosen,cell} of lights){
   const picked=chosen&&mark===i
   const power=n/100
+  if(field){
+   // The arc stays in screen space, anchored to its sample through the same camera.
+   const radius=Math.max(2.2,Math.min(10,m*k*.62))
+   const arc=(size,f,tone,weight)=>{
+    ctx.beginPath();ctx.arc(a,b,size,-Math.PI/2,Math.PI*(2*f-.5))
+    ctx.lineWidth=weight;ctx.strokeStyle=tone;ctx.stroke()
+   }
+   ctx.save()
+   ctx.clip(shape)
+   if(picked)fill(cell,'#ffffff12','#fff',2)
+   ctx.beginPath();ctx.arc(a,b,radius+1.8,0,Math.PI*2);ctx.fillStyle='#10283fda';ctx.fill()
+   arc(radius,1,'#ffffff45',1.2)
+   if(power)arc(radius,power,'#fff',radius>5?2.6:1.75)
+   if(picked)arc(radius+3.6,1,'#fff',1.6)
+   ctx.restore()
+   targets.push({i,u,v,a,b,id})
+   continue
+  }
   const sz=Math.min(1.2,Math.max(local?.88:.72,6/m))
   const size=Math.max(2.35,m*sz/2)
   const rect=(w,d)=>path([[x-w,y-d],[x+w,y-d],[x+w,y+d],[x-w,y+d]],zLight)

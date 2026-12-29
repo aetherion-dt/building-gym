@@ -25,9 +25,15 @@
 <div class="mapZoom"><button id="nearer" data-orbit="in">+</button><button id="farther" data-orbit="out">−</button></div>
 <div id="incident" role="status" hidden><span></span><button id="fix"></button></div>
 <div id="legend"></div></div>
-<div class="roomHead"><div id="roomNow"></div><button id="balanceOpen" aria-controls="roomPower" aria-expanded="false"></button></div>
+<div class="roomHead"><div id="roomNow"></div><button id="gridOpen" aria-controls="roomGrid" aria-expanded="false"></button><button id="balanceOpen" aria-controls="roomPower" aria-expanded="false"></button></div>
 <div id="metrics"></div>
 <div id="roomPower" translate="no" hidden></div>
+<section id="roomGrid" class="card" hidden translate="no">
+ <div class="gridHead"><strong id="gridClock"></strong><select id="gridUnit"></select><button id="gridTop"></button></div>
+ <div class="gridTransport"><button id="gridPlay" aria-controls="gridTime"></button>
+ <span>08</span><input type="range" id="gridTime" min="0" max="660"><span>19</span></div>
+ <div id="gridUnits"></div><div id="gridRows"></div><div id="gridMissing"></div>
+</section>
 </div>
 <div class="card timeline">
 <div class="time">
@@ -82,5 +88,5 @@
 
 <script src="field-panel.js"></script><script src="metered-data.js"></script><script src="light-section.js"></script><script src="metered.js"></script><script src="observed-data.js"></script><script src="observed-view.js"></script>
 <script src="dimming-data.js"></script><script src="dimming-view.js"></script>
-<script src="room-power.js"></script><script src="feedback.js"></script>
+<script src="room-power.js"></script><script src="room-grid.js"></script><script src="feedback.js"></script>
 </body></html>

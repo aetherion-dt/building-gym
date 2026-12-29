@@ -333,7 +333,7 @@ function floorMap(canvas,select){
      sunlight(l,height,path)
      if(layouts[r.id])tables.push([r,state,height])
     }
-    if(layer===1){
+    if(layer===1&&!window.gridTone?.(state)){
      for(const v of r.pts){
       const [x,y]=map(v,height)
       const a=g.createRadialGradient(x,y,0,x,y,scale*1.5)

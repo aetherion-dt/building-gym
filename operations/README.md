@@ -1,5 +1,9 @@
 # 3D building operations
 
+[Compare all 24 rooms](https://labs.atrn.ai/demo/building-gym/operations/?role=desk&lang=en#rooms). Change the metric to compare combined electrical input, lighting power, CO₂ or headcount. **Highest** follows the largest current value. Select a cell to stop playback and locate it on the model. Each sparkline uses the same zero baseline and maximum across the trailing 30 minutes, sampled once per minute. Gaps before 08:00 and unknown counts are left blank. Power includes lighting and electric heating and cooling input only.
+
+![Room grid and selected room on the building model](../docs/room-grid.png)
+
 [Inspect recorded lighting](index.html?role=owner&lang=en#fieldStudy) in six Aalborg offices. Adjust the vacancy delay and check which rooms still had active motion signals.
 
 [Open the workday](https://labs.atrn.ai/demo/building-gym/operations/) · [Review the investment](https://labs.atrn.ai/demo/building-gym/operations/?role=owner) · [Data attribution](NOTICE.md)

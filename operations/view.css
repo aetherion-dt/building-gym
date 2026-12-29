@@ -547,3 +547,98 @@ article,#owner aside{padding:18px 20px}
 @media(prefers-reduced-motion:no-preference){
  .powerTrack i{transition:width 140ms linear}
 }
+
+/* All rooms use the same last half hour and vertical scale. */
+#gridOpen,#gridTop{background:var(--inset);color:var(--brand);white-space:nowrap;font-size:13px;min-height:38px;padding:5px 9px}
+#gridOpen{margin-left:auto}
+#gridOpen[aria-expanded=true]{color:var(--card);background:var(--brand);border-color:var(--brand)}
+#roomGrid{padding:14px;min-width:0}
+.gridHead,.gridFloor{display:grid;align-items:center;gap:5px}
+.gridHead{grid-template-columns:auto 1fr auto}
+#gridClock{font-size:18px;letter-spacing:-.025em}
+#gridUnit{font-size:14px;width:100%;min-width:0;height:38px;min-height:38px;padding:4px 6px}
+#gridUnits,#gridMissing{font-size:12px;color:var(--muted);font-weight:550;line-height:1.4}
+#gridUnits{margin:7px 0}
+#gridMissing{margin-top:8px}
+#gridRows{display:grid;gap:5px}
+.gridFloor{grid-template-columns:20px repeat(6,minmax(0,1fr))}
+.gridFloor>b{font-size:12px;color:var(--muted)}
+.gridFloor button{
+ --level:0;min-width:0;display:grid;place-items:center;line-height:1.15;border-radius:8px;
+ padding:6px 0;gap:2px;position:relative;isolation:isolate;overflow:hidden
+}
+.gridFloor button:before{content:'';position:absolute;inset:0;z-index:-1;background:var(--brand);opacity:calc(.035 + var(--level)*.14)}
+.gridFloor small{font-size:11.5px;color:inherit;font-weight:550}
+.gridFloor strong{font-size:15px}
+.gridFloor svg{display:block;overflow:visible;width:82%;height:15px;color:var(--brand)}
+.gridFloor path{fill:none;stroke:currentColor;stroke-width:1.35;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.gridFloor circle{fill:currentColor}
+.gridFloor button.upper:after{position:absolute;content:'';right:0;top:0;border:5px solid transparent;border-top-color:#e79b2f;border-right-color:#e79b2f}
+.gridFloor button.signalLost{background:repeating-linear-gradient(-45deg,transparent 0 5px,#e49a312e 5px 8px);border-color:#de9432}
+.gridFloor button[aria-pressed=true]{border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand)}
+.gridFloor button[aria-pressed=true] small{font-weight:800}
+#gridRows:has(.signalLost)+#gridMissing{color:var(--warm)}
+@media(prefers-reduced-motion:no-preference){
+ .gridFloor button:before{transition:opacity .21s}
+ .gridFloor button:active{transform:scale(.96)}
+}
+@media(max-width:1000px){
+ #roomGrid{border-radius:0;border:0;border-top:1px solid var(--line);padding:7px 10px}
+ #gridUnits,#gridMissing{margin-block:4px 0}
+ #gridRows{margin-top:4px;gap:3px}
+ .gridFloor{gap:4px}
+ .gridFloor button{padding:3px 0;gap:0}
+ .gridFloor svg{height:10px}
+ .gridMode #instruments,.gridMode #traceTools{display:none}
+ .gridMode .time{display:flex;gap:8px}
+ .gridMode .runState{margin-left:auto}
+ .gridMode .stage{height:clamp(195px,27svh,360px)}
+}
+@media(max-width:600px){
+ #gridOpen,#gridTop,#gridUnit{font-size:12px;padding:3px 6px;min-height:38px}
+ #roomGrid{padding-inline:7px}
+ .gridHead{gap:7px}
+ .gridFloor{gap:3px;grid-template-columns:18px repeat(6,minmax(0,1fr))}
+ .gridFloor strong{font-size:13px}
+ .gridFloor small{font-size:11px}
+ .gridMode #prompt{display:none}
+ .gridMode #metrics{padding-bottom:4px}
+ .gridMode #metrics button{min-height:40px;padding-block:2px}
+ .gridMode .timeline{padding:5px 10px}
+ .gridMode .rail{margin-top:0;height:36px}
+}
+@media(max-width:359px){
+ #gridOpen,#balanceOpen{font-size:11.5px;padding-inline:4px}
+ .view .roomHead{gap:3px;padding-inline:5px}
+ .view #roomNow{font-size:11px}
+}
+.gridTransport{display:none}
+@media(max-width:1000px){
+ .gridTransport{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px;padding-top:4px}
+ #gridTime{accent-color:var(--brand);flex:1;margin:0;height:38px;cursor:ew-resize;min-width:0}
+ #gridPlay{color:white;background:#07685e;border:none;border-radius:50%;width:38px;height:38px;min-height:38px;padding:0}
+ #gridMissing{display:none}
+ .hasFault #gridMissing{display:block}
+ #gridUnits{margin:1px 0}
+ #gridUnit{padding:2px 4px!important}
+}
+@media(max-width:420px){
+ #gridTop{padding-inline:5px;font-size:11.5px}
+ #gridClock{font-size:16px}
+ .gridHead{gap:5px}
+ .gridMode .stage{height:clamp(172px,25svh,246px)}
+ .gridFloor button{padding:2px 0;min-height:43px}
+ #gridUnits{font-size:11.5px}
+ #roomNow{min-height:2.6em;display:flex;align-items:center}
+}
+#legend .gridRamp i{width:clamp(48px,8vw,90px);background:linear-gradient(to right,#c4e2e1,#72c7be,#37a7a0,#197c7c,#084f58);margin:0 4px}
+
+@media(max-width:600px){
+ main:has(.gridMode:not([hidden])) .heading{padding-block:5px;row-gap:5px}
+ .gridMode .tourActions{margin-bottom:5px}
+ .gridMode .toolbar{padding-top:4px}
+ .gridMode #roomGrid{padding-block:4px}
+ .gridMode .gridTransport{padding-top:1px}
+ .gridMode .gridFloor button{min-height:42px}
+ .gridMode #gridRows{gap:2px;margin-top:2px}
+}

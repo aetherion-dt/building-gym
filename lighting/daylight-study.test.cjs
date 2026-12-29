@@ -64,3 +64,14 @@ test('The highest hourly average follows the concurrent load and can move after 
  const tie=Array.from({length:24},(_,i)=>({h:(i+18)%24,base:0,active:1}))
  assert.deepEqual(coincidentPeaks(tie),{base:{h:18,kw:0},active:{h:18,kw:1},saved:-1})
 })
+test('Extremes follow the hour while a selected fixture stays pinned',()=>{
+ const {daylightProbe}=require('./daylight-study.js')
+ const a=[12,0,835,835],b=[190,1010,20,0]
+ assert.equal(daylightProbe(a,'min'),1)
+ assert.equal(daylightProbe(a,'max'),2)
+ assert.equal(daylightProbe(b,'max'),1)
+ assert.equal(daylightProbe(b,2),2)
+ assert.equal(daylightProbe(b,0),0)
+ assert.equal(daylightProbe([0],'min'),0)
+ assert.equal(daylightProbe([0,0],'max'),0)
+})

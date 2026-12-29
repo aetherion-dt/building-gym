@@ -25,6 +25,7 @@ function setupMonitor(){
  $('play').setAttribute('aria-controls','time')
 }
 function playState(){
+ window.gridPlayback?.()
  $('play').setAttribute('aria-pressed',String(!!handle))
  setText('pace',handle?tr('Playing','재생 중','再生中'):t===660?tr('Ended','재생 완료','終了'):tr('Paused','일시정지','一時停止'))
 }

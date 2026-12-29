@@ -91,7 +91,7 @@ function mode(i){
 function render(){
  const s=run.history.get(room.id)[t],a=run.totals[t]
  const index=r=>[r.lost?2:r.people?0:1,r.output>60?0:r.output?1:2,r.co2>=920?0:r.co2>=700?1:2,r.reserved?0:r.returned?1:2,r.temperature>=24?0:r.temperature>=20?1:2][layer]
- const colors=r=>palette[layer][index(r)]
+ const colors=r=>window.gridTone?.(r)||palette[layer][index(r)]
  const ppl=n=>n==null?tags[0][2]:tr(n+(n===1?' person':' people'),n+'명',n+'人')
  const booked=r=>tags[3][r.reserved?0:r.returned?1:2]
  const values=r=>[ppl(r.people),r.output+'%',ppm(r.co2),booked(r),r.temperature.toFixed(1)+' °C']
@@ -138,8 +138,8 @@ function render(){
  $('zoom').setAttribute('aria-pressed',inside)
  $('zoom').dataset.view=inside?tr('Floor','층 보기','フロア'):tr('Room','실내','室内')
  for(const [key] of rules)$(key).closest('label').classList.toggle('related',key===layerRule[layer])
- showSky();roomTrace();window.showRoomPower?.(s)
- map.draw({room,stack,run,t,layer,colors,unit:r=>values(r)[layer]})
+ showSky();roomTrace();window.showRoomPower?.(s);window.showRoomGrid?.()
+ map.draw({room,stack,run,t,layer,colors,unit:r=>(layer===1&&window.gridBadge?.(r))||values(r)[layer]})
 }
 let yearBasis=true
 function investment(){

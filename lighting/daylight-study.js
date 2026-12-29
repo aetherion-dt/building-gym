@@ -74,6 +74,13 @@ function coincidentPeaks(series){
  return result
 }
 if(typeof module!=='undefined')Object.assign(module.exports,{studyInputs,combinedLoad,coincidentPeaks})
+// Keep a fixed fixture when stepping through the day, including zero daylight.
+function daylightProbe(lux,point){
+ if(Number.isInteger(point)&&point>=0&&point<lux.length)return point
+ const compare=point==='min'?(a,b)=>a<b:(a,b)=>a>b
+ return lux.reduce((pick,v,i)=>compare(v,lux[pick])?i:pick,0)
+}
+if(typeof module!=='undefined')module.exports.daylightProbe=daylightProbe
 if(typeof document!=='undefined'){
  window.daylightStudy=(()=>{
   const lang=cameraLanguage().split('-')[0]
@@ -107,9 +114,18 @@ if(typeof document!=='undefined'){
        <option value="savings">${tr('층별 절감 지도','Savings map','節電マップ')}</option>
       </select>
      </div>
-     <div id="dlStage"></div>
+     <div id="dlStage">
+      <div id="dlLuxKey" hidden><span>0</span><i></i><span>500+ lx</span></div>
+     </div>
      <div id="dlInfo">
-      <div id="dlLamps"><span id="dlStatus"></span><button id="dlCompare" aria-pressed="true"></button></div>
+      <div id="dlLamps">
+       <button id="dlSun" type="button" aria-pressed="false"></button>
+       <span id="dlStatus"></span>
+       <button id="dlCompare" aria-pressed="true"></button>
+       <div id="dlEnds" hidden>
+        <button id="dlLow" type="button"></button><button id="dlHigh" type="button"></button>
+       </div>
+      </div>
       <div class="dlScale" hidden><span>0</span><i></i><span id="dlMax"></span><span>${tr('선택 공간','Selected','選択中')}</span></div>
      </div>
     </div>
@@ -168,16 +184,82 @@ if(typeof document!=='undefined'){
   }
   const signal=()=>kind.value!=='savings'
   const visibleName=()=>scope.value==='all'?tr('건물','Building','建物'):scope.value==='room'?name(selected):names[selected.room.f]
+  let field=false,point='max'
+  const sunButton=$('dlSun'),ends=$('dlEnds')
+  const currentProbe=()=>daylightProbe(byHour(selected,hour).light,point)
+  function changeField(on){
+   field=on;probe=-1;point='max';viewHits=null
+   sunButton.setAttribute('aria-pressed',String(on))
+   $('dlLuxKey').hidden=ends.hidden=!on
+   $('dlCompare').hidden=on
+   panel.classList.toggle('luxView',on)
+   sunButton.textContent=on?tr('조명 보기','Lights','照明へ'):tr('자연광 보기','Daylight','昼光を見る')
+  }
+  sunButton.onclick=()=>{
+   changeField(!field)
+   if(field)dim=true
+   refresh()
+  }
+  for(const [id,which,caption] of [['dlLow','min',tr('최소','Min','最小')],['dlHigh','max',tr('최대','Max','最大')]]){
+   $(id).textContent=caption
+   $(id).onclick=()=>{point=which;sceneStatus();schedule()}
+  }
+  function stepFixture(e){
+   if(!field||!selected||!['ArrowLeft','ArrowRight'].includes(e.key))return
+   e.preventDefault()
+   const n=selected.room.pts.length
+   point=(currentProbe()+(e.key==='ArrowLeft'?n-1:1))%n
+   sceneStatus();schedule()
+  }
+  sunButton.addEventListener('keydown',stepFixture)
+  const still=matchMedia('(prefers-reduced-motion: reduce)')
+  let cursorKey='',changed=0
+  function showSample(ctx,width,height){
+   const i=currentProbe(),hit=viewHits.targets.find(v=>v.i===i)
+   if(!hit||height<125)return
+   const {a:x,b:y}=hit
+   if(x<0||x>width||y<0||y>height)return
+   const token=[selected.room.id,hour,i].join('/')
+   if(cursorKey!==token){cursorKey=token;changed=performance.now()}
+   const ease=Math.min(1,(performance.now()-changed)/420)
+   ctx.save()
+   if(!still.matches&&ease<1){
+    ctx.strokeStyle='rgba(255,255,255,'+(1-ease)+')'
+    ctx.lineWidth=2
+    ctx.beginPath();ctx.arc(x,y,7+22*ease,0,Math.PI*2);ctx.stroke()
+    schedule()
+   }
+   const lux=byHour(selected,hour).light[i]
+   const text=fmt(lux,0)+' lx → '+output(selected.room)[i]+'%'
+   ctx.font='bold '+(width<500?'11':'13')+'px system-ui'
+   const w=ctx.measureText(text).width+18
+   const px=Math.max(w/2+4,Math.min(width-w/2-4,x))
+   const py=y>height*.55?(y>height-40?y-42:Math.min(height-16,y+42)):(y<40?y+42:Math.max(16,y-42))
+   const ty=py<36&&px<w/2+150?y+40:py
+   ctx.lineWidth=1.6;ctx.strokeStyle='#fff'
+   ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(px,ty);ctx.stroke()
+   ctx.fillStyle='#112d44'
+   ctx.beginPath();ctx.roundRect(px-w/2,ty-12,w,24,7);ctx.fill();ctx.stroke()
+   ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff'
+   ctx.fillText(text,px,ty)
+   ctx.restore()
+  }
   function draw(context,width,height){
    if(!signal())return false
    const room=selected.room
-   viewHits=window.drawLuminaireView(context,width,height,camera.read(),levels[room.f],room,kind.value,output,probe,document.documentElement.dataset.theme==='dark')
+   viewHits=window.drawLuminaireView(context,width,height,camera.read(),levels[room.f],room,kind.value,output,
+    field?currentProbe():probe,document.documentElement.dataset.theme==='dark',field?byHour(selected,hour).light:null)
+   if(field)showSample(context,width,height)
    return true
   }
   function inspect(x,y){
    if(!signal())return false
    if(!viewHits)return true
    const near=viewHits.targets.map(t=>({...t,d:Math.min(Math.hypot(t.u-x,t.v-y),Math.hypot(t.a-x,t.b-y)+4)})).sort((a,b)=>a.d-b.d)[0]
+   if(field){
+    if(near&&near.d<24){point=near.i;sceneStatus();schedule()}
+    return true
+   }
    if(near&&near.d<14){
     if(near.id!==selected.room.id)chooseRow(byID.get(near.id),true)
     probe=probe===near.i?-1:near.i
@@ -190,12 +272,20 @@ if(typeof document!=='undefined'){
    return true
   }
   function sceneStatus(){
+   if(field)dim=true
    if(peakMode)for(const b of $('dlPeaks').children)b.setAttribute('aria-pressed',String(+b.dataset.h===hour&&dim===(b.id==='dlAfterPeak')))
    const r=selected.room,data=byHour(selected,hour),vals=output(r)
    const count=vals.filter(x=>x>0).length
-   const status=($('dlMode').value==='floor'?'R'+r.id+' · ':'')+(probe>=0?
+   const sample=field?currentProbe():-1
+   const status=field?'#'+(sample+1)+' · '+fmt(data.light[sample],0)+' lx · '+vals[sample]+'%':($('dlMode').value==='floor'?'R'+r.id+' · ':'')+(probe>=0?
      '#'+(probe+1)+' · '+vals[probe]+'% · '+fmt(vals[probe]*.3,1)+' W · '+data.light[probe]+' lx':
      count+'/'+vals.length+tr('개 켜짐',' on','灯点灯')+' · '+fmt((dim?data.active:data.base)/1000,3)+' kW')
+   if(field){
+    $('dlLow').setAttribute('aria-pressed',String(point==='min'))
+    $('dlHigh').setAttribute('aria-pressed',String(point==='max'))
+    sunButton.setAttribute('aria-label',tr('조명 보기. 좌우 키로 지점 선택','Show lights. Arrow keys select a point','照明へ。左右キーで測点を選択'))
+   }else sunButton.removeAttribute('aria-label')
+   sunButton.hidden=kind.value!=='room'
    $('dlStatus').textContent=status
    $('dlCompare').textContent=dim?tr('디밍 적용','Dimmed','調光後'):tr('디밍 전','Baseline','調光前')
    $('dlCompare').setAttribute('aria-pressed',String(dim))
@@ -269,7 +359,7 @@ if(typeof document!=='undefined'){
     const b=$(id),{h,kw}=peaks[key]
     b.dataset.h=h
     b.innerHTML='<span>'+title+' · '+clock(h)+'</span><b>'+fmt(kw,2)+' kW</b>'
-    b.onclick=()=>{stopStudy();dim=key==='active';inspectHour(h)}
+    b.onclick=()=>{stopStudy();if(field){changeField(false);refresh()}dim=key==='active';inspectHour(h)}
    }
    $('dlExplain').textContent=tr('조명과 냉난방 합산 · 시간당 평균 전력의 최댓값','Lighting + HVAC · highest hourly mean power','照明と空調の合計・1時間平均電力の最大値')
    chart.style.setProperty('--peak',Math.max(.0001,peaks.base.kw,peaks.active.kw))
@@ -299,7 +389,8 @@ if(typeof document!=='undefined'){
     b.title=description;b.setAttribute('aria-label',description)
    }
    const shift=$('shift').selectedOptions[0].text,sky=$('sky').selectedOptions[0].text
-   $('dlNote').textContent=peakMode?
+   $('dlNote').textContent=field?
+    tr('모의 자연광은 칸 색으로, 조명 출력은 흰 원호로 표시합니다. 지점을 누르면 같은 위치를 계속 봅니다.','Cell color shows modeled daylight. White arcs show lamp output. Tap a point to track it.','マスの色は推定昼光、白い円弧は照明出力。測点をタップして固定できます。'):peakMode?
     tr('카드를 눌러 두 시점을 비교하세요. 시간별 모의값으로, 요금 산정용 최대수요와 다릅니다.','Select a peak to inspect that hour. These modeled averages do not determine utility demand charges.','カードで各ピーク時刻を確認。時間平均の試算で、料金計算用の最大需要とは異なります。'):net?
     tr('조명만 바꾼 비교입니다. 발열이 줄면 냉방은 줄고 난방은 늘 수 있습니다.','Only lighting changes. Less heat can reduce cooling and increase heating.','照明だけを変更。発熱が減ると冷房は減り、暖房は増える場合があります。'):
     shift+' · '+sky+' · '+(signal()?tr('노란빛은 점등, 하늘색은 창입니다. 조명을 눌러 출력과 자연광을 확인하세요.','Gold shows lit fixtures, cyan marks windows. Tap a light for output and daylight.','黄色は点灯、水色は窓です。照明を押して出力と昼光を確認。'):tr('색이 진할수록 절감 효과가 큽니다.','Darker rooms save more.','濃い色ほど削減効果が大きいです。'))
@@ -310,6 +401,7 @@ if(typeof document!=='undefined'){
   }
   function chooseRow(row,keepHour=false){
    if(!row)return
+   if(selected?.room.id!==row.room.id)point="max"
    selected=row;probe=-1;viewHits=null
    picker.value=row.room.id
    for(const b of $('dlRanks').children)b.setAttribute('aria-pressed',String(+b.dataset.id===row.room.id))
@@ -371,7 +463,7 @@ if(typeof document!=='undefined'){
   $('dlHVAC').onclick=()=>resultMode(true,false)
   $('dlPeak').onclick=()=>resultMode(true,true)
   $('dlCompare').onclick=()=>{dim=!dim;sceneStatus();schedule()}
-  kind.onchange=()=>{probe=-1;viewHits=null;camera.reset();refresh()}
+  kind.onchange=()=>{changeField(false);probe=-1;viewHits=null;camera.reset();refresh()}
   scope.onchange=refresh
   climate.onchange=()=>{simulation();renderRanks(true)}
   let originalLabel
@@ -380,6 +472,7 @@ if(typeof document!=='undefined'){
    resume=$('cycle').checked;stop();stopStudy()
    floor.value='-1';metric.value='saved';kind.value='room';climate.value='auto';scope.value='all'
    peakMode=location.hash==='#peak';net=peakMode||location.hash==='#energy';dim=true
+   changeField(location.hash==='#sunlight')
    simulation()
    originalLabel=cv.getAttribute('aria-label')
    marker=document.createComment('')
@@ -392,7 +485,7 @@ if(typeof document!=='undefined'){
   function close(){
    if(!panel.open)return
    stopStudy()
-   if(['#daylight','#energy','#peak'].includes(location.hash))history.replaceState(history.state,'',location.pathname+location.search)
+   if(['#daylight','#energy','#peak','#sunlight'].includes(location.hash))history.replaceState(history.state,'',location.pathname+location.search)
    marker.replaceWith(cv.closest('.stage'))
    panel.close()
    if(originalLabel==null)cv.removeAttribute('aria-label')
@@ -403,7 +496,7 @@ if(typeof document!=='undefined'){
    if(resume&&!drill)$('cycle').click()
   }
   entry.onclick=open
-  const fromLink=()=>{if(['#daylight','#energy','#peak'].includes(location.hash)&&!$('tourDesk').open)open()}
+  const fromLink=()=>{if(['#daylight','#energy','#peak','#sunlight'].includes(location.hash)&&!$('tourDesk').open)open()}
   window.addEventListener('load',fromLink,{once:true})
   window.addEventListener('hashchange',fromLink)
   $('dlClose').onclick=close
