@@ -741,3 +741,10 @@ html[data-theme=dark] :is(#meetingStudio,#mtSheet){
 @media(max-width:735px){
  #meetingStudio[data-daily] #mtHourTools button{font-size:11px;padding:2px}
 }
+#meetingStudio[data-hourly] #mtPower.mtOffsetActive{color:var(--lampBar)}
+#meetingStudio[data-hourly] #mtOffset:enabled{border-color:var(--lampBar)}
+@media(max-width:450px){
+ #meetingStudio[data-hourly] #mtHourTools{gap:3px}
+ #meetingStudio[data-hourly] #mtHourTools button{white-space:normal;line-height:1.15;min-height:36px;padding:2px}
+ #meetingStudio[data-hourly] #mtHourTools #mtUnits{padding-inline:3px}
+}

@@ -75,3 +75,12 @@ test('Extremes follow the hour while a selected fixture stays pinned',()=>{
  assert.equal(daylightProbe([0],'min'),0)
  assert.equal(daylightProbe([0,0],'max'),0)
 })
+
+test('hourly offsets include partial and reversed savings and exclude unrelated changes',()=>{
+ const {offsetHours}=require('./daylight-study')
+ const samples=[[1,0],[1,2],[3,1],[0,4],[-1,5],[2,-1],[2,.04],[2,2]]
+   .map(([lightWh,hvacWh],h)=>({h,lightWh,hvacWh}))
+ assert.deepEqual(offsetHours(samples).map(r=>r.h),[1,7,2])
+ assert.equal(offsetHours([]).length,0)
+ assert.equal(samples[0].h,0)
+})

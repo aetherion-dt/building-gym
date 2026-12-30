@@ -146,7 +146,7 @@
   </div>
   <div class="mtAxis" aria-hidden="true"><span>14:45</span><span>15:15</span><span>15:40</span><span>16:05</span><span>16:35</span></div>
   <div id="mtHourTools">
-   <button id="mtBest"></button><button id="mtWorst"></button>
+   <button id="mtBest"></button><button id="mtWorst"></button><button id="mtOffset"></button>
    <button id="mtUnits"></button>
   </div>
   <div class="mtMarks" id="mtSteps"></div>
@@ -872,7 +872,7 @@
   $m('Jump').title=$m('Jump').getAttribute('aria-label')
  }
  function hourlyChart(){
-  const {rows,saving,rise}=series.hourly
+  const {rows,saving,rise,offsets}=series.hourly
   const peak=Math.max(1,...rows.flatMap(r=>[Math.abs(r.lights),Math.abs(r.hvac)]))
   const step=1100/24
   const bar=(v,x,color)=>{
@@ -880,6 +880,7 @@
    return '<rect x="'+x+'" y="'+(37-Math.max(dy,0))+'" width="17" height="'+Math.abs(dy)+'" fill="'+color+'"/>'
   }
   $m('Chart').innerHTML='<rect id="mtBin" width="'+step+'" height="74" fill="currentColor" opacity=".18"/>'+
+   offsets.map(r=>'<rect x="'+(r.hour*step+2)+'" width="'+(step-4)+'" height="74" rx="4" fill="var(--lampBar)" fill-opacity=".13" stroke="var(--lampBar)" stroke-dasharray="3 2" vector-effect="non-scaling-stroke"/>').join('')+
    rows.map(r=>bar(r.lights,r.hour*step+4,'var(--lampBar)')+bar(r.hvac,r.hour*step+23,'var(--mtKey)')).join('')+
    '<line x2="1100" y1="37" y2="37" stroke="var(--ink)" opacity=".65" vector-effect="non-scaling-stroke"/>'
   for(const [key,row,title] of [['Best',saving,T('Peak saving','최대 절감','最大削減')],['Worst',rise,T('Peak rise','최대 증가','最大増加')]]){
@@ -957,11 +958,24 @@
    const net=clockDay(hr*60)+'–'+(hr===23?'24:00':clockDay((hr+1)*60))+' · '+T('Net ','순 ','計 ')+signed(row.total)+' Wh'
    const lights=T('Lights','조명','照明')+' '+signed(row.lights)
    const hvac=T('HVAC','냉난방','空調')+' '+signed(row.hvac)
-   put('Power',net);put('Ref',lights);put('Auto',hvac)
+   const offset=series.hourly.offsets.includes(row)
+   $m('Power').classList.toggle('mtOffsetActive',offset)
+   put('Power',(offset?T('Offset ','상쇄 ','相殺 '):'')+net);put('Ref',lights);put('Auto',hvac)
    description=' · '+dayLabels.auto+' − '+dayLabels.fixed+' · '+net+' · '+lights+' Wh · '+hvac+' Wh'
    if(daily.hour!==hr)$m('Bin').setAttribute('x',1100*hr/24)
   }
-  if(daily.hour!==hr){daily.hour=hr;selectOn('DayStrip',hr)}
+  if(daily.hour!==hr){
+   daily.hour=hr;selectOn('DayStrip',hr)
+   const {offsets}=series.hourly,b=$m('Offset')
+   const index=offsets.findIndex(r=>r.hour===hr)
+   const target=offsets.length?offsets[(index+1)%offsets.length]:null
+   const title=T('Offset','상쇄','相殺')
+   b.disabled=!target
+   b.textContent=title+' ↗ '+(target?clockDay(target.hour*60):'—')
+   b.title=target?T('Lighting down, HVAC up','조명 절감 · 냉난방 증가','照明減・空調増')+' · '+clockDay(target.hour*60)+' · '+signed(target.total)+' Wh':T('No offset hours','상쇄 구간 없음','相殺なし')
+   b.setAttribute('aria-label',title+' · '+b.title)
+   b.onclick=target?()=>seek(target.hour*60):null
+  }
   $m('Seek').value=minute
   $m('Seek').setAttribute('aria-valuetext',clockDay(minute)+' · '+state+' '+pct+'%'+description)
   d.style.setProperty('--mtAt',100*minute/1439+'%')

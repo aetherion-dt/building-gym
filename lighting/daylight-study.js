@@ -60,6 +60,10 @@ function combinedLoad(rows,hour=null){
 }
 // Each sample covers exactly one hour. Its kWh is numerically equal to
 // mean kW in that hour. Aggregate concurrent loads before finding peaks.
+function offsetHours(series){
+ return series.filter(r=>r.lightWh>=.05&&r.hvacWh>=.05)
+  .sort((a,b)=>b.hvacWh-a.hvacWh)
+}
 function coincidentPeaks(series){
  if(series.length!==24||new Set(series.map(r=>r.h)).size!==24)throw RangeError('Expected a complete day')
  const result={base:null,active:null}
@@ -73,7 +77,7 @@ function coincidentPeaks(series){
  result.saved=result.base.kw-result.active.kw
  return result
 }
-if(typeof module!=='undefined')Object.assign(module.exports,{studyInputs,combinedLoad,coincidentPeaks})
+if(typeof module!=='undefined')Object.assign(module.exports,{studyInputs,combinedLoad,coincidentPeaks,offsetHours})
 // Keep a fixed fixture when stepping through the day, including zero daylight.
 function daylightProbe(lux,point){
  if(Number.isInteger(point)&&point>=0&&point<lux.length)return point
@@ -159,6 +163,7 @@ if(typeof document!=='undefined'){
       <div id="dlAmounts"></div>
       <div id="dlPeaks" hidden><button id="dlBeforePeak"></button><button id="dlAfterPeak"></button></div>
       <div id="dlExplain"></div>
+      <div id="dlOffsetRow" hidden><button id="dlOffset" type="button"></button><span id="dlSplit"></span></div>
      </div>
      <div class="dlTime"><button type="button" id="dlPlay"></button><strong id="dlHourValue"></strong></div>
      <div id="dlChart"></div>
@@ -176,7 +181,7 @@ if(typeof document!=='undefined'){
   const ramp=n=>'hsl('+(177+17*n)+' 51% '+(93-59*n)+'%)'
   names.forEach((n,i)=>floor.add(new Option(n,i)))
   let rows=[],byID=new Map(),ranked=[],selected=null,high=0,marker,resume=false,dim=true,net=false
-  let hour=11,probe=-1,viewHits,timer,series=[],hours=[],forcing,dayLabel
+  let matches=[],hour=11,probe=-1,viewHits,timer,series=[],hours=[],forcing,dayLabel
   const byHour=(row,h)=>row.records.find(s=>s.h===h)
   const output=r=>{
    const data=byHour(byID.get(r.id),hour)
@@ -333,6 +338,17 @@ if(typeof document!=='undefined'){
    const show=n=>net?fmt(n,3):fmt(n*1000,1)
    $('dlHourValue').textContent=clock(h)+'　'+(r.on?
     show(r.base)+' → '+show(r.active)+(peakMode?' kW':net?' kWh':' Wh'):tr('근무 외 · 소등','Off shift · off','勤務外 · 消灯'))
+   if(net&&!peakMode){
+    const button=$('dlOffset')
+    const target=matches.length?matches[(matches.indexOf(r)+1)%matches.length]:null
+    button.disabled=!target
+    button.textContent=tr('상쇄','Offset','相殺')+' ↗ '+(target?clock(target.h):'—')
+    button.title=target?tr('조명 절감 · 냉난방 증가','Less lighting, more HVAC','照明減・空調増'):tr('상쇄 구간 없음','No offset hours','相殺なし')
+    button.setAttribute('aria-label',button.textContent+' · '+button.title)
+    button.onclick=target?()=>{stopStudy();inspectHour(target.h)}:null
+    const change=v=>(Math.abs(v)<.05?'':v>0?'+':'−')+fmt(Math.abs(v),1)
+    $('dlSplit').textContent=tr('조명','Lights','照明')+' '+change(-r.lightWh)+' · '+tr('냉난방','HVAC','空調')+' '+change(r.hvacWh)+' · '+tr('순','Net','計')+' '+change(-r.saved*1000)+' Wh'
+   }
    sceneStatus()
    schedule()
   }
@@ -368,9 +384,11 @@ if(typeof document!=='undefined'){
    const group=net?netView():[selected]
    const key=net?'total':'lights'
    series=forcing.map(({h,on})=>{
-    const a=combinedLoad(group,h)[key]
-    return {...a,h,on}
+    const totals=combinedLoad(group,h)
+    return {...totals[key],h,on,lightWh:1000*totals.lights.saved,hvacWh:-1000*(totals.heat.saved+totals.cool.saved)}
    })
+   $('dlOffsetRow').hidden=!net||peakMode
+   matches=offsetHours(series)
    $('dlAmounts').hidden=peakMode
    $('dlPeaks').hidden=!peakMode
    chart.classList.toggle('peakMode',peakMode)
@@ -381,12 +399,14 @@ if(typeof document!=='undefined'){
     b.style.setProperty('--bar',(peak?Math.abs(t.saved)/peak*100:0)+'%')
     b.classList.toggle('onShift',t.on)
     b.classList.toggle('extra',t.saved<0)
+    b.classList.toggle('offsetHour',net&&!peakMode&&matches.includes(t))
     if(peakMode){
      b.style.setProperty('--before',t.base)
      b.style.setProperty('--after',t.active)
     }
     const description=clock(t.h)+' · '+(peakMode?fmt(t.base,3)+' → '+fmt(t.active,3)+' kW':t.on?kwh+' '+fmt(t.saved*1000,1)+' Wh':tr('근무 외','Off shift','勤務時間外'))
-    b.title=description;b.setAttribute('aria-label',description)
+    b.title=description+(b.classList.contains('offsetHour')?tr(' · 냉난방 증가',' · HVAC increase',' · 空調増'):'')
+    b.setAttribute('aria-label',b.title)
    }
    const shift=$('shift').selectedOptions[0].text,sky=$('sky').selectedOptions[0].text
    $('dlNote').textContent=field?

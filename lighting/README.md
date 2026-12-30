@@ -91,3 +91,7 @@ Run `node --test lighting/twin.test.cjs lighting/daylight-study.test.cjs` from t
 ### Peak daylight at one light
 
 [Open R52 at 09:00](https://labs.atrn.ai/demo/building-gym/lighting/twin.html?lang=en&space=52&sun=1&lamp=1&hour=9&bearing=180&shade=45#inside). Choose a light in the 3D room or the list. The solid curve shows sun elevation. The dashed curve scales the modeled daylight at that light to its own daily maximum. Select **Peak daylight** to pause at the earliest hour with the highest illuminance. Change the blinds, sky or window direction and compare the lux readings. The two curves have different scales. A daylight peak may occur outside working hours and does not measure energy savings.
+
+### When heating offsets dimming savings
+
+[Open the 24-hour energy comparison](twin.html?lang=en#energy) and select **Cold day**. Orange marks identify hours with lower lighting use and higher combined heating and cooling use. **Offset** pauses playback at the largest HVAC increase, then cycles through matching hours. The button names the next destination. The chart, room and signed values follow the selected hour. Negative changes mean less electricity after dimming. The hourly split in Wh follows the selected scope, while the 3D view shows one room. Both changes must reach 0.05 Wh before rounding. The button is disabled if no hour qualifies. These are modeled effects, including thermal carry-over.

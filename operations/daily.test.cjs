@@ -90,3 +90,20 @@ test('net extrema ignore zero, retain offsets, and choose the first tied hour',(
  assert.equal(less.saving.hour,23)
  assert.equal(less.saving.total,-1)
 })
+
+test('offsets rank simultaneous lighting savings by HVAC increase, independently of net sign',()=>{
+ const run=(lights,heat,cool)=>({frames:Array.from({length:1440},()=>({power:{lights,heat,cool}}))})
+ const base=run(10,0,0)
+ assert.equal(m.hourly(base,base).offsets.length,0)
+ assert.equal(m.hourly(run(12,1,0),base).offsets.length,0)
+ assert.equal(m.hourly(run(8,0,0),base).offsets.length,0)
+ for(const heat of [1,2,3]){
+  const match=m.hourly(run(8,heat,0),base).offsets
+  assert.equal(match.length,24)
+  assert.equal(match[0].hour,0)
+  assert.ok(Math.abs(match[0].total-(heat-2))<1e-8)
+ }
+ const sample=m.solve(0,180).compare(12).hourly.offsets
+ assert.deepEqual(Array.from(sample,r=>r.hour),[17,16])
+ assert.equal(sample[0].total.toFixed(1),'199.3')
+})

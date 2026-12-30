@@ -134,7 +134,10 @@ const blindDay=(()=>{
    if(r.total<=-.05&&(!saving||r.total<saving.total))saving=r
    if(r.total>=.05&&(!rise||r.total>rise.total))rise=r
   }
-  return {rows,saving,rise}
+  // Largest gap between lighting savings and net savings first.
+  const offsets=rows.filter(r=>r.lights<=-.05&&r.hvac>=.05)
+   .sort((a,b)=>b.hvac-a.hvac||a.hour-b.hour)
+  return {rows,saving,rise,offsets}
  }
  return {solve,candidates,attendance,hourly}
 })()
