@@ -107,3 +107,46 @@ test('offsets rank simultaneous lighting savings by HVAC increase, independently
  assert.deepEqual(Array.from(sample,r=>r.hour),[17,16])
  assert.equal(sample[0].total.toFixed(1),'199.3')
 })
+
+test('R52 alternatives compare the same hour and occupied samples without mutating the baseline',()=>{
+ const solver=m.solve(0,180),original=solver.compare(12)
+ const [auto,open,half,closed]=m.alternatives(solver,17)
+ assert.equal(auto.coverage.samples,2275)
+ for(const row of [auto,open,half,closed]){
+  assert.equal(row.coverage.met,2275)
+  assert.ok(Math.abs(row.total-row.lights-row.hvac)<1e-6)
+ }
+ assert.equal((half.total-auto.total).toFixed(1),'460.8')
+ assert.equal((half.hourWh-auto.hourWh).toFixed(1),'-98.4')
+ assert.equal((closed.hourWh-auto.hourWh).toFixed(1),'-199.3')
+ assert.ok(half.outside&&closed.outside&&!auto.outside)
+ assert.ok(open.coverage.credit>closed.coverage.credit)
+ assert.equal(solver.compare(12).fixed,original.fixed)
+ assert.equal(m.alternatives(solver,23)[0].hourWh,original.smart.frames.slice(1380).reduce((a,f)=>a+f.power.total/60,0))
+})
+test('occupied lighting coverage rejects incomplete evidence and counts misses',()=>{
+ const frames=Array.from({length:1440},(_,t)=>({t,count:0}))
+ assert.equal(m.coverage(frames),null)
+ frames[10].count=1
+ assert.equal(m.coverage(frames),null)
+ frames[10].points=Array.from({length:7},()=>({incident:.4,output:45}))
+ frames[10].points[0].output=44
+ assert.equal(m.coverage(frames).met,6)
+ frames[10].points[0].incident=NaN
+ assert.equal(m.coverage(frames),null)
+ assert.equal(m.coverage(frames.slice(1)),null)
+})
+
+test('day links select time and fixture independently of opening comparison',()=>{
+ for(const [query,h,l,open] of [
+  ['hour=17&lamp=4',17,4,false],['hour=00&lamp=7&compare=1',0,7,true],
+  ['hour=23&lamp=8',23,null,false],['hour=24&lamp=1',null,1,false],
+  ['hour=1.5&lamp=0&compare=0',null,null,false],['',null,null,false],
+  ['compare=1',null,null,true]
+ ]){
+  const entry=m.entry(new URLSearchParams(query))
+  assert.deepEqual([entry.hour,entry.lamp,entry.compare],[h,l,open])
+ }
+ const rows=m.alternatives(m.solve(0,180),17)
+ assert.deepEqual(Array.from(rows,r=>(r.total/1000).toFixed(3)),['2.442','4.134','2.903','2.439'])
+})

@@ -840,7 +840,7 @@
    <div class="mtSunLedger" aria-live="polite" aria-atomic="true"><span>kWh</span><span>${dayLabels.fixed}</span><span>${dayLabels.auto}</span><span>${T('Change','증감','差')}</span>${miniTable()}</div>
    <p id="mtDWhy"></p>
   </div>
-  <div class="dcLinks">${button('Jump',T('Next change','다음 전환','次の切替'),'go')}${button('DayReport',T('Plan & data','운영표와 근거','運転表と根拠'),'live')}</div>`
+  <div class="dcLinks">${button('Jump',T('Next change','다음 전환','次の切替'),'go')}<button type="button" id="mtDayOptions" aria-haspopup="dialog">${T('Compare','대안 비교','比較')}</button>${button('DayReport',T('Plan','운영표','時刻表'),'live')}</div>`
  $m('DayChoice').innerHTML=rows('DView',[dayLabels.fixed,dayLabels.auto])
  for(const [group,id] of [['DBearing','DAngle'],['DShade','DLevel']]){
   $m(group).setAttribute('role','group')
@@ -851,9 +851,9 @@
   const list=w=>[w.lights,w.heat+w.cool,w.total].map(v=>v/1000)
   const base=list(a),auto=list(b)
   for(let i=0;i<3;i++){
-   put('DF'+i,digits(base[i],2));put('DA'+i,digits(auto[i],2))
-   put('DD'+i,signed(auto[i]-base[i],2))
-   $m('DD'+i).classList.toggle('more',auto[i]-base[i]>=.005)
+   put('DF'+i,digits(base[i],3));put('DA'+i,digits(auto[i],3))
+   put('DD'+i,signed(auto[i]-base[i],3))
+   $m('DD'+i).classList.toggle('more',auto[i]-base[i]>=.0005)
   }
   put('DSaving',signed(100*(b.total-a.total)/a.total)+'%')
   $m('DSaving').classList.toggle('more',b.total>a.total)
@@ -916,6 +916,7 @@
  }
  function refreshDay(patch,initial=false){
   const opts={...daily.opts,...patch}
+  if(!initial&&(opts.weather!==daily.opts.weather||opts.bearing!==daily.opts.bearing))daily.origin=null
   if(!daily.solver||opts.weather!==daily.opts.weather||opts.bearing!==daily.opts.bearing)
    daily.solver=blindDay.solve(opts.weather,opts.bearing)
   daily.opts=opts
@@ -1044,6 +1045,55 @@
  dayInput.onclick=()=>daily?leaveDay():enterDay({weather:settings.weather,bearing:settings.bearing,shade:settings.shade})
  $m('DayWeather').onchange=e=>refreshDay({weather:+e.target.value})
  $m('DayReport').onclick=dailyInfo
+ $m('DayOptions').onclick=()=>{
+  const hour=Math.floor(minute/60),rows=blindDay.alternatives(daily.solver,hour)
+  const current=rows.find(r=>r.shade===(simulation?null:daily.opts.shade))
+  const scale=Math.max(1,...rows.map(r=>r.total))
+  const name=r=>r.shade===null?dayLabels.auto:r.shade+'%'
+  const title=T('Blind simulation','차광 대안 모의 비교','ブラインド試算')
+  const light=T('Lights','조명','照明'),hvac=T('HVAC','냉난방','空調')
+  const heading=T('Total','합계','合計')
+  const target=T('Met','충족','達成')
+  const hint=T('Select a row to inspect the same minute.','행을 선택하면 같은 시각의 공간을 봅니다.','行を選ぶと同じ時刻の室内を表示します。')
+  const body=rows.map((r,i)=>{
+   const score=r.coverage
+   const width=n=>100*n/scale+'%'
+   const flags=r.outside?' †':''
+   return `<button type="button" data-option="${i}" aria-pressed="${r===current}">
+    <b>${name(r)}${flags}</b><span>${digits(r.lights/1000,3)}</span><span>${digits(r.hvac/1000,3)}</span><b>${digits(r.total/1000,3)}</b><span>${score?digits(100*score.met/score.samples,0)+'%':'—'}</span>
+    <i aria-hidden="true"><i style="width:${width(r.lights)}"></i><i style="width:${width(r.hvac)}"></i></i>
+    <small>${score?T('Daylight ','자연광 ','昼光 ')+digits(score.credit,1):'—'}</small><small>${signed(r.total-current.total)} Wh</small><small>${signed(r.hourWh-current.hourWh)} Wh</small>
+   </button>`
+  }).join('')
+  const change=series.hourly.rows[hour]
+  const breakdown=dayLabels.auto+' − '+daily.opts.shade+'% · '+light+' '+signed(change.lights)+' · '+hvac+' '+signed(change.hvac)+' = '+signed(change.total)+' Wh'
+  const decline=rows.some(r=>!r.coverage||r.outside)
+  showPanel(title,`<div id="mtCompareDay">
+   <b>${series.date} · ${$m('DAngle').textContent} · ${clockDay(minute)}</b>
+   <div>${breakdown}</div><div>${hint}</div>
+   <div class="optionHead"><span>kWh</span><span>${light}</span><span>${hvac}</span><span>${heading}</span><span>${target}</span></div>
+   <div class="optionDelta"><span>Δ · ${name(current)}</span><span>24 h</span><span>${clockDay(hour*60)}–${clockDay((hour+1)*60)}</span></div>
+   ${body}
+   <button id="mtRestore" type="button" ${daily.origin?'':'hidden'}>${T('Restore original','원래 설정 복귀','元の設定に戻す')}</button>
+   <div>${T('Met = occupied samples reaching 85 points from daylight and lamps. Daylight shows average points. No lux measurements. Missing: —.','재실 중 자연광과 조명 출력 합이 85점 이상인 비율입니다. 자연광은 평균 기여 점수입니다. 실측 조도가 아니며 결측은 —입니다.','在室中に昼光と照明出力の合計が85点以上となる割合です。昼光は平均寄与点です。実測照度ではありません。欠測は —。')}</div>
+   ${decline?T('† Outside temperature limits or missing evidence. No recommendation.','† 온도 조건 이탈 또는 근거 부족으로 추천을 보류합니다.','† 温度条件外またはデータ不足のため推奨を保留します。'):''}
+  </div>`)
+  const apply=(auto,shade)=>{
+   $m('Sheet').close()
+   simulation=auto
+   refreshDay({shade})
+  }
+  for(const b of $m('CompareDay').querySelectorAll('[data-option]'))b.onclick=()=>{
+   const row=rows[+b.dataset.option]
+   if(row!==current)daily.origin??={auto:simulation,shade:daily.opts.shade}
+   apply(row.shade===null,row.shade??daily.opts.shade)
+  }
+  $m('Restore').onclick=()=>{
+   const original=daily.origin
+   daily.origin=null
+   apply(original.auto,original.shade)
+  }
+ }
  $m('Jump').onclick=()=>{
   const jumps=series.smart.changes.map(h=>h*60)
   simulation=true;seek(jumps.find(t=>t>minute)??jumps[0])
@@ -1114,7 +1164,14 @@
    if(url.searchParams.get('day')==='1'){
     const opts={weather:param('weather',[0,1,2])??0,bearing:bearing??'ifc',shade:shade??100}
     for(const k of ['day','bearing','shade','weather'])url.searchParams.delete(k)
+    const entry=blindDay.entry(url.searchParams)
+    for(const k of ['hour','lamp','compare'])url.searchParams.delete(k)
     enterDay(opts)
+    if(entry.lamp!==null)fixture=entry.lamp-1
+    if(entry.compare)simulation=false
+    if(entry.hour!==null)seek(entry.hour*60)
+    else if(entry.lamp!==null||entry.compare)update()
+    if(entry.compare)$m('DayOptions').click()
    }else if(bearing!==undefined||shade!==undefined)enterStudy({
     bearing:bearing??'ifc',shade:shade??100,weather:param('weather',[0,1,2])??settings.weather
    },param('lamp',[1,2,3,4,5,6,7]))

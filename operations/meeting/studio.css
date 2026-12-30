@@ -677,7 +677,7 @@ html[data-theme=dark] :is(#meetingStudio,#mtSheet){
  #meetingStudio[data-daily] #mtDayPanel{position:relative;padding:5px;gap:4px;justify-content:space-between}
  .dcSettings,.dcResult{gap:3px}
  .dcSettings .mtSunHead b,#meetingStudio[data-daily] #mtSteps,.dcLinks svg{display:none}
- #meetingStudio #mtDayWeather{width:39%;font-size:11px;padding-inline:5px 16px}
+ #meetingStudio #mtDayWeather{width:min(36%,calc(100% - 164px));font-size:11px;padding-inline:5px 16px}
  .dcLinks{position:absolute;right:5px;top:5px;gap:3px}
  #meetingStudio .dcLinks button{font-size:10px;padding-inline:5px}
  #mtDayPanel .mtSunLedger{font-size:12px}
@@ -701,7 +701,7 @@ html[data-theme=dark] :is(#meetingStudio,#mtSheet){
 #meetingStudio[data-night] #mtCompass i{background:#b7dbea}
 @media(orientation:landscape) and (min-width:600px) and (max-height:540px){
  #meetingStudio[data-daily] #mtSpeed{width:75px;padding-right:16px;font-size:10px}
- #meetingStudio #mtDayPanel .dcLinks button{overflow:visible}
+ #meetingStudio[data-daily] #mtDayPanel .dcLinks button{padding-inline:3px;white-space:normal;flex:0 1 auto}
 }
 @media(max-width:375px){#meetingStudio[data-daily] #mtSpeed{font-size:10px}}
 #meetingStudio[data-daily] #mtDayStrip{position:relative;z-index:1}
@@ -743,8 +743,37 @@ html[data-theme=dark] :is(#meetingStudio,#mtSheet){
 }
 #meetingStudio[data-hourly] #mtPower.mtOffsetActive{color:var(--lampBar)}
 #meetingStudio[data-hourly] #mtOffset:enabled{border-color:var(--lampBar)}
-@media(max-width:450px){
+@media(max-width:450px),(orientation:landscape) and (min-width:600px) and (max-height:540px){
  #meetingStudio[data-hourly] #mtHourTools{gap:3px}
  #meetingStudio[data-hourly] #mtHourTools button{white-space:normal;line-height:1.15;min-height:36px;padding:2px}
  #meetingStudio[data-hourly] #mtHourTools #mtUnits{padding-inline:3px}
+}
+
+#meetingStudio #mtDayOptions{background:var(--mtAction);color:var(--mtActive);border-color:transparent}
+#mtCompareDay{display:grid;gap:7px;font-size:12px;line-height:1.4;font-variant-numeric:tabular-nums}
+#meetingStudio #mtCompareDay [data-option],#mtCompareDay .optionHead{
+ display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px 0;text-align:right;padding:7px;font-size:12px;box-sizing:border-box;width:100%
+}
+#mtCompareDay .optionHead{color:var(--mtMuted);padding-block:0;border-inline:1px solid transparent}
+#mtCompareDay .optionDelta{display:grid;grid-template-columns:40% 30% 30%;text-align:right;padding:0 8px}
+#mtCompareDay :is(button,div)>:first-child{text-align:left}
+#meetingStudio #mtCompareDay button[aria-pressed=true]{border-color:var(--mtKey);background:var(--mtWash)}
+#mtCompareDay .optionHead>span,#mtCompareDay button>:is(b,span){grid-column:span 2}
+#mtCompareDay button>i{grid-column:1/-1;display:flex;height:6px;background:var(--mtLine)}
+#mtCompareDay button i i:first-child{background:#d57e29}
+#mtCompareDay button i i:last-child{background:var(--mtKey)}
+#mtCompareDay .optionHead span:nth-child(2){border-bottom:2px solid #d57e29}
+#mtCompareDay .optionHead span:nth-child(3){border-bottom:2px solid var(--mtKey)}
+#mtCompareDay small{grid-column:span 3;font-size:11px;font-weight:500}
+#mtCompareDay small:first-of-type{grid-column:span 4;text-align:left}
+#meetingStudio #mtDayPanel .dcLinks button{padding-inline:6px}
+@media(max-width:950px){#mtDayPanel .dcLinks svg{display:none}}
+
+@media(max-width:599px) and (max-height:745px) {
+ #meetingStudio[data-daily] .mtShell{grid-template-rows:auto minmax(162px,1fr) minmax(102px,max-content) auto}
+ #meetingStudio[data-daily] #mtDayPanel{display:flex;flex-direction:column;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+ #meetingStudio[data-daily] #mtDayPanel .dcLinks{position:sticky;bottom:-6px;order:-1;top:-6px;background:var(--paper);padding-block:4px;z-index:1}
+ #meetingStudio[data-daily] .mtBar{padding-block:2px}
+ #meetingStudio[data-daily] .mtContext{padding-block:2px}
+ #meetingStudio[data-daily] .mtLine{height:26px}
 }

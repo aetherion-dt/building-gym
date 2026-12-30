@@ -504,3 +504,4 @@ html[data-theme=dark] #twin details{background:none!important}
 @media(max-width:600px) and (min-height:750px){
  #twin .stage.inside:has(#traceBeam:not([hidden])):has(#sunTrace:not([hidden])) canvas{min-height:clamp(440px,59dvh,540px)}
 }
+#twin #traceDay:not([hidden]){display:block;color:var(--key);font-size:12px;font-weight:650;padding:6px 0;text-decoration:underline;text-underline-offset:2px}

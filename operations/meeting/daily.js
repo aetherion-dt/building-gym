@@ -139,5 +139,39 @@ const blindDay=(()=>{
    .sort((a,b)=>b.hvac-a.hvac||a.hour-b.hour)
   return {rows,saving,rise,offsets}
  }
- return {solve,candidates,attendance,hourly}
+ // Occupied point-minutes use the same rounded daylight credit as loadAt.
+ function coverage(frames){
+  if(frames.length!==minutes)return null
+  let samples=0,met=0,credit=0
+  for(let t=0;t<minutes;t++){
+   const f=frames[t]
+   if(f?.t!==t||!Number.isInteger(f.count)||f.count<0)return null
+   if(!f.count)continue
+   if(f.points?.length!==room.rays.length)return null
+   for(const p of f.points){
+    if(!Number.isFinite(p?.incident)||!Number.isFinite(p.output)||p.incident<0||p.incident>.85||p.output<0||p.output>100)return null
+    const natural=Math.round(100*p.incident)
+    samples++;credit+=natural
+    if(natural+p.output>=85)met++
+   }
+  }
+  return samples?{samples,met,credit:credit/samples}:null
+ }
+ function alternatives(solver,hour){
+  const open=solver.compare(100).fixed
+  return [null,...shades].map(shade=>{
+   const run=shade===null?solver.compare(100).smart:solver.compare(shade).fixed
+   const wh=run.wh
+   const slice=run.frames.slice(hour*60,hour*60+60)
+   return {shade,lights:wh.lights,hvac:wh.heat+wh.cool,total:wh.total,
+    hourWh:slice.reduce((s,f)=>s+f.power.total/60,0),coverage:coverage(run.frames),
+    outside:Math.abs(run.end-open.end)>.05||run.comfort>open.comfort+1e-8}
+  })
+ }
+ function entry(params){
+  const hour=params.get('hour'),lamp=params.get('lamp')
+  return {hour:/^(?:[01]?\d|2[0-3])$/.test(hour)?Number(hour):null,
+   lamp:/^[1-7]$/.test(lamp)?Number(lamp):null,compare:params.get('compare')==='1'}
+ }
+ return {solve,candidates,attendance,hourly,coverage,alternatives,entry}
 })()

@@ -189,6 +189,16 @@
    const study=trace&&current.id===52
    const params=study?'&lamp='+(i+1)+'&bearing='+$('facing').value+'&shade='+Math.round(100*$('blind').value)+
     (['0','1','2'].includes(record)?'&weather='+record:''):''
+   const link=$('traceDay')
+   if(link){
+    link.hidden=!study
+    if(study){
+     const date=record==='2'?'01.18':record==='1'?'07.05':'07.01'
+     const label=say('기록 비교','Archive','記録比較')+' '+date+' ↗'
+     if(link.textContent!==label)link.textContent=label
+     link.href=meetingPath+params+'&day=1&compare=1&hour='+hr()+'#meeting'
+    }
+   }
    const href=meetingPath+params+'#meeting'
    if(cross.getAttribute('href')!==href)cross.setAttribute('href',href)
    bar.hidden=!!trace

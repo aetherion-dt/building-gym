@@ -2,6 +2,8 @@
 
 ## Follow daylight through a room
 
+In the R52 sun path, **Archive** opens the [24-hour blind comparison](../operations/?role=desk&day=1&compare=1&weather=0&bearing=180&shade=12&hour=17&lamp=4#meeting). The link carries the fixture, local hour, bearing and blind transmission. The comparison uses the indicated historical weather day (July 1 by default) and simulated occupancy. It does not transfer live forecasts, manual lamp settings or the twin’s lux estimates. The meeting model uses a normalized daylight credit. Compare alternatives within that model only.
+
 [Open R52](https://labs.atrn.ai/demo/building-gym/lighting/twin.html?lang=en&space=52&sun=1#inside) · [한국어](https://labs.atrn.ai/demo/building-gym/lighting/twin.html?lang=ko&space=52&sun=1#inside) · [日本語](https://labs.atrn.ai/demo/building-gym/lighting/twin.html?lang=ja&space=52&sun=1#inside)
 
 [Try south-facing R52 with 45% blind transmission](https://labs.atrn.ai/demo/building-gym/lighting/twin.html?space=52&sun=1&bearing=180&shade=45#inside). The sun path shows modeled daylight at one fixture (lx), its output (%) and simulated lighting power across the room (W). At 15:00, L1 receives 1,286 lx and runs at 10%, with 103.2 W across R52. The blind percentage scales daylight before the glazing factor. Use `bearing=ifc|0|90|180|270` and `shade=100|45|12`. Unrecognized values use the original window orientation and open blinds.

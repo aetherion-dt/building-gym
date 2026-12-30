@@ -42,7 +42,7 @@
   <select id="traceFacing" aria-label="${t('창 방향','Window orientation','窓の向き')}"></select>
   <button id="traceFetch" >${action} ↓</button>
  </div>
- <div class="traceSummary"><strong id="traceWatts" aria-live="polite"></strong>
+ <div class="traceSummary"><div><strong id="traceWatts" aria-live="polite"></strong><a id="traceDay" hidden></a></div>
  <div class="traceInfo"><span id="traceBeam" hidden></span><div role="status" id="traceInfo"></div></div></div>
  <div class="tracePoints"><span>${t('조명별 출력','Output by light','照明別の出力')}</span>
  <div id="traceLights"></div></div>`
