@@ -10,7 +10,7 @@ function startReview(){
  const order=tr('Sort by','정렬 기준','並べ替え')
  const extra=tr('Excess kWh','초과 전력량','超過電力量')
  const kinds={
-  night:tr('Night rise','야간 위주','夜間中心'),both:tr('Day & night','주야간 동반','昼夜とも上昇'),
+  night:tr('Night rise','밤에 주로 증가','夜間中心'),both:tr('Day & night','낮과 밤 모두 증가','昼夜とも上昇'),
   gap:tr('Insufficient data','자료 부족','データ不足'),watch:tr('No repeat','반복 없음','反復なし'),
   low:tr('Output low','재실 중 출력 미달','在室時出力不足'),
   lost:tr('Count lost','재실 신호 누락','在室信号なし'),high:tr('Excess output','초과 출력','出力超過')
@@ -18,11 +18,11 @@ function startReview(){
  const actions={
   night:tr('Check overnight schedules, cleaning shifts and loads left running.','야간 근무·청소 일정과 퇴근 후에도 가동된 설비를 확인하세요.','夜勤・清掃予定と終業後の設備運転を確認してください。'),
   both:tr('Daytime use also rose on at least half the flagged dates. Check shifts, cooling and meter coverage.','초과일의 절반 이상은 주간에도 사용량이 늘었습니다. 연장 운영, 냉방 부하와 계량 범위 변경부터 확인하세요.','超過日の半数以上で日中も増加しました。延長運転・冷房負荷・計測範囲の変更を確認してください。'),
-  gap:tr('Check reporting gaps and historical coverage first.','판정을 보류했습니다. 계량 누락과 과거 비교 기록부터 확인하세요.','判定保留。欠測と過去の比較記録を確認してください。'),
+  gap:tr('Check reporting gaps and historical coverage first.','아직 판단하기 어렵습니다. 계량값이 빠졌는지, 비교할 과거 기록이 있는지 확인하세요.','判定保留。欠測と過去の比較記録を確認してください。'),
   watch:tr('Fewer than two flagged nights. Check the next week for recurrence.','기준을 넘긴 밤이 2회 미만입니다. 다음 주에 반복되는지 살펴보세요.','基準超過が2夜未満です。翌週も確認してください。'),
   low:tr('Confirm brightness on site. Check the fixture link and verify output after reconnecting.','현장 밝기와 등기구 통신을 확인한 뒤, 연결을 복구하고 출력을 다시 점검하세요.','現地の明るさと器具の通信を確認し、再接続後に出力を再確認してください。'),
   lost:tr('Keep the fallback on. Restore the occupancy signal before dimming.','점등을 유지하고 재실 센서 통신부터 복구하세요. 인원이 확인될 때까지 감광을 보류합니다.','点灯を維持し、在室センサーの通信を復旧してください。人数が分かるまで調光は保留します。'),
-  high:tr('Check the link to the fixture and compare its output with the schedule.','등기구 연결을 점검하고 예약 시간과 실제 모의 출력을 대조하세요.','照明器具への接続を点検し、予約時刻と模擬出力を比較してください。')
+  high:tr('Check the link to the fixture and compare its output with the schedule.','등기구 연결을 점검하고 예약 시간과 모의 출력을 비교하세요.','照明器具への接続を点検し、予約時刻と模擬出力を比較してください。')
  }
  const fmt=(x,k=1)=>x.toLocaleString(lang,{maximumFractionDigits:k})
  const mark=n=>n>0?'+'+fmt(n):fmt(n)

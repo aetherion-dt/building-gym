@@ -11,7 +11,7 @@
  path.translate=false
  path.setAttribute('aria-label',t('태양 고도와 조명','Sun elevation and lighting','太陽高度と照明'))
  const openLabel=t('햇빛 경로','Sun path','太陽の軌道')
- const explain=t('태양 고도 · 선 위를 눌러 시각 변경','Sun elevation · choose an hour','太陽高度・線上で時刻を選択')
+ const explain=t('곡선을 눌러 시각을 바꾸세요','Sun elevation · choose an hour','太陽高度・線上で時刻を選択')
  const samples=[
   ['clear',t('맑음','Clear','晴れ')],['patch',t('오후 흐림','Cloudy PM','午後曇り')],
   ['rain',t('비','Rain','雨')],['fog',t('흐림','Overcast','曇り')]]
@@ -124,7 +124,7 @@
   schedule()
   await job
   fetchButton.disabled=false
-  if(!window.weatherHour?.(hr()))notice=t('예보 미적용 · 기존 조건 유지','No forecast applied · settings kept','予報は未適用・条件は維持')
+  if(!window.weatherHour?.(hr()))notice=t('예보를 적용하지 못해 기존 조건을 유지합니다','No forecast applied · settings kept','予報は未適用・条件は維持')
   schedule()
  }
  function readout(id,value){
@@ -151,7 +151,7 @@
   const day=fixtureDaylight(current,i)
   peakHour=day?.hour??null
   peakButton.disabled=peakHour===null
-  const label='L'+(i+1)+' · '+t('최대 자연광','Peak daylight','昼光のピーク')
+  const label='L'+(i+1)+' · '+t('자연광 최대','Peak daylight','昼光のピーク')
   const value=!day?t('자료 부족','Incomplete','データ不足'):peakHour===null?
    t('자연광 없음','No daylight','昼光なし'):hourName(peakHour)+' · '+fig(day.peak)+' lx →'
   const [name,reading]=peakButton.children
@@ -239,11 +239,11 @@
   if(beam){
    const reason={
     night:t('해가 진 뒤','Night','日没後'),
-    behind:t('창 반대편','Sun behind wall','窓の反対側'),
-    weak:t('미미함','Negligible','ごく弱い'),
-    cloud:t('구름 감쇠','Cloud cover','雲で減衰'),
-    shade:t('블라인드 감쇠','Blinds','ブラインドで減衰'),
-    sun:t('창을 향한 해','Sun facing window','窓側から入射')
+    behind:t('해가 창 반대편에 있음','Sun behind wall','窓の反対側'),
+    weak:t('거의 없음','Negligible','ごく弱い'),
+    cloud:t('구름에 가림','Cloud cover','雲で減衰'),
+    shade:t('블라인드에 가림','Blinds','ブラインドで減衰'),
+    sun:t('창으로 들어옴','Sun facing window','窓側から入射')
    }[beam.state]
    direct.dataset.state=beam.state
    readout('traceBeam','L'+(i+1)+' · '+t('직사광','Direct','直射光')+' '+fig(beam.lx)+' lx · '+reason)
@@ -255,7 +255,7 @@
   $('tracePlay').setAttribute('aria-label',running?t('일시 정지','Pause','一時停止'):t('하루 재생','Play day','1日を再生'))
   at.value=h
   at.setAttribute('aria-valuetext',hourName(h)+' · '+$('traceNow').textContent+' · '+$('traceLux').textContent)
-  const scale=t('실선은 태양 고도, 점선은 선택 지점의 하루 최대 자연광 대비 비율, 막대는 구름의 양','Solid line: sun elevation. Dashed line: daylight relative to the selected point’s peak. Bars: cloud cover.','実線は太陽高度、破線は選択地点の最大昼光照度に対する割合、棒は雲量')
+  const scale=t('실선은 태양 고도, 막대는 구름의 양입니다. 점선은 선택한 지점의 자연광이 하루 최댓값의 몇 %인지 보여 줍니다.','Solid line: sun elevation. Dashed line: daylight relative to the selected point’s peak. Bars: cloud cover.','実線は太陽高度、破線は選択地点の最大昼光照度に対する割合、棒は雲量')
   if(at.title!==scale){at.title=scale;at.setAttribute('aria-description',scale)}
   const series=range24.map(k=>sun(k))
   const y=s=>37-32*Math.max(0,s.altitude*180/Math.PI)/65

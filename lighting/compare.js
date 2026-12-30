@@ -41,7 +41,7 @@
   stripe.hidden=grip.hidden=best.hidden=!on
   reveal.setAttribute('aria-pressed',String(on))
   reveal.querySelector('span').textContent=on?say('비교 닫기','Close split','比較を閉じる'):say('조명 비교','Compare lights','照明比較')
-  hint.textContent=on?say('선을 밀거나 조명을 누르세요','Drag the line or tap a light','線を動かすか照明を選択'):say('이 방의 조명 전력을 감광 전후로 비교하세요','See how dimming changes power in this room','この部屋の調光前後の電力を比較')
+  hint.textContent=on?say('경계선을 끌거나 조명을 누르세요','Drag the line or tap a light','線を動かすか照明を選択'):say('밝기를 낮추기 전후의 전력을 비교해 보세요','See how dimming changes power in this room','この部屋の調光前後の電力を比較')
   if(on){cut(50);camera.reset();camera.enable(true)}
   else if(lastRoom!==null)home()
   schedule()
@@ -66,7 +66,7 @@
   const ranks=range24.map(i=>({i,gap:avg(outputAt(room,i,false,false,dayState(i)))-avg(outputAt(room,i,true,false,dayState(i)))}))
   const peak=ranks.sort((a,b)=>b.gap-a.gap)[0]
   if(peak.gap<=0){
-   hint.textContent=say('현재 조건에서 차이 없음','No difference under these settings','この条件では差がありません')
+   hint.textContent=say('현재 조건에서는 차이가 없습니다','No difference under these settings','この条件では差がありません')
    return
   }
   stop();$('hour').value=peak.i
@@ -87,7 +87,7 @@
   $('adaptLight').textContent=fig(after,1)+' W'
   $('lightGap').textContent=(diff>0?'−':diff<0?'+':'')+fig(Math.abs(diff),1)+' W'
   $('lightGap').classList.toggle('extra',diff<0)
-  hint.textContent=probe<0?say('선을 밀거나 조명을 누르세요','Drag the line or tap a light','線を動かすか照明を選択'):'#'+(probe+1)+' · '+solar(current,hr())[probe]+' lx · '+a[probe]+' → '+b[probe]+'%'
+  hint.textContent=probe<0?say('경계선을 끌거나 조명을 누르세요','Drag the line or tap a light','線を動かすか照明を選択'):'#'+(probe+1)+' · '+solar(current,hr())[probe]+' lx · '+a[probe]+' → '+b[probe]+'%'
   return [a,b]
  }
  window.fixtureCompare={

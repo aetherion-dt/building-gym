@@ -42,7 +42,7 @@
   $('dataState').className=r&&!old?'live':''
   $('timeStamp').textContent=message+(r?' 발표 '+fmt(stamp)+' · 수신 '+fmt(received)+' · UTC+'+offset+' 고정 · '+(new Date(stamp).getUTCFullYear())+'년':'')
   $('skyInfo').textContent=(r?fmt(r.time)+' · '+r.temp+' °C':'태양시 '+h+'시')+' · 운량 '+Math.round(clouds*100)+'%'
-  $('sunInfo').textContent=(a>0?'고도 '+Math.round(a)+'° · 방위 '+b+'°':'해가 떠 있지 않음')+' · '+(angle==null?'창 미확인':'창 '+angle+'°')
+  $('sunInfo').textContent=(a>0?'고도 '+Math.round(a)+'° · 방위 '+b+'°':'해가 지평선 아래에 있음')+' · '+(angle==null?'창 위치 미확인':'창 '+angle+'°')
   const irradiance=i=>{const s=sun(i);return Math.round(1000*Math.max(0,Math.sin(s.altitude))*(1-.75*s.clouds**3.4))}
   $('radiance').textContent='추정 일사량 '+irradiance(h)+' W/m²'
   const line=(x,y,col)=>'<path d="M112 112 L'+x+' '+y+'" stroke="'+col+'" stroke-width="4" stroke-linecap="round"/>'
@@ -85,14 +85,14 @@
     parse(body,Date.now())
     cache={body,received:Date.now(),until:Date.parse(response.headers.get('expires'))||Date.now()+900000}
    }
-   if(drill||$('sky').value!==startSky){message='설정 변경으로 적용을 보류했습니다.';return}
+   if(drill||$('sky').value!==startSky){message='설정이 바뀌어 예보를 적용하지 않았습니다.';return}
    const result=parse(cache.body,Date.now())
    rows=result.data;stamp=result.update;offset=result.shift;received=cache.received
    if(!$('sky').querySelector('[value=met]'))$('sky').add(new Option('탈린 외부 예보','met'))
    $('sky').value='met';$('hour').value=result.zone
-   message=reuse?'저장된 유효 예보 사용. ':''
+   message=reuse?'저장된 예보를 사용합니다. ':''
    stop();renew()
-  }catch{message='예보 수신 또는 검증 실패 · 기존 조건 유지. '}
+  }catch{message='예보를 받거나 확인하지 못해 기존 조건을 유지합니다. '}
   finally{clearTimeout(timer);busy=false;draw(hr());schedule()}
  }
  function refreshLabel(){

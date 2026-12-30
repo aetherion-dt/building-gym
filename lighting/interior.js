@@ -41,7 +41,7 @@
  read.tabIndex=0
  read.setAttribute('role','slider')
  read.setAttribute('aria-valuemin','1')
- read.setAttribute('aria-label',say('모의 등기구 위치','Simulated fixture position','模擬照明の位置'))
+ read.setAttribute('aria-label',say('가상 조명 위치','Simulated fixture position','模擬照明の位置'))
  read.onkeydown=e=>{
   const max=current.pts.length-1
   const index=Number(read.getAttribute('aria-valuenow'))-1

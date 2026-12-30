@@ -52,7 +52,7 @@
     <button id="caseView"></button>
    </div>
    <div class="caseView">
-    <canvas id="caseMap" tabindex="0" role="img" aria-label="${T('Select a room or drag to turn','방 선택 또는 드래그로 회전','部屋を選択、ドラッグで回転')}"></canvas>
+    <canvas id="caseMap" tabindex="0" role="img" aria-label="${T('Select a room or drag to turn','방을 누르거나 드래그해 회전하세요','部屋を選択、ドラッグで回転')}"></canvas>
     <div id="caseCondition"></div>
     <div class="caseCamera">${icon('Plus','+',T('Zoom in','확대','拡大'))}${icon('Minus','−',T('Zoom out','축소','縮小'))}${icon('Reset','⌂',T('Reset camera','시점 복원','視点を戻す'))}</div>
    </div>
@@ -109,7 +109,7 @@
    },150)
   }
   words('Play',on?'Ⅱ':'▶')
-  const title=on?T('Pause','일시정지','一時停止'):T('Play','재생','再生')
+  const title=on?T('Pause','일시 정지','一時停止'):T('Play','재생','再生')
   el('Play').title=title;el('Play').setAttribute('aria-label',title)
   set('Play',on)
  }
@@ -167,7 +167,7 @@
   const gap=r.missing?' · '+labels.gap+' '+r.missing+labels.minute:''
   const comfort=r.occupiedImpact==null?'—':unit(r.occupiedImpact,2)+' °C'
   words('Caution',T('Max occupied temperature difference ','재실 중 최대 온도 차이 ','在室時の最大温度差 ')+comfort+gap)
-  words('Logic',T('Shading marks standby. ','음영은 절전 구간입니다. ','網掛けは節電区間。')+(settings.hvac&&inputs.policy.conditioning?T('Keep 20–24 °C while empty. ','빈방 냉난방 목표는 20~24°C입니다. ','空室時の空調目標は20～24°C。'):!inputs.policy.conditioning?T('HVAC is off. ','냉난방은 꺼져 있습니다. ','空調はオフ。'):'')+T('Unknown counts suspend standby.','인원 미상 시 절전을 중단합니다.','人数不明時は節電を解除。'))
+  words('Logic',T('Shading marks standby. ','음영은 절전 구간입니다. ','網掛けは節電区間。')+(settings.hvac&&inputs.policy.conditioning?T('Keep 20–24 °C while empty. ','빈방 냉난방 목표는 20~24°C입니다. ','空室時の空調目標は20～24°C。'):!inputs.policy.conditioning?T('HVAC is off. ','냉난방은 꺼져 있습니다. ','空調はオフ。'):'')+T('Unknown counts suspend standby.','인원을 알 수 없으면 절전을 멈춥니다.','人数不明時は節電を解除。'))
   const when=inputs.policy.forecast?.day||T('Example weather','예시 날씨','天気の例')
   words('Summary',stamp()+' · '+when+' · '+settings.delay+labels.minute+' · '+options[+el('Policy').value]+' · '+r.active+labels.minute+T(' in standby',' 절전',' 節電'))
   words('Limit',reporting?T('Simulation through 19:00. Excludes later recovery, fans and pumps. End temperature difference ','19시까지의 모의 결과입니다. 이후 복귀 부하와 팬·펌프는 제외합니다. 종료 시 온도 차이 ','19時までの試算です。以降の復帰負荷とファン・ポンプを除外。終了時の温度差 ')+unit(r.endDelta,2)+' °C':T('One simulated room · select a time to compare total watts.','선택한 방의 모의 결과입니다. 시각을 눌러 합산 전력을 비교하세요.','選択室の試算です。時刻を選んで合計電力を比較。'))

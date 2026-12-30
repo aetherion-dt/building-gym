@@ -1,8 +1,8 @@
 <!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Aetherion · TalTech 조명 디지털 트윈</title><link rel="stylesheet" href="../common/spatial.css"><link rel="stylesheet" href="walk.css"><link rel="stylesheet" href="twin.css"><link rel="stylesheet" href="daylight-study.css"><link rel="stylesheet" href="../select.css"><script src="../common/keep.js"></script><script src="../common/orbit.js"></script><link rel="canonical" href="https://labs.atrn.ai/demo/building-gym/lighting/twin.html"><meta name="description" content="자연광과 재실 조건에 따른 무선 조명 제어 및 에너지 절감 시뮬레이션">
 <main id="twin">
 <div id="tourIntro">
- <div><h1>Ehituse Mäemaja</h1><p>탈린공대 업무·실험동 · 지하 1층 – 지상 3층</p><p id="tourText">창가와 안쪽 조명은 왜 다를까요? 5단계 안내, 약 1분</p></div>
- <button id="startWalk">안내 따라 체험하기</button><button id="daylightOpen" aria-haspopup="dialog" translate="no">공간별 절감 지도</button>
+ <div><h1>Ehituse Mäemaja</h1><p>탈린공대 업무·실험동 · 지하 1층 – 지상 3층</p><p id="tourText">창가와 안쪽 조명은 왜 다를까요? 약 1분 동안 5단계로 살펴보세요.</p></div>
+ <button id="startWalk">따라 해보기</button><button id="daylightOpen" aria-haspopup="dialog" translate="no">공간별 절감 지도</button>
 </div>
 <div class="layout">
 <section class="sceneCard" aria-label="건물 모형">
@@ -38,19 +38,19 @@
   <div id="effect" translate="no"></div>
   <nav class="applyRow"><button id="apply">모의 적용</button><button id="undo">되돌리기</button><button id="modeAuto">자동 조절</button></nav>
   <ul id="log"></ul>
-  <button id="reset">건물 전체를 자동으로</button>
+  <button id="reset">모든 방을 자동으로 전환</button>
  </div>
  <div id="dayPane" class="pane" hidden>
-  <nav id="cases" aria-label="예시 상황"><button data-case="base">기본 조건</button><button data-case="morning">동향 아침</button><button data-case="rain">오후 비구름</button><button data-case="late">야근 한 팀</button><button data-case="lost">센서 미상</button><button data-case="drill">대피 훈련</button></nav>
+  <nav id="cases" aria-label="예시 상황"><button data-case="base">기본 조건</button><button data-case="morning">동쪽 창의 아침</button><button data-case="rain">오후 비구름</button><button data-case="late">한 팀만 야근</button><button data-case="lost">센서 신호 없음</button><button data-case="drill">대피 훈련</button></nav>
   <div class="forms">
 <label>날씨<select id="sky"><option value="clear">맑음</option><option value="patch" selected>오후 흐림</option><option value="rain">비</option><option value="fog">종일 흐림</option></select></label>
 <label>계절<select id="season"><option value="80">춘분</option><option value="172" selected>하지</option><option value="266">추분</option><option value="355">동지</option></select></label>
 <label>창 방향<select id="facing"><option value="ifc">IFC 창 방향</option><option value="90">동향 가정</option><option value="180">남향 가정</option><option value="270">서향 가정</option><option value="0">북향 가정</option></select></label>
 <label>블라인드<select id="blind"><option value="1">열림</option><option value=".45">반개방</option><option value=".12">닫힘</option></select></label>
 <label>근무 시간<select id="shift"><option value="day">08–18시</option><option value="flex">10–20시</option><option value="night">20–06시</option></select></label>
-<label>선택 공간 재실<select id="presence"><option value="on">재실</option><option value="off">공실</option><option value="auto">가상 센서</option><option value="lost">센서 미상</option></select></label>
+<label>이 공간의 재실 상태<select id="presence"><option value="on">재실</option><option value="off">공실</option><option value="auto">가상 센서</option><option value="lost">센서 신호 없음</option></select></label>
 <label>공실 최소 출력<select id="minimum"><option value="5">5%</option><option value="10" selected>10%</option><option value="20">20%</option><option value="30">30%</option></select></label>
-<label>색온도<select id="temp"><option value="auto">시간대별</option><option value="3000">따뜻한 3000 K</option><option value="4000">중간 4000 K</option><option value="5000">집중 선호 5000 K</option></select></label>
+<label>색온도<select id="temp"><option value="auto">시간대별</option><option value="3000">따뜻한 3000 K</option><option value="4000">중간 4000 K</option><option value="5000">차가운 5000 K</option></select></label>
   </div>
   <details class="csv"><summary>운량 예보 CSV 불러오기</summary><p>hour,cloud_percent 두 열 · 0~23시 순서 · 정수 0~100</p><input type="file" id="forecast" accept=".csv"><label for="forecast">CSV 파일 선택</label></details>
   <div id="notice" role="status"></div>
@@ -65,18 +65,18 @@
 <p class="dialKey">청록선은 가장 가까운 창의 방향, 주황 점은 태양이 지나는 길입니다.</p>
 <details><summary>예보 출처와 계산 방법</summary><p>MET Norway 예보는 버튼을 눌렀을 때만 가져옵니다.</p><p>탈린 건물 인근 고정 좌표의 시간별 기온·운량을 요청 시 가져옵니다. 외부 요청 시 브라우저의 IP가 제공자에게 전달됩니다. 사용자 위치는 수집하지 않습니다. 예보를 적용하면 수동 조명이 초기화됩니다. 외부 모드에서는 계절 선택 대신 각 예보 날짜와 경도를 사용합니다. 가로축은 불러온 시각부터 24시간입니다. 기온은 참고용입니다. 수평면 일사량은 1000 × 태양 고도의 사인(밤에는 0) × (1 − 0.75 × 운량 비율의 3.4제곱)으로 추정합니다. 실내 조도 모형은 같은 고도와 운량에 창 방위·거리·블라인드 투과율을 별도로 적용합니다. 일사량과 출력은 모의값이며 현장 계측과 다를 수 있습니다. <a href="https://api.met.no/weatherapi/locationforecast/2.0/documentation">MET Norway Locationforecast</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · 시간별 데이터 선별 및 변환.</p></details></section>
 <div data-daylight></div></div>
-<section id="impact"><h2>절감 효과와 점검 시점</h2><p>선택 공간을 같은 재실 조건에서 자연광 연동 전과 비교한 모의 계산입니다.</p>
+<section id="impact"><h2>절감 효과와 점검 시점</h2><p>선택한 공간에서 재실 조건은 그대로 두고 자연광 연동 전후를 비교했습니다.</p>
 <div id="metrics" translate="no"></div>
 <div id="experiment"><strong>조건을 바꿔 비교하기</strong><div><button id="keepA">현재 설정을 A로 저장</button> <button id="clearA">지우기</button></div><p role="status" id="ab"></p></div>
-<details><summary>계산 조건 변경 · 예시 값</summary><div class="assume">
+<details><summary>계산에 쓸 예시 값 바꾸기</summary><div class="assume">
 <label>원/kWh <input type="number" id="priceK" value="150" min="0"></label>
 <label>kgCO₂e/kWh <input type="number" id="coK" value="0.4" step="any" min="0"></label>
 <label>L70 기준 시간 <input type="number" id="ratedH" value="50000" min="1"></label>
 <label>누적 점등 시간 <input type="number" id="usedH" value="12000" min="0"></label></div>
 <p>비용은 단일 단가 기준입니다. L70은 처음 밝기의 70%까지 어두워지는 시점이며, 밝기와 무관하게 점등 시간을 더한 참고치라 고장 시점을 예측하지 않습니다. 배출량은 배출권 발급량이 아닙니다.</p></details></section>
 <p id="readings" translate="no"></p>
-<nav id="lightingLinks" class="ls" aria-label="조명 데모 선택"><a href="index.html"><strong>조명 정책 비교</strong><span>가상 조명 최대 48,000개</span></a><a href="twin.html" aria-current="page"><strong>3D 조명 트윈</strong><span>실제 BIM · 4개 층 115공간</span></a><a href="sites.html"><strong>세계 건물 9곳</strong><span>실제 외곽선 · 모의 제어</span></a><a href="ble.html"><strong>무선 감지 범위</strong><span>어느 방의 신호가 잡히나요?</span></a></nav>
-<div class="ls-note"><a href="studio.html">네 화면을 한곳에서 보기 →</a> <a href="../campus/fleet.html">조명 2만 개 단지 운영 →</a> <a href="https://github.com/aetherion-dt/building-gym/tree/main/lighting">GitHub ↗</a></div>
+<nav id="lightingLinks" class="ls" aria-label="조명 데모 선택"><a href="index.html"><strong>조명 정책 비교</strong><span>가상 조명 최대 48,000개</span></a><a href="twin.html" aria-current="page"><strong>3D 조명 트윈</strong><span>실제 BIM · 4개 층, 공간 115곳</span></a><a href="sites.html"><strong>세계 9개 건물</strong><span>실제 외곽선 · 모의 제어</span></a><a href="ble.html"><strong>무선 감지 범위</strong><span>어느 방의 신호가 잡히나요?</span></a></nav>
+<div class="ls-note"><a href="studio.html">네 가지 화면 한눈에 보기 →</a> <a href="../campus/fleet.html">조명 2만 개 단지 운영 →</a> <a href="https://github.com/aetherion-dt/building-gym/tree/main/lighting">GitHub ↗</a></div>
 <div class="foot"><p><b>공개 BIM 기반 연구 시안</b> 건물 형상은 공개 IFC를 단순화했습니다. 조명 위치·전력·재실·점등은 가상이며 발광 표현은 조도 계산이 아닙니다. 실제 장비에는 연결되지 않습니다.</p>
 <details><summary>데이터 출처와 재구성 방법</summary><p>Angeliki Veliskaki 외 11인 (2025), <a href="https://doi.org/10.5281/zenodo.15782433">SmartlivingEPC public building BIM model and measurements</a>, v1 · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. DS3_TalTech_V4.ifc와 Taltech.zip에서 공간 경계·건축 요소·일부 환경 기록을 추출하고 화면용으로 가공했습니다.</p><p>탈린 위도 59.4°와 태양시 기준 근사 태양 고도·방위를 사용합니다. IFC의 +Y를 북쪽으로 두고 공간 경계 인접 창의 긴 변과 등 위치에서 방향을 추정합니다. 창 폭·거리(제곱 감쇠와 지수 감쇠)·입사각·운량·투과율 0.65와 블라인드 설정을 반영한 간이 조도 모델입니다. 일부 내창과 외창의 오분류, 외부 차폐·반사·눈부심·인공조명 상호 영향 미반영으로 실제 조도 측정이나 설계 인증에 쓸 수 없습니다. 합성 업무 목표 500 lx, 정격 가정 600 lx. 미상은 80% 예시로 유지합니다. 색온도는 장면 미리보기이며 전력이나 집중력 개선으로 환산하지 않습니다. 날씨는 시나리오 또는 사용자 CSV입니다. 자체 시나리오의 시각과 측정 기록의 시계는 별개입니다.</p><p>공간과 벽체의 수평 투영을 사용해 층을 분해했습니다. 실내 경계에서 멀리 떨어진 외벽은 잘라냈습니다. 벽과 기둥 높이, 층 간격은 시인성을 위해 과장 또는 축소했습니다. 문·창은 위치 기호입니다. 원본에 IfcLightFixture 한 개만 있어 각 공간에 약 2.45m 간격의 가상 등기구를 배치했습니다. 하나에 30W와 출력 비례 전력을 가정합니다. 표시 번호는 IFC 공간 이름이며 예약용 회의실 번호와 별개입니다. 원본의 상세 설비 속성과 장치 ID는 포함하지 않았습니다.</p></details></div>
 </main>
@@ -111,7 +111,7 @@ function impact(pairs,h,kw,burn,blocked){
   [say('하루에 줄어드는 배출량','Emissions avoided per day','1日の排出削減量'),show(fine(saved*carbon)+' kgCO₂e'),valid?fig(carbon,2)+' kgCO₂e/kWh':'—'],
   [say('하루에 켜져 있는 시간','Hours lit per day','1日の点灯時間'),show(fig(burn)+say('시간',' h','時間')),say('첫 번째 조명 기준','First fixture','1台目の照明')],
   [say('밝기 70%까지 남은 시간','Hours left to 70% light output','明るさ70%までの残り時間'),show(fig(left)+say('시간',' h','時間')),valid?say('기준 ','Rated ','基準 ')+fig(rated)+say('시간',' h','時間'):'—'],
-  [say('지금처럼 켜면','At this pace','このまま使うと'),show(!left?say('점검 권장','Inspect now','点検を推奨'):burn?fig(days)+say('일',' days','日'):say('점등 없음','Never lit','点灯なし')),show(left&&burn?say('약 ','About ','約')+fig(days/365,1)+say('년 뒤 점검',' years to inspection','年後に点検'):'')]
+  [say('지금처럼 켜면','At this pace','このまま使うと'),show(!left?say('점검 권장','Inspect now','点検を推奨'):burn?fig(days)+say('일',' days','日'):say('켜진 조명 없음','Never lit','点灯なし')),show(left&&burn?say('약 ','About ','約')+fig(days/365,1)+say('년 뒤 점검',' years to inspection','年後に点検'):'')]
  ]
  document.getElementById('metrics').innerHTML=cells.map(([t,v,note])=>'<div><small>'+t+'</small><strong>'+v+'</strong><span>'+(blocked?'':note)+'</span></div>').join('')
 }

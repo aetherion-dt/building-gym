@@ -2,8 +2,8 @@
 <link rel="stylesheet" href="../floor.css"><link rel="stylesheet" href="../select.css">
 <main id="floorPage" class="policy">
 <div id="tourIntro" class="titleRow">
- <div><h1 id="title">업무층 무선 조명</h1><p>가상 건물 · 장비 연결 없음</p><p id="tourText" translate="no"></p></div>
- <button id="startWalk" class="primary">안내 따라 체험하기</button>
+ <div><h1 id="title">업무층 무선 조명</h1><p>가상 건물 · 실제 장비와 연결되지 않음</p><p id="tourText" translate="no"></p></div>
+ <button id="startWalk" class="primary">따라 해보기</button>
  <a id="openTwin" class="button" href="twin.html">3D 조명 트윈</a>
 </div>
 <div id="totals" class="readout" translate="no">
@@ -52,7 +52,7 @@
 <section id="impact" class="box">
  <h2>절감 효과와 점검 시점</h2>
  <div id="metrics" translate="no"></div>
- <details><summary>계산 조건 변경 · 예시 값</summary><div class="assume">
+ <details><summary>계산에 쓸 예시 값 바꾸기</summary><div class="assume">
   <label>원/kWh<input type="number" id="priceK" value="150" min="0"></label>
   <label>kgCO₂e/kWh<input type="number" id="coK" value="0.4" step="any" min="0"></label>
   <label>L70 기준 시간<input type="number" id="ratedH" value="50000" min="1"></label>
@@ -61,9 +61,9 @@
 </section>
 <section id="experiment" class="box"><h2>조건을 바꿔 비교하기</h2><p role="status" id="ab"></p><div class="actions"><button id="keepA">현재 설정을 A로 저장</button><button id="clearA" hidden>지우기</button></div></section>
 </div>
-<nav id="lightingLinks" class="ls" aria-label="조명 데모 선택"><a href="index.html" aria-current="page"><strong>조명 정책 비교</strong><span>가상 조명 최대 48,000개</span></a><a href="twin.html"><strong>3D 조명 트윈</strong><span>실제 BIM · 4개 층 115공간</span></a><a href="sites.html"><strong>세계 건물 9곳</strong><span>실제 외곽선 · 모의 제어</span></a><a href="ble.html"><strong>무선 감지 범위</strong><span>어느 방의 신호가 잡히나요?</span></a></nav>
-<div class="ls-note"><a href="studio.html">네 화면을 한곳에서 보기 →</a> <a href="../campus/index.html">운영비와 밝기 요청 →</a> <a href="../campus/fleet.html">조명 2만 개 단지 운영 →</a> <a href="https://github.com/aetherion-dt/building-gym/tree/main/lighting">GitHub ↗</a></div>
-<div class="foot"><p>가상 입력 전용 · 조명 장치나 건물 제어망으로 명령을 전송하지 않습니다.</p>
+<nav id="lightingLinks" class="ls" aria-label="조명 데모 선택"><a href="index.html" aria-current="page"><strong>조명 정책 비교</strong><span>가상 조명 최대 48,000개</span></a><a href="twin.html"><strong>3D 조명 트윈</strong><span>실제 BIM · 4개 층, 공간 115곳</span></a><a href="sites.html"><strong>세계 9개 건물</strong><span>실제 외곽선 · 모의 제어</span></a><a href="ble.html"><strong>무선 감지 범위</strong><span>어느 방의 신호가 잡히나요?</span></a></nav>
+<div class="ls-note"><a href="studio.html">네 가지 화면 한눈에 보기 →</a> <a href="../campus/index.html">운영비와 밝기 요청 →</a> <a href="../campus/fleet.html">조명 2만 개 단지 운영 →</a> <a href="https://github.com/aetherion-dt/building-gym/tree/main/lighting">GitHub ↗</a></div>
+<div class="foot"><p>모의 화면입니다. 실제 조명이나 건물 제어망에는 명령을 보내지 않습니다.</p>
 <details><summary>실험의 가정과 제어 범위</summary><p>한 층에 20구역, 조명 960개를 배치했습니다. 조명 하나의 정격은 30W이며 밝기에 비례하는 전력으로 가정합니다. 구역마다 독립 고정등 1개는 명령에서 제외합니다. 시간 예약은 매일 07시부터 22시까지입니다. 비교 기준은 모든 제어 대상이 정상인 예약 운전입니다.</p><p>일광 보정값은 모의 출력 감소분이며 실측 조도가 아닙니다. 자동 정책에서 인원 미상 시 일괄 소등을 보류합니다. 장애 주입은 각 층 A1에서 발생합니다. 통신이 끊긴 조명은 선택 시각부터 직전 출력을 유지하며, 이때의 전력 감소는 제어 성과로 볼 수 없습니다. 집중·회의·발표는 밝기 선호 예시입니다. 생산성이나 건강 개선을 측정하지 않습니다.</p><p>요청은 선택 시각 정시부터 지정한 시간만 하루 계산에 반영됩니다. 요청 유지 중 시간 선택을 바꾸면 별도 실험으로 전환합니다. 무선 전달·게이트웨이 용량·현장 전기 특성은 모사하지 않습니다.</p><p>비용은 단일 단가 기준입니다. 배출권 발급량은 미확인 상태이며 별도 인증과 발급 기록이 필요합니다. L70은 초기 광속 70% 기준입니다. 밝기와 무관하게 점등 시간을 합산한 참고치로 고장 시점을 예측할 수 없습니다.</p></details></div>
 <div id="walk" hidden role="region" aria-label="조명 체험 안내"><div class="walkTop"><b id="step"></b><strong>직접 해보기</strong><button id="quit">종료</button></div><p id="task" role="status"></p><div class="walkFoot"><button id="locate">위치 보기</button><button id="advance" class="primary">다음</button></div></div>
 </main>
@@ -94,12 +94,12 @@ function impact(pairs,h,kw,burn,blocked){
  const [price,carbon,rated,used]=['priceK','coK','ratedH','usedH'].map(id=>$(id).valueAsNumber)
  const wrong=![price,carbon,rated,used].every(v=>Number.isFinite(v)&&v>=0&&v<=1e9)||rated<1
  const day=pairs.reduce((s,[a,b])=>s+a-b,0),left=Math.max(0,rated-used)
- const held=blocked?say('통신 장애 중 보류','On hold','保留中'):wrong?say('계산 조건 확인','Check the inputs','条件を確認'):''
+ const held=blocked?say('통신 장애 중 보류','On hold','保留中'):wrong?say('계산 조건 확인하기','Check the inputs','条件を確認'):''
  const cards=[
   [say('하루 요금 차이','Daily cost change','1日の料金差'),(day<0?'+':day>0?'−':'')+n(Math.abs(day*price))+say('원',' KRW','ウォン'),(day<0?'+':day>0?'−':'')+energy(Math.abs(day))],
-  [say('하루 추정 배출 차이','Daily CO₂e change (est.)','1日の推定排出差'),(day<0?'+':day>0?'−':'')+n(Math.abs(day*carbon))+' kgCO₂e',carbon+' kgCO₂e/kWh'],
-  [say('선택 구역 점등','Selected zone lit','選択区画の点灯'),n(burn,burn%1?1:0)+say('시간/일',' h/day','時間/日'),$('zoneName').textContent],
-  [say('L70까지 남은 시간','Time left to L70','L70までの残り'),n(left)+say('시간',' h','時間'),!left?say('점검 권장','Inspect now','点検を推奨'):burn?say(`이대로 켜면 ${n(Math.ceil(left/burn))}일`,`${n(Math.ceil(left/burn))} more days`,`この使い方で${n(Math.ceil(left/burn))}日`):say('점등 없음','Never lit','点灯なし')]
+  [say('하루 예상 배출량 차이','Daily CO₂e change (est.)','1日の推定排出差'),(day<0?'+':day>0?'−':'')+n(Math.abs(day*carbon))+' kgCO₂e',carbon+' kgCO₂e/kWh'],
+  [say('선택한 구역의 점등 시간','Selected zone lit','選択区画の点灯'),n(burn,burn%1?1:0)+say('시간/일',' h/day','時間/日'),$('zoneName').textContent],
+  [say('L70까지 남은 시간','Time left to L70','L70までの残り'),n(left)+say('시간',' h','時間'),!left?say('점검 권장','Inspect now','点検を推奨'):burn?say(`이대로 사용하면 ${n(Math.ceil(left/burn))}일`,`${n(Math.ceil(left/burn))} more days`,`この使い方で${n(Math.ceil(left/burn))}日`):say('켜진 조명 없음','Never lit','点灯なし')]
  ]
  $('metrics').innerHTML=cards.map(([label,value,note])=>'<div><small>'+label+'</small><strong>'+(held?'—':value)+'</strong><span>'+(held||note)+'</span></div>').join('')
 }
@@ -117,7 +117,7 @@ function render(){
  $('policyNote').textContent=notes[o.mode]()
  $('dayLabel').textContent=say('하루 전력량','Daily energy','1日の電力量')
  $('kwh').textContent=r.offline?'—':energy(r.kwh)
- $('diff').textContent=r.offline?say('통신 장애 중 추정 보류','On hold during failure','通信障害中は推定保留'):Math.abs(saved)<.05?say('시간 예약과 같음','Same as the schedule','時間指定と同じ'):say(`예약보다 ${n(Math.abs(100*saved/r.baselineKwh))}% ${saved>0?'적음':'많음'}`,`${n(Math.abs(100*saved/r.baselineKwh))}% ${saved>0?'less':'more'} than the schedule`,`時間指定より${n(Math.abs(100*saved/r.baselineKwh))}%${saved>0?'少ない':'多い'}`)
+ $('diff').textContent=r.offline?say('통신이 복구되면 추정합니다','On hold during failure','通信障害中は推定保留'):Math.abs(saved)<.05?say('시간 예약과 같음','Same as the schedule','時間指定と同じ'):say(`예약보다 ${n(Math.abs(100*saved/r.baselineKwh))}% ${saved>0?'적음':'많음'}`,`${n(Math.abs(100*saved/r.baselineKwh))}% ${saved>0?'less':'more'} than the schedule`,`時間指定より${n(Math.abs(100*saved/r.baselineKwh))}%${saved>0?'少ない':'多い'}`)
  $('nowLabel').textContent=say(`${o.hour}시 건물 전력`,`Power at ${o.hour}:00`,`${o.hour}時の建物電力`)
  $('kw').textContent=power(r.kw)
  $('nowNote').textContent=say('예약이면 ','Schedule ','時間指定なら ')+power(r.hours[o.hour][0])
@@ -125,7 +125,7 @@ function render(){
  $('faults').textContent=n(Math.max(r.offline,r.unknown))+say('개','','灯')
  $('faultNote').innerHTML=Floor.checks(r)
  $('planNote').className=o.outage||o.unknown?'fault':''
- $('planNote').textContent=o.outage?say('각 층 A1의 조명 8개가 직전 출력에 멈췄습니다. 이때 줄어든 전력은 절감이 아닙니다.','8 lights in A1 on every floor hold their last output. Lower power here is not a saving.','各階A1の8灯が直前の出力で止まりました。このときの電力減は削減ではありません。'):o.unknown?say('각 층 A1의 재실을 알 수 없습니다. 빈 구역으로 보지 않고 켜 둡니다.','Occupancy in A1 is unknown on every floor. The lights stay on instead of assuming it is vacant.','各階A1の在室が不明です。不在とは見なさず点灯を保ちます。'):say('구역을 누르면 출력이 정해진 이유를 볼 수 있습니다. 해 그림은 자연광만큼 줄인 구역입니다.','Select a zone to see why it has this output. A sun marks zones dimmed for daylight.','区画を押すと出力の理由が分かります。太陽の印は昼光の分を減らした区画です。')
+ $('planNote').textContent=o.outage?say('각 층 A1의 조명 8개는 통신이 끊기기 직전의 밝기를 유지합니다. 장애로 줄어든 전력은 절감 효과로 볼 수 없습니다.','8 lights in A1 on every floor hold their last output. Lower power here is not a saving.','各階A1の8灯が直前の出力で止まりました。このときの電力減は削減ではありません。'):o.unknown?say('각 층 A1의 재실을 알 수 없습니다. 빈 구역으로 보지 않고 켜 둡니다.','Occupancy in A1 is unknown on every floor. The lights stay on instead of assuming it is vacant.','各階A1の在室が不明です。不在とは見なさず点灯を保ちます。'):say('구역을 누르면 출력이 정해진 이유를 볼 수 있습니다. 해 그림은 자연광만큼 줄인 구역입니다.','Select a zone to see why it has this output. A sun marks zones dimmed for daylight.','区画を押すと出力の理由が分かります。太陽の印は昼光の分を減らした区画です。')
  drawPlan(r,{selected:z,sunUsed:!['schedule','clean'].includes(o.mode)&&o.dimmable})
  drawDay(r.hours,policyName())
  $('zoneName').textContent=floorName(o.floor)+' · '+zone(z)

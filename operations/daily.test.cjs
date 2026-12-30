@@ -150,3 +150,21 @@ test('day links select time and fixture independently of opening comparison',()=
  const rows=m.alternatives(m.solve(0,180),17)
  assert.deepEqual(Array.from(rows,r=>(r.total/1000).toFixed(3)),['2.442','4.134','2.903','2.439'])
 })
+
+test('reverse lighting trade-off, no opposition and flat day use separate destinations',()=>{
+ const july=m.solve(0,'ifc').compare(100).hourly
+ const top=july.offsets[0]
+ assert.equal(top.hour,17)
+ assert.equal(top.reversed,true)
+ assert.equal(top.lights.toFixed(1),'24.5')
+ assert.equal(top.cool.toFixed(1),'-293.7')
+ assert.equal(top.total.toFixed(1),'-269.2')
+ const winter=m.solve(2,'ifc')
+ const same= winter.compare(100).hourly
+ assert.equal(same.offsets.length,0)
+ assert.equal(same.largest,null)
+ const parallel=winter.compare(12).hourly
+ assert.equal(parallel.offsets.length,0)
+ assert.equal(parallel.largest.hour,14)
+ assert.equal(parallel.largest.total.toFixed(1),'-67.0')
+})

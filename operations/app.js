@@ -33,14 +33,14 @@ const tags=[
  [tr('Booked','예약 중','予約済'),tr('Released','자동 해제','自動解放'),tr('Free','예약 없음','空き')],['≥ 24 °C','20–24 °C','< 20 °C']
 ]
 const palette=[['#138576','#a8dcd4','#f0a14b'],['#f19e34','#fcd983','#91a9bc'],['#ea8150','#eac554','#55bcb1'],['#427ca9','#60c7ae','#c4d6e1'],['#e98854','#83cbc0','#75a7db']]
-const rules=[['conditioning',tr('Heating & cooling to\u00a022\u00a0°C','냉난방 목표\u00a022\u00a0°C','空調 目標22\u00a0°C')],['smart',tr('Occupancy & daylight dimming','재실·자연광 감광','在室・昼光による調光')],['release',tr('Release unused rooms after 10 min','10분 미사용 시 예약 해제','10分間未使用で予約を解除')],['vent',tr('Demand-controlled ventilation','인원·CO₂에 따라 환기 조절','人数・CO₂に応じた換気')],['cloud',tr('Overcast sky','흐린 날씨','曇り空')]]
+const rules=[['conditioning',tr('Heating & cooling to\u00a022\u00a0°C','냉난방 목표\u00a022\u00a0°C','空調 目標22\u00a0°C')],['smart',tr('Occupancy & daylight dimming','재실·자연광에 따라 밝기 조절','在室・昼光による調光')],['release',tr('Release unused rooms after 10 min','10분 미사용 시 예약 해제','10分間未使用で予約を解除')],['vent',tr('Demand-controlled ventilation','인원·CO₂에 따라 환기 조절','人数・CO₂に応じた換気')],['cloud',tr('Overcast sky','흐린 날씨','曇り空')]]
 // The rule each layer responds to, highlighted next to the drawing.
 const layerRule=['smart','smart','vent','release','conditioning']
 const fields=[
  ['cost',tr('Installation · ₩','초기 투자비 · 원','初期投資額 · ₩'),1500000,0,1e10],
  ['price',tr('Electricity · ₩/kWh','전력 단가 · 원/kWh','電力単価 · ₩/kWh'),160,0,10000],
  ['days',tr('Operating days / year','연간 운영일','年間稼働日数'),250,1,365],
- ['service',tr('Annual upkeep · ₩','연 유지비 · 원','年間維持費 · ₩'),80000,0,1e9],
+ ['service',tr('Annual upkeep · ₩','연간 유지비 · 원','年間維持費 · ₩'),80000,0,1e9],
  ['heatingCOP',tr('Heating COP','난방 성능계수 (COP)','暖房COP'),3,1,8],
  ['coolingCOP',tr('Cooling COP','냉방 성능계수 (COP)','冷房COP'),3.5,1,8],
  ['rate',tr('Discount rate · %','할인율 · %','割引率 · %'),5,0,100]
@@ -107,8 +107,8 @@ function render(){
  setText('watt',Math.round(s.watts)+' W');setText('ach',tr('Air ×'+s.ach+'/h','환기 '+s.ach+'회/시','換気 '+s.ach+'回/時'))
  const daylight=Math.round(s.daylight*100)+'%'
  const msg=[
- s.lost?tr('Both counters are offline, so vacancy is unconfirmed.','두 계수기의 신호가 끊겨 빈방인지 알 수 없습니다.','両カウンターが停止し、無人とは判断できません。'):s.people?tr('Two simulated counters agree. Lights and ventilation follow this count.','두 모의 계수기의 인원이 일치합니다. 조명과 환기가 이 인원을 따릅니다.','模擬カウンター2台の人数が一致。照明と換気はこの人数に従います。'):tr('Both counters read zero. A booking still holds the lights at 30%.','두 계수기 모두 0명입니다. 예약이 남아 있으면 조명을 30%로 유지합니다.','両方とも0人です。予約中は照明を30%に保ちます。'),
- tr('Daylight share '+daylight+'. ','자연광 보정값 '+daylight+'. ','昼光補正値 '+daylight+'。')+(!policy.smart?tr('Lights stay at full output.','전등을 모두 최대 출력으로 유지합니다.','全灯を最大出力で維持します。'):s.lost?tr('Dimming is suspended.','감광을 보류합니다.','調光を保留します。'):s.people?tr('More daylight lowers the output.','자연광이 강할수록 출력을 줄입니다.','昼光が強いほど出力を抑えます。'):s.reserved?tr('Dimmed while waiting.','예약 대기 중 감광합니다.','予約待機中は減光します。'):tr('Empty and unbooked, so lights are off.','빈방에 예약이 없어 소등합니다.','無人で予約もないため消灯します。')),
+ s.lost?tr('Both counters are offline, so vacancy is unconfirmed.','두 인원 센서의 신호가 끊겨 빈방인지 알 수 없습니다.','両カウンターが停止し、無人とは判断できません。'):s.people?tr('Two simulated counters agree. Lights and ventilation follow this count.','두 가상 센서가 같은 인원을 감지했습니다. 이 인원에 맞춰 조명과 환기를 조절합니다.','模擬カウンター2台の人数が一致。照明と換気はこの人数に従います。'):tr('Both counters read zero. A booking still holds the lights at 30%.','두 센서 모두 사람이 없다고 감지했습니다. 예약이 남아 있으면 조명을 30%로 유지합니다.','両方とも0人です。予約中は照明を30%に保ちます。'),
+ tr('Daylight share '+daylight+'. ','자연광 보정값 '+daylight+'. ','昼光補正値 '+daylight+'。')+(!policy.smart?tr('Lights stay at full output.','전등을 모두 최대 출력으로 유지합니다.','全灯を最大出力で維持します。'):s.lost?tr('Dimming is suspended.','감광을 보류합니다.','調光を保留します。'):s.people?tr('More daylight lowers the output.','자연광이 강할수록 출력을 줄입니다.','昼光が強いほど出力を抑えます。'):s.reserved?tr('Dimmed while waiting.','입실을 기다리는 동안 밝기를 낮춥니다.','予約待機中は減光します。'):tr('Empty and unbooked, so lights are off.','사람도 예약도 없어 조명을 끕니다.','無人で予約もないため消灯します。')),
  tr('Air is replaced '+s.ach+' times an hour. ','지금은 한 시간에 '+s.ach+'번 환기합니다. ','現在の換気は毎時'+s.ach+'回です。')+tr('A fixed 0.5 would reach ','0.5번으로 고정하면 ','毎時0.5回に固定すると')+ppm(s.baseCO2)+tr('.','입니다.','になります。'),
  s.returned?tr('No one arrived for 10 minutes, so the room was released.','10분간 입실이 없어 예약을 해제했습니다. 다른 팀이 쓸 수 있습니다.','10分間入室がなかったため、予約を解除しました。'):s.lost?tr('The count is unreliable, so the booking is kept.','인원이 불확실해 예약을 유지합니다.','人数が不明なため予約を維持します。'):s.reserved?tr('Reserved until ','예약 종료 시각 ','予約終了 ')+clock(t-t%60+60)+'.':tr('No booking right now.','현재 예약이 없습니다.','現在予約はありません。')
  ]
@@ -120,7 +120,7 @@ function render(){
  const prompt=s.lost?tr('Assign a field check, then simulate repair.','점검을 배정하고 복구를 실행해 보세요.','点検を依頼し、復旧を試してください。'):
  layer===4?tr('Compare the solid temperature trace with the dashed unconditioned room.','실내 온도 실선과 냉난방을 끈 경우의 점선을 비교하세요.','室温の実線と空調なしの破線を比較してください。'):
  layer===3?tr('Toggle automatic release to compare a booked room with an unused one.','예약 자동 해제를 껐다 켜고, 예약 상태와 조명 출력을 비교하세요.','自動解除を切り替えて予約状態と照明出力を比較します。'):
- layer===1?tr('Compare light output with dimming on and off.','감광을 껐다 켜고 방의 조명 전력과 하루 사용량을 비교하세요.','調光を切り替え、部屋の電力と1日の使用量を比較します。'):
+ layer===1?tr('Compare light output with dimming on and off.','자동 밝기 조절을 껐다 켜며 이 방의 조명 전력과 하루 사용량을 비교하세요.','調光を切り替え、部屋の電力と1日の使用量を比較します。'):
  layer===2?tr('Toggle ventilation and compare CO₂ in the same room.','환기 조절을 껐다 켜고 같은 방의 CO₂를 비교하세요.','換気制御を切り替えて同じ部屋のCO₂を比較します。'):
  tr('Press play or pick a time. Then select a colored room or a value under the drawing.','재생하거나 시각을 고른 뒤, 색이 있는 방이나 도면 아래 값을 눌러 보세요.','再生するか時刻を選び、色の付いた部屋や図面の下の値を押してください。')
  setText('prompt',prompt)
@@ -132,7 +132,7 @@ function render(){
  $('incident').classList.toggle('done',repaired)
  $('fix').hidden=repaired
  $('incident').querySelector('span').textContent=repaired?tr('R52 · Signal restored ','R52 · 신호 복구 완료 ','R52 · 復旧済み ')+clock(policy.repair):task?tr('R52 · Check assigned ','R52 · 점검 배정 ','R52 · 点検依頼 ')+clock(task):tr('R52 · Sensor outage','R52 · 센서 이상','R52 · センサー異常')
- setText('fix',task?tr('Simulate repair','복구 모의 실행','復旧を試す'):tr('Assign check','점검 배정','点検を依頼'))
+ setText('fix',task?tr('Simulate repair','복구해 보기','復旧を試す'):tr('Assign check','점검 배정','点検を依頼'))
  $('legend').innerHTML=tags[layer].map((v,i)=>'<span><i style="background:'+palette[layer][i]+'"></i>'+v+'</span>').join('')+'<span><i class="hatch"></i>'+tr('Not modeled','계산 제외','計算対象外')+'</span>'
  const inside=$('zoom').textContent==='−'
  $('zoom').setAttribute('aria-pressed',inside)

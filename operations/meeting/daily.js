@@ -120,13 +120,15 @@ const blindDay=(()=>{
  }
  function hourly(smart,fixed){
   const rows=Array.from({length:24},(_,hour)=>{
-   let lights=0,hvac=0
+   let lights=0,heat=0,cool=0
    for(let t=hour*60;t<(hour+1)*60;t++){
     const a=smart.frames[t].power,b=fixed.frames[t].power
     lights+=(a.lights-b.lights)/60
-    hvac+=(a.heat-b.heat+a.cool-b.cool)/60
+    heat+=(a.heat-b.heat)/60
+    cool+=(a.cool-b.cool)/60
    }
-   return {hour,lights,hvac,total:lights+hvac}
+   const hvac=heat+cool,total=lights+hvac
+   return {hour,lights,heat,cool,hvac,total,reversed:lights*total<0&&Math.abs(total)>=.05}
   })
   // Do not offer a jump to a change that displays as zero at 0.1 Wh.
   let saving=null,rise=null
@@ -134,10 +136,11 @@ const blindDay=(()=>{
    if(r.total<=-.05&&(!saving||r.total<saving.total))saving=r
    if(r.total>=.05&&(!rise||r.total>rise.total))rise=r
   }
-  // Largest gap between lighting savings and net savings first.
-  const offsets=rows.filter(r=>r.lights<=-.05&&r.hvac>=.05)
-   .sort((a,b)=>b.hvac-a.hvac||a.hour-b.hour)
-  return {rows,saving,rise,offsets}
+  // Prefer a reversal of the lighting trend, then the largest HVAC change.
+  const offsets=rows.filter(r=>r.lights*r.hvac<0&&Math.min(Math.abs(r.lights),Math.abs(r.hvac))>=.05)
+   .sort((a,b)=>Number(b.reversed)-Number(a.reversed)||Math.abs(b.hvac)-Math.abs(a.hvac)||a.hour-b.hour)
+  const largest=rows.reduce((best,r)=>Math.abs(r.total)>=.05&&(!best||Math.abs(r.total)>Math.abs(best.total))?r:best,null)
+  return {rows,saving,rise,offsets,largest}
  }
  // Occupied point-minutes use the same rounded daylight credit as loadAt.
  function coverage(frames){

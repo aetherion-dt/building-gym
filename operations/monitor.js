@@ -5,7 +5,7 @@ function setupMonitor(){
  label('speed',tr('Playback speed','재생 속도','再生速度'))
  const groups=[tr('Lights','조명','照明'),tr('Heating','난방','暖房'),tr('Cooling','냉방','冷房')]
  $('powerKey').innerHTML=groups.map((v,i)=>'<span><i class="dot '+['lights','heat','cool'][i]+'"></i>'+v+' <b id="usage'+i+'"></b></span>').join('')
- setText('powerLabel',tr('24 rooms','24실 전력','24室の電力'))
+ setText('powerLabel',tr('24 rooms','24개 방의 전력','24室の電力'))
  setText('airLabel',tr('Max CO₂','최고 CO₂','最大CO₂'))
  ;[1,2,6].forEach((n,i)=>$('speed').options[i].textContent=tr(n+' min / step',n+'분씩',n+'分ずつ'))
  const tools=document.createElement('div')
@@ -27,7 +27,7 @@ function setupMonitor(){
 function playState(){
  window.gridPlayback?.()
  $('play').setAttribute('aria-pressed',String(!!handle))
- setText('pace',handle?tr('Playing','재생 중','再生中'):t===660?tr('Ended','재생 완료','終了'):tr('Paused','일시정지','一時停止'))
+ setText('pace',handle?tr('Playing','재생 중','再生中'):t===660?tr('Ended','재생 완료','終了'):tr('Paused','일시 정지','一時停止'))
 }
 function graph(){
  const {heating,cooling}=consumption()

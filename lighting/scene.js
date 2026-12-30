@@ -38,7 +38,7 @@
  }
  function pause(){
   clearInterval(timer);playing=false
-  get('play').textContent=live?tr('Play four moments in an east-facing office','동향 사무실 하루 시연','東向きオフィスの一日を再生')+' ▶':tr('Play','재생','再生')+' ▶'
+  get('play').textContent=live?tr('Play four moments in an east-facing office','동쪽 창이 있는 사무실의 하루','東向きオフィスの一日を再生')+' ▶':tr('Play','재생','再生')+' ▶'
  }
  function tick(){
   if(document.hidden)return

@@ -84,3 +84,12 @@ test('hourly offsets include partial and reversed savings and exclude unrelated 
  assert.equal(offsetHours([]).length,0)
  assert.equal(samples[0].h,0)
 })
+
+test('opposing changes prioritize net reversals and fall back to absolute hourly change',()=>{
+ const {offsetHours,largestChange}=require('./daylight-study')
+ const rows=[[20,15],[-1,-2],[3,5],[-2,4],[0,0]]
+  .map(([lightWh,hvacWh],h)=>({h,lightWh,hvacWh,saved:(lightWh-hvacWh)/1000}))
+ assert.deepEqual(offsetHours(rows).map(r=>r.h),[2,1,0])
+ assert.equal(largestChange(rows).h,3)
+ assert.equal(largestChange([{saved:0},{saved:.000049}]),null)
+})

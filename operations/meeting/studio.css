@@ -777,3 +777,5 @@ html[data-theme=dark] :is(#meetingStudio,#mtSheet){
  #meetingStudio[data-daily] .mtContext{padding-block:2px}
  #meetingStudio[data-daily] .mtLine{height:26px}
 }
+#meetingStudio[data-hourly] #mtHourTools #mtOffset{white-space:pre;line-height:1.15;font-size:11px;padding:2px 3px;min-height:36px;font-variant-numeric:tabular-nums}
+@media(max-width:450px){#meetingStudio[data-hourly] #mtHourTools #mtOffset{flex:0 0 99px}}

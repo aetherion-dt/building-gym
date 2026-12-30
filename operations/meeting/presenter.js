@@ -181,18 +181,18 @@
  }
  function describe(f){
   if(f.count===null&&!simulation)return [labels.lost,T('The count is missing.','재실 신호가 끊겼습니다','在室信号が途切れました'),
-   T('The timer follows the booking. Ventilation stays high until the signal returns.','시간 제어 조명은 예약대로 동작합니다. 신호가 돌아올 때까지 환기를 강화합니다.','照明は予約の時刻に従い、信号が戻るまで換気を強めます。')]
-  if(f.count===null)return [labels.lost,T('The count is missing.','재실 신호가 끊겼습니다','在室信号が途切れました'),T('Full lighting and extra ventilation stay on. A missing count cannot release the booking.','인원 미상 시 조명은 최대 출력, 환기는 강화합니다. 자동 반환도 멈춥니다.','照明を最大にし換気を強化します。人数不明の間は自動解放しません。')]
-  if(minute>=90)return [T('Recovery','온도 복귀','温度復帰'),T('Compare the full interval.','복귀 부하까지 비교하세요','復帰時の負荷も比較'),T('The thermostat returns to 22 °C. See how much each load contributed in the report.','냉난방 목표를 22°C로 되돌렸습니다. 보고서에서 항목별 전력량을 확인하세요.','空調目標は22°Cに戻ります。レポートで項目別の電力量を確認できます。')]
-  if(f.standby)return [T('Standby','절전 중','節電中'),f.released!==null?T('The room is available again.','빈 회의실을 반환했습니다','会議室を解放しました'):T('Vacancy confirmed.','빈방으로 확인했습니다','空室を確認しました'),T('Lights off. The HVAC target broadens to 20–24 °C. Compare against the schedule.','조명을 끄고 냉난방 목표를 20~24°C로 넓혔습니다. 시간 제어와 비교해 보세요.','消灯し、空調目標を20～24°Cに緩和しました。時間制御と比べてください。')]
+   T('The timer follows the booking. Ventilation stays high until the signal returns.','조명은 예약 시간에 맞춰 켜집니다. 신호가 돌아올 때까지 환기를 강화합니다.','照明は予約の時刻に従い、信号が戻るまで換気を強めます。')]
+  if(f.count===null)return [labels.lost,T('The count is missing.','재실 신호가 끊겼습니다','在室信号が途切れました'),T('Full lighting and extra ventilation stay on. A missing count cannot release the booking.','인원을 알 수 없어 조명을 최대로 켜고 환기를 늘렸습니다. 예약은 유지합니다.','照明を最大にし換気を強化します。人数不明の間は自動解放しません。')]
+  if(minute>=90)return [T('Recovery','온도 복귀','温度復帰'),T('Compare the full interval.','실내 온도를 되돌리는 데 드는 전력도 비교하세요','復帰時の負荷も比較'),T('The thermostat returns to 22 °C. See how much each load contributed in the report.','냉난방 목표를 22°C로 되돌렸습니다. 보고서에서 항목별 전력량을 확인하세요.','空調目標は22°Cに戻ります。レポートで項目別の電力量を確認できます。')]
+  if(f.standby)return [T('Standby','절전 중','節電中'),f.released!==null?T('The room is available again.','빈 회의실의 예약을 해제했습니다','会議室を解放しました'):T('Vacancy confirmed.','빈방으로 확인했습니다','空室を確認しました'),T('Lights off. The HVAC target broadens to 20–24 °C. Compare against the schedule.','조명을 끄고 냉난방 목표를 20~24°C로 넓혔습니다. 시간 제어와 비교해 보세요.','消灯し、空調目標を20～24°Cに緩和しました。時間制御と比べてください。')]
   if(minute<10)return [T('Booked','예약 완료','予約済み'),T('A meeting starts at 15:00.','오후 3시 회의가 잡혔습니다','15時から会議です'),T('Play the shift to see the lights and ventilation prepare the room.','재생을 누르면 회의 전에 환기와 조명이 어떻게 준비되는지 볼 수 있습니다.','再生すると会議前の換気と照明の準備が見られます。')]
   if(minute<14)return [T('Preparing','입실 준비','準備中'),T('Five minutes to go.','입실 전 조명을 준비합니다','入室前の点灯'),T('Compare the two lighting policies before anyone arrives.','시간 제어와 자동 제어를 바꾸며 대기 중인 조명의 전력을 비교하세요.','時間制御と自動制御を切り替えて待機中の照明電力を比べます。')]
   if(f.count===0){
-   if(settings.story==='absent'&&minute<25)return [T('No arrivals','미입실','未入室'),T('Has anyone arrived?','아직 입실한 사람이 없습니다','まだ誰も来ていません'),T('Automatic control requires ten minutes of confirmed vacancy after 15:00.','자동 제어는 15시부터 10분 동안 빈방을 확인한 뒤 예약을 반환합니다.','自動制御では15時から10分間空室を確認して予約を解放します。')]
+   if(settings.story==='absent'&&minute<25)return [T('No arrivals','미입실','未入室'),T('Has anyone arrived?','아직 입실한 사람이 없습니다','まだ誰も来ていません'),T('Automatic control requires ten minutes of confirmed vacancy after 15:00.','자동 제어에서는 15시부터 10분 동안 입실한 사람이 없으면 예약을 해제합니다.','自動制御では15時から10分間空室を確認して予約を解放します。')]
    return [T('Vacant','빈방','空室'),simulation?T('Checking the room.','빈방인지 확인하고 있습니다','空室を確認中'):T('Following the timer.','예약 시간대로 제어합니다','予約時間に合わせて運転'),simulation?T('An unbroken vacancy is required. A new arrival resets the timer.','연속으로 빈방임을 확인합니다. 사람이 들어오면 대기 시간을 다시 셉니다.','空室の継続を確認します。再入室でタイマーをリセットします。'):T('Scheduled lights stay on until the booking ends. Try automatic control.','시간 제어는 예약 종료까지 조명을 켜 둡니다. 자동 제어로 바꿔 보세요.','時間制御では予約終了まで点灯します。自動制御に切り替えてください。')]
   }
   if(role===1)return [T('Meeting','회의 중','会議中'),T('Which light suits this meeting?','회의에 맞는 밝기를 고르세요','会議に合う明るさを選択'),T('Compare work and presentation modes, or extend the meeting by 15 minutes.','업무와 발표 모드의 밝기를 비교하거나, 회의를 15분 연장해 보세요.','作業と発表の明るさを比べたり、会議を15分延長したりできます。')]
-  if(layer===2)return [T('Meeting','회의 중','会議中'),f.ach===6?T('Ventilation has increased.','환기량을 늘렸습니다','換気量が増えました'):T('How much air is moving?','환기량은 어떻게 달라질까요?','換気量はどう変化する？'),T('This model boosts air exchange at 700 ppm and resets below 650 ppm.','모형에서는 CO₂가 700 ppm에 이르면 환기를 강화하고 650 ppm 미만이면 복귀합니다.','このモデルは700 ppmで換気を強め、650 ppm未満で元に戻します。')]
+  if(layer===2)return [T('Meeting','회의 중','会議中'),f.ach===6?T('Ventilation has increased.','환기량을 늘렸습니다','換気量が増えました'):T('How much air is moving?','환기량은 어떻게 달라질까요?','換気量はどう変化する？'),T('This model boosts air exchange at 700 ppm and resets below 650 ppm.','이 모의 실험에서는 CO₂가 700 ppm에 이르면 환기를 늘리고 650 ppm 아래로 내려가면 원래 환기량으로 되돌립니다.','このモデルは700 ppmで換気を強め、650 ppm未満で元に戻します。')]
   return [T('Meeting','회의 중','会議中'),T('Which lights can dim?','창가 조명을 얼마나 줄일까요?','窓側の照明をどこまで抑える？'),T('Select a ceiling light. Compare automatic dimming with the schedule at the same time.','천장 조명을 누르고 시간 제어와 자동 제어를 바꿔 같은 시각의 전력을 비교하세요.','天井の照明を選び、時間制御と自動制御で同時刻の電力を比べてください。')]
  }
  function overview2D(f,from=0,to=1){
@@ -387,7 +387,7 @@
   const missing=settings.story==='lost'?'<rect x="540" y="0" width="240" height="74" fill="url(#mtDataGap)"/>':''
   chart.innerHTML='<defs><linearGradient id="mtWash" x2="0" y2="1"><stop stop-color="currentColor" stop-opacity=".21"/><stop offset="1" stop-color="currentColor" stop-opacity=".03"/></linearGradient><pattern id="mtDataGap" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M0 9 9 0" stroke="#d67e4a" opacity=".4"/></pattern></defs>'+missing+
     '<path d="'+b+' L1100,74 H0 Z" fill="url(#mtWash)"/><path class="mtFixed" d="'+a+'"/><path class="mtSmart" d="'+b+'"/>'
-  const stops=settings.story==='absent'?[T('Booking','예약','予約'),T('Lights on','점등','点灯'),T('Empty','미입실','未入室'),T('Release','반환','解放'),T('Recovery','복귀','復帰')]:
+  const stops=settings.story==='absent'?[T('Booking','예약','予約'),T('Lights on','점등','点灯'),T('Empty','미입실','未入室'),T('Release','예약 해제','解放'),T('Recovery','복귀','復帰')]:
    settings.story==='lost'?[T('Booking','예약','予約'),T('Entry','입실','入室'),T('Signal lost','누락','欠測'),T('Resumed','복구','復帰'),T('Standby','절전','節電')]:
    [T('Booking','예약','予約'),T('Entry','입실','入室'),T('Meeting','회의','会議'),T('Exit','퇴실','退室'),T('Standby','절전','節電')]
   if(series.stops[4]===90&&settings.story!=='absent')stops[4]=T('Recovery','복귀','復帰')
@@ -510,7 +510,7 @@
    option('Sky',labels.solar,weathers.map(([i,name])=>[i,meetingTrial.days[i]+' · '+name]),settings.weather)+
    option('Count',T('Attendees','참석 인원','参加人数'),[4,6,8].map(i=>[i,i+T(' people','명','人')]),settings.count)+
    option('Delay',T('Wait after exit','퇴실 후 대기','退室後の待機'),[3,5,10].map(n=>[n,n+labels.mins]),settings.delay)+
-   '</div><p>'+T('Automatic release requires ten minutes without an arrival. Missing data interrupts vacancy detection.','미입실 예약은 시작 후 10분간 비어 있어야 반환합니다. 신호 누락 시 빈방 확인을 처음부터 다시 시작합니다.','未入室時は開始から10分間の空室確認で解放。信号が途切れると空室判定をやり直します。')+'</p>'+
+   '</div><p>'+T('Automatic release requires ten minutes without an arrival. Missing data interrupts vacancy detection.','예약 시작 후 10분 동안 아무도 들어오지 않으면 예약을 해제합니다. 신호가 끊기면 빈방 확인을 처음부터 다시 시작합니다.','未入室時は開始から10分間の空室確認で解放。信号が途切れると空室判定をやり直します。')+'</p>'+
    button('Apply',T('Recalculate','다시 계산','再計算'),'go'))
   $m('Count').disabled=$m('Delay').disabled=settings.story==='absent'
   $m('Apply').onclick=()=>{
@@ -634,7 +634,7 @@
     T('The last person leaves at 15:50. The controller waits five minutes in case anyone returns.','마지막 사람이 15시 50분에 퇴실합니다. 다시 들어올 수 있어 5분간 빈방인지 확인합니다.','最後の1人が15時50分に退室。戻る可能性を考えて5分間空室を確認します。')),
    row(4,65,73,1,true,saving,
     T('Vacancy releases the room.','빈방을 확인한 뒤 조명을 끕니다','空室確認後に消灯'),
-    T('The lights switch off at 15:55. The temperature band widens until recovery begins.','15시 55분에 예약을 반환하고 조명을 끕니다. 냉난방 허용 범위도 복귀 전까지 넓어집니다.','15時55分に予約を解放して消灯。温度の許容範囲も復帰前まで広げます。')),
+    T('The lights switch off at 15:55. The temperature band widens until recovery begins.','15시 55분에 예약을 해제하고 조명을 끕니다. 원래 설정으로 돌아갈 때까지 실내 온도의 허용 범위를 넓힙니다.','15時55分に予約を解放して消灯。温度の許容範囲も復帰前まで広げます。')),
    row(4,90,110,0,true,labels.report,
     T('Include the recovery load.','온도 복귀에 든 전력까지 계산합니다','温度復帰の電力も合計'),
     T('The report separates lighting, heating and cooling over 110 minutes using the same recorded weather.','같은 기상 기록으로 110분 동안의 조명·난방·냉방 전력량을 나눠 비교합니다.','同じ気象記録で110分間の照明、暖房、冷房の電力量を比較します。'))
@@ -859,7 +859,7 @@
   $m('DSaving').classList.toggle('more',b.total>a.total)
   const events=series.smart.changes
   const why=!events.length?T('The plan leaves the blind open. Extra daylight helps more than shading today.','오늘은 블라인드를 계속 엽니다. 햇빛을 들이는 쪽이 전력을 덜 씁니다.','今日は終日全開です。日射を取り入れる方が電力量を抑えられます。'):
-   T('Select a point on the strip to inspect the room at that hour.','아래 시간표를 눌러 블라인드가 바뀌는 시점의 실내를 확인하세요.','下の時刻表で切替時の室内を確認できます。')
+   T('Select a point on the strip to inspect the room at that hour.','아래 시간표에서 블라인드가 바뀌는 시각을 눌러 실내를 확인하세요.','下の時刻表で切替時の室内を確認できます。')
   const moreLight=a.lights<b.lights
   const different=moreLight&&a.total>b.total
   const held=Math.abs(series.fixed.end-daily.open.end)>.05||series.fixed.comfort>daily.open.comfort+1e-8
@@ -870,6 +870,11 @@
   $m('Jump').querySelector('span').textContent=events.length?T('Next change','다음 전환','次の切替'):dayLabels.open
   $m('Jump').setAttribute('aria-label',$m('Jump').querySelector('span').textContent)
   $m('Jump').title=$m('Jump').getAttribute('aria-label')
+ }
+ function thermalLabel(row){
+  if(Math.abs(row.cool)<.05&&Math.abs(row.heat)>=.05)return T('Heating','난방','暖房')
+  if(Math.abs(row.heat)<.05&&Math.abs(row.cool)>=.05)return T('Cooling','냉방','冷房')
+  return T('HVAC','냉난방','空調')
  }
  function hourlyChart(){
   const {rows,saving,rise,offsets}=series.hourly
@@ -956,26 +961,29 @@
   let description=''
   if(daily.delta){
    const row=series.hourly.rows[hr]
-   const net=clockDay(hr*60)+'–'+(hr===23?'24:00':clockDay((hr+1)*60))+' · '+T('Net ','순 ','計 ')+signed(row.total)+' Wh'
+   const net=clockDay(hr*60)+'–'+(hr===23?'24:00':clockDay((hr+1)*60))+' · '+T('Net ','합계 ','計 ')+signed(row.total)+' Wh'
    const lights=T('Lights','조명','照明')+' '+signed(row.lights)
-   const hvac=T('HVAC','냉난방','空調')+' '+signed(row.hvac)
+   const hvac=thermalLabel(row)+' '+signed(row.hvac)
    const offset=series.hourly.offsets.includes(row)
    $m('Power').classList.toggle('mtOffsetActive',offset)
-   put('Power',(offset?T('Offset ','상쇄 ','相殺 '):'')+net);put('Ref',lights);put('Auto',hvac)
+   put('Power',net);put('Ref',lights);put('Auto',hvac)
    description=' · '+dayLabels.auto+' − '+dayLabels.fixed+' · '+net+' · '+lights+' Wh · '+hvac+' Wh'
    if(daily.hour!==hr)$m('Bin').setAttribute('x',1100*hr/24)
   }
   if(daily.hour!==hr){
    daily.hour=hr;selectOn('DayStrip',hr)
-   const {offsets}=series.hourly,b=$m('Offset')
-   const index=offsets.findIndex(r=>r.hour===hr)
-   const target=offsets.length?offsets[(index+1)%offsets.length]:null
-   const title=T('Offset','상쇄','相殺')
+   const {offsets,largest}=series.hourly,b=$m('Offset')
+   if(daily.lastOffset?.hour!==hr)daily.lastOffset=null
+   const index=offsets.indexOf(daily.lastOffset)
+   const target=offsets.length?offsets[(index+1)%offsets.length]:largest
+   const title=offsets.length?T('Lights','조명','照明')+(target.lights<0?'↓ ':'↑ ')+thermalLabel(target)+(target.hvac<0?'↓':'↑'):
+    target?T('Top change','큰 변화','変化が最大'):T('No change','변화 없음','変化なし')
    b.disabled=!target
-   b.textContent=title+' ↗ '+(target?clockDay(target.hour*60):'—')
-   b.title=target?T('Lighting down, HVAC up','조명 절감 · 냉난방 증가','照明減・空調増')+' · '+clockDay(target.hour*60)+' · '+signed(target.total)+' Wh':T('No offset hours','상쇄 구간 없음','相殺なし')
-   b.setAttribute('aria-label',title+' · '+b.title)
-   b.onclick=target?()=>seek(target.hour*60):null
+   const jump=target?(offsets.length?(daily.lastOffset?T('Next ','다음 ','次 '):'↗ '):T('Max ','최대 ','最大 '))+clockDay(target.hour*60):'—'
+   b.textContent=title+'\n'+jump
+   b.title=title+' · '+jump+(target?' · '+T('Net ','합계 ','計 ')+signed(target.total)+' Wh':'')
+   b.setAttribute('aria-label',b.title)
+   b.onclick=target?()=>{daily.lastOffset=target;daily.hour=null;seek(target.hour*60)}:null
   }
   $m('Seek').value=minute
   $m('Seek').setAttribute('aria-valuetext',clockDay(minute)+' · '+state+' '+pct+'%'+description)
@@ -1050,11 +1058,11 @@
   const current=rows.find(r=>r.shade===(simulation?null:daily.opts.shade))
   const scale=Math.max(1,...rows.map(r=>r.total))
   const name=r=>r.shade===null?dayLabels.auto:r.shade+'%'
-  const title=T('Blind simulation','차광 대안 모의 비교','ブラインド試算')
+  const title=T('Blind simulation','블라인드 설정 비교','ブラインド試算')
   const light=T('Lights','조명','照明'),hvac=T('HVAC','냉난방','空調')
   const heading=T('Total','합계','合計')
   const target=T('Met','충족','達成')
-  const hint=T('Select a row to inspect the same minute.','행을 선택하면 같은 시각의 공간을 봅니다.','行を選ぶと同じ時刻の室内を表示します。')
+  const hint=T('Select a row to inspect the same minute.','설정을 누르면 같은 시각의 실내를 볼 수 있습니다.','行を選ぶと同じ時刻の室内を表示します。')
   const body=rows.map((r,i)=>{
    const score=r.coverage
    const width=n=>100*n/scale+'%'
@@ -1066,7 +1074,7 @@
    </button>`
   }).join('')
   const change=series.hourly.rows[hour]
-  const breakdown=dayLabels.auto+' − '+daily.opts.shade+'% · '+light+' '+signed(change.lights)+' · '+hvac+' '+signed(change.hvac)+' = '+signed(change.total)+' Wh'
+  const breakdown=dayLabels.auto+' − '+daily.opts.shade+'% · '+light+' '+signed(change.lights)+' · '+thermalLabel(change)+' '+signed(change.hvac)+' = '+signed(change.total)+' Wh'
   const decline=rows.some(r=>!r.coverage||r.outside)
   showPanel(title,`<div id="mtCompareDay">
    <b>${series.date} · ${$m('DAngle').textContent} · ${clockDay(minute)}</b>
@@ -1074,9 +1082,9 @@
    <div class="optionHead"><span>kWh</span><span>${light}</span><span>${hvac}</span><span>${heading}</span><span>${target}</span></div>
    <div class="optionDelta"><span>Δ · ${name(current)}</span><span>24 h</span><span>${clockDay(hour*60)}–${clockDay((hour+1)*60)}</span></div>
    ${body}
-   <button id="mtRestore" type="button" ${daily.origin?'':'hidden'}>${T('Restore original','원래 설정 복귀','元の設定に戻す')}</button>
-   <div>${T('Met = occupied samples reaching 85 points from daylight and lamps. Daylight shows average points. No lux measurements. Missing: —.','재실 중 자연광과 조명 출력 합이 85점 이상인 비율입니다. 자연광은 평균 기여 점수입니다. 실측 조도가 아니며 결측은 —입니다.','在室中に昼光と照明出力の合計が85点以上となる割合です。昼光は平均寄与点です。実測照度ではありません。欠測は —。')}</div>
-   ${decline?T('† Outside temperature limits or missing evidence. No recommendation.','† 온도 조건 이탈 또는 근거 부족으로 추천을 보류합니다.','† 温度条件外またはデータ不足のため推奨を保留します。'):''}
+   <button id="mtRestore" type="button" ${daily.origin?'':'hidden'}>${T('Restore original','원래 설정으로 돌아가기','元の設定に戻す')}</button>
+   <div>${T('Met = occupied samples reaching 85 points from daylight and lamps. Daylight shows average points. No lux measurements. Missing: —.','사람이 있는 동안 햇빛과 조명을 합쳐 밝기가 85점 이상인 비율이 충족률입니다. 자연광은 모의 계산한 평균 점수입니다. 자료가 없으면 —로 표시합니다.','在室中に昼光と照明出力の合計が85点以上となる割合です。昼光は平均寄与点です。実測照度ではありません。欠測は —。')}</div>
+   ${decline?T('† Outside temperature limits or missing evidence. No recommendation.','† 온도 조건을 벗어나거나 자료가 부족해 추천하기 어렵습니다.','† 温度条件外またはデータ不足のため推奨を保留します。'):''}
   </div>`)
   const apply=(auto,shade)=>{
    $m('Sheet').close()

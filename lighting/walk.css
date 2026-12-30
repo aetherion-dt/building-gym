@@ -1,11 +1,11 @@
 /* Guided tour. The dialog borrows the live scene and one control at a time. */
 #walk[hidden],#walk button[hidden]{display:none!important}
 #walk button:disabled{opacity:.5}
-html:has(#tourDesk[open]){overflow:hidden;scrollbar-gutter:stable}
+html:has(#tourDesk[open]){overflow:hidden}
 #tourDesk{
  --surface:#fff;--ink:#183633;--hair:#d3e2df;--accent:#09695e;--tint:#eff7f5;
  padding:0;border:0;border-radius:18px;overflow:hidden;color:var(--ink);background:var(--surface);
- width:min(1220px,96vw);max-width:100vw;height:min(740px,92dvh);max-height:100dvh;
+ width:min(1220px,96vw);max-width:100%;height:min(740px,92dvh);max-height:100dvh;
  margin:auto;box-shadow:0 22px 60px #051e2d3d;font:inherit
 }
 #tourDesk::backdrop{background:rgb(10 31 45 / .65)}

@@ -61,8 +61,13 @@ function combinedLoad(rows,hour=null){
 // Each sample covers exactly one hour. Its kWh is numerically equal to
 // mean kW in that hour. Aggregate concurrent loads before finding peaks.
 function offsetHours(series){
- return series.filter(r=>r.lightWh>=.05&&r.hvacWh>=.05)
-  .sort((a,b)=>b.hvacWh-a.hvacWh)
+ // Lighting is stored as savings and HVAC as added load.
+ const reversed=r=>r.lightWh*(r.hvacWh-r.lightWh)>0&&Math.abs(r.hvacWh-r.lightWh)>=.05
+ return series.filter(r=>r.lightWh*r.hvacWh>0&&Math.min(Math.abs(r.lightWh),Math.abs(r.hvacWh))>=.05)
+  .sort((a,b)=>Number(reversed(b))-Number(reversed(a))||Math.abs(b.hvacWh)-Math.abs(a.hvacWh))
+}
+function largestChange(series){
+ return series.reduce((best,r)=>Math.abs(r.saved)*1000>=.05&&(!best||Math.abs(r.saved)>Math.abs(best.saved))?r:best,null)
 }
 function coincidentPeaks(series){
  if(series.length!==24||new Set(series.map(r=>r.h)).size!==24)throw RangeError('Expected a complete day')
@@ -77,7 +82,7 @@ function coincidentPeaks(series){
  result.saved=result.base.kw-result.active.kw
  return result
 }
-if(typeof module!=='undefined')Object.assign(module.exports,{studyInputs,combinedLoad,coincidentPeaks,offsetHours})
+if(typeof module!=='undefined')Object.assign(module.exports,{studyInputs,combinedLoad,coincidentPeaks,offsetHours,largestChange})
 // Keep a fixed fixture when stepping through the day, including zero daylight.
 function daylightProbe(lux,point){
  if(Number.isInteger(point)&&point>=0&&point<lux.length)return point
@@ -181,7 +186,7 @@ if(typeof document!=='undefined'){
   const ramp=n=>'hsl('+(177+17*n)+' 51% '+(93-59*n)+'%)'
   names.forEach((n,i)=>floor.add(new Option(n,i)))
   let rows=[],byID=new Map(),ranked=[],selected=null,high=0,marker,resume=false,dim=true,net=false
-  let matches=[],hour=11,probe=-1,viewHits,timer,series=[],hours=[],forcing,dayLabel
+  let matches=[],largest,lastOffset,hour=11,probe=-1,viewHits,timer,series=[],hours=[],forcing,dayLabel
   const byHour=(row,h)=>row.records.find(s=>s.h===h)
   const output=r=>{
    const data=byHour(byID.get(r.id),hour)
@@ -288,13 +293,13 @@ if(typeof document!=='undefined'){
    if(field){
     $('dlLow').setAttribute('aria-pressed',String(point==='min'))
     $('dlHigh').setAttribute('aria-pressed',String(point==='max'))
-    sunButton.setAttribute('aria-label',tr('조명 보기. 좌우 키로 지점 선택','Show lights. Arrow keys select a point','照明へ。左右キーで測点を選択'))
+    sunButton.setAttribute('aria-label',tr('좌우 방향키로 조명을 선택하세요','Show lights. Arrow keys select a point','照明へ。左右キーで測点を選択'))
    }else sunButton.removeAttribute('aria-label')
    sunButton.hidden=kind.value!=='room'
    $('dlStatus').textContent=status
-   $('dlCompare').textContent=dim?tr('디밍 적용','Dimmed','調光後'):tr('디밍 전','Baseline','調光前')
+   $('dlCompare').textContent=dim?tr('밝기 조절 후','Dimmed','調光後'):tr('조절 전','Baseline','調光前')
    $('dlCompare').setAttribute('aria-pressed',String(dim))
-   $('dlCompare').title=tr('누르면 디밍 전후 전환','Toggle daylight dimming','調光前後の切替')
+   $('dlCompare').title=tr('눌러서 조명 밝기를 낮추기 전후를 비교해 보세요','Toggle daylight dimming','調光前後の切替')
    $('dlLamps').hidden=!signal()
    panel.querySelector('.dlScale').hidden=signal()
    const description=clock(hour)+' · '+name(selected)+' · '+status
@@ -331,23 +336,31 @@ if(typeof document!=='undefined'){
    play.setAttribute('aria-pressed','true')
    timer=setInterval(()=>{if(!document.hidden)inspectHour((hour+1)%24)},1100)
   }
+  function thermal(r){
+   if(Math.abs(r.coolWh)<.05&&Math.abs(r.heatWh)>=.05)return tr('난방','Heating','暖房')
+   if(Math.abs(r.heatWh)<.05&&Math.abs(r.coolWh)>=.05)return tr('냉방','Cooling','冷房')
+   return tr('냉난방','HVAC','空調')
+  }
   function inspectHour(h){
    hour=h
    const r=series.find(v=>v.h===h)
    for(const b of chart.children)b.setAttribute('aria-pressed',String(+b.dataset.h===h))
    const show=n=>net?fmt(n,3):fmt(n*1000,1)
    $('dlHourValue').textContent=clock(h)+'　'+(r.on?
-    show(r.base)+' → '+show(r.active)+(peakMode?' kW':net?' kWh':' Wh'):tr('근무 외 · 소등','Off shift · off','勤務外 · 消灯'))
+    show(r.base)+' → '+show(r.active)+(peakMode?' kW':net?' kWh':' Wh'):tr('근무 시간 외 · 소등','Off shift · off','勤務外 · 消灯'))
    if(net&&!peakMode){
     const button=$('dlOffset')
-    const target=matches.length?matches[(matches.indexOf(r)+1)%matches.length]:null
+    if(lastOffset!==r)lastOffset=null
+    const target=matches.length?matches[(matches.indexOf(lastOffset)+1)%matches.length]:largest
     button.disabled=!target
-    button.textContent=tr('상쇄','Offset','相殺')+' ↗ '+(target?clock(target.h):'—')
-    button.title=target?tr('조명 절감 · 냉난방 증가','Less lighting, more HVAC','照明減・空調増'):tr('상쇄 구간 없음','No offset hours','相殺なし')
+    const action=matches.length?tr('조명','Lights','照明')+(target.lightWh>0?'↓ ':'↑ ')+thermal(target)+(target.hvacWh>0?'↑':'↓'):
+     target?tr('변화가 큰 시간','Largest change','変化が最大'):tr('변화 없음','No change','変化なし')
+    button.textContent=action+'\n'+(target?(matches.length?(lastOffset?tr('다음 ','Next ','次 '):'↗ '):tr('최대 ','Max ','最大 '))+clock(target.h):'—')
+    button.title=target?tr('총사용량 변화','Net change','合計の変化')+' '+fmt(-target.saved*1000,1)+' Wh':action
     button.setAttribute('aria-label',button.textContent+' · '+button.title)
-    button.onclick=target?()=>{stopStudy();inspectHour(target.h)}:null
+    button.onclick=target?()=>{stopStudy();lastOffset=target;inspectHour(target.h)}:null
     const change=v=>(Math.abs(v)<.05?'':v>0?'+':'−')+fmt(Math.abs(v),1)
-    $('dlSplit').textContent=tr('조명','Lights','照明')+' '+change(-r.lightWh)+' · '+tr('냉난방','HVAC','空調')+' '+change(r.hvacWh)+' · '+tr('순','Net','計')+' '+change(-r.saved*1000)+' Wh'
+    $('dlSplit').textContent=tr('조명','Lights','照明')+' '+change(-r.lightWh)+' · '+thermal(r)+' '+change(r.hvacWh)+' · '+tr('합계','Net','計')+' '+change(-r.saved*1000)+'\u00a0Wh'
    }
    sceneStatus()
    schedule()
@@ -359,7 +372,7 @@ if(typeof document!=='undefined'){
    const delta=n=>Math.abs(n)<1e-9?'0.000':(n>0?'−':'+')+fmt(Math.abs(n),3)
    const change=a.total.saved
    $('dlBalance').innerHTML=`<b>${visibleName()} · ${group.length}${tr('실',' rooms','室')}</b><strong>${delta(change)} kWh</strong>`
-   const cells=['kWh',tr('디밍 전','Before','調光前'),tr('적용 후','After','調光後'),tr('증감','Change','増減')]
+   const cells=['kWh',tr('조절 전','Before','調光前'),tr('조절 후','After','調光後'),tr('증감','Change','増減')]
    $('dlAmounts').innerHTML=cells.map(s=>'<span>'+s+'</span>').join('')+
      Object.keys(names).map(k=>`<b>${names[k]}</b><span>${fmt(a[k].base,2)}</span><span>${fmt(a[k].active,2)}</span><b class="${a[k].saved<0?'added':''}">${delta(a[k].saved)}</b>`).join('')
    $('dlExplain').textContent=dayLabel+' · '+tr('24시간 모의 · 22°C 설정','24 h model · 22°C target','24時間の試算 · 22°C設定')
@@ -371,13 +384,13 @@ if(typeof document!=='undefined'){
    const badge=$('dlBalance').querySelector('strong')
    badge.textContent=(Math.abs(diff)<.005?'0.00':(diff>0?'−':'+')+fmt(Math.abs(diff),2))+' kW'
    badge.classList.toggle('added',diff<-.005)
-   for(const [key,id,title] of [['base','dlBeforePeak',tr('디밍 전','Before','調光前')],['active','dlAfterPeak',tr('적용 후','After','調光後')]]){
+   for(const [key,id,title] of [['base','dlBeforePeak',tr('조절 전','Before','調光前')],['active','dlAfterPeak',tr('조절 후','After','調光後')]]){
     const b=$(id),{h,kw}=peaks[key]
     b.dataset.h=h
     b.innerHTML='<span>'+title+' · '+clock(h)+'</span><b>'+fmt(kw,2)+' kW</b>'
     b.onclick=()=>{stopStudy();if(field){changeField(false);refresh()}dim=key==='active';inspectHour(h)}
    }
-   $('dlExplain').textContent=tr('조명과 냉난방 합산 · 시간당 평균 전력의 최댓값','Lighting + HVAC · highest hourly mean power','照明と空調の合計・1時間平均電力の最大値')
+   $('dlExplain').textContent=tr('조명과 냉난방을 합쳐 시간당 평균 전력이 가장 높을 때','Lighting + HVAC · highest hourly mean power','照明と空調の合計・1時間平均電力の最大値')
    chart.style.setProperty('--peak',Math.max(.0001,peaks.base.kw,peaks.active.kw))
   }
   function refresh(){
@@ -385,10 +398,10 @@ if(typeof document!=='undefined'){
    const key=net?'total':'lights'
    series=forcing.map(({h,on})=>{
     const totals=combinedLoad(group,h)
-    return {...totals[key],h,on,lightWh:1000*totals.lights.saved,hvacWh:-1000*(totals.heat.saved+totals.cool.saved)}
+    return {...totals[key],h,on,lightWh:1000*totals.lights.saved,heatWh:-1000*totals.heat.saved,coolWh:-1000*totals.cool.saved,hvacWh:-1000*(totals.heat.saved+totals.cool.saved)}
    })
    $('dlOffsetRow').hidden=!net||peakMode
-   matches=offsetHours(series)
+   matches=offsetHours(series);largest=largestChange(series)
    $('dlAmounts').hidden=peakMode
    $('dlPeaks').hidden=!peakMode
    chart.classList.toggle('peakMode',peakMode)
@@ -405,14 +418,14 @@ if(typeof document!=='undefined'){
      b.style.setProperty('--after',t.active)
     }
     const description=clock(t.h)+' · '+(peakMode?fmt(t.base,3)+' → '+fmt(t.active,3)+' kW':t.on?kwh+' '+fmt(t.saved*1000,1)+' Wh':tr('근무 외','Off shift','勤務時間外'))
-    b.title=description+(b.classList.contains('offsetHour')?tr(' · 냉난방 증가',' · HVAC increase',' · 空調増'):'')
+    b.title=description+(b.classList.contains('offsetHour')?' · '+thermal(t)+(t.hvacWh>0?'↑':'↓'):'')
     b.setAttribute('aria-label',b.title)
    }
    const shift=$('shift').selectedOptions[0].text,sky=$('sky').selectedOptions[0].text
    $('dlNote').textContent=field?
-    tr('모의 자연광은 칸 색으로, 조명 출력은 흰 원호로 표시합니다. 지점을 누르면 같은 위치를 계속 봅니다.','Cell color shows modeled daylight. White arcs show lamp output. Tap a point to track it.','マスの色は推定昼光、白い円弧は照明出力。測点をタップして固定できます。'):peakMode?
+    tr('칸의 색은 예상 자연광을, 흰 원호는 조명 출력을 나타냅니다. 지점을 누르면 그 위치를 계속 볼 수 있습니다.','Cell color shows modeled daylight. White arcs show lamp output. Tap a point to track it.','マスの色は推定昼光、白い円弧は照明出力。測点をタップして固定できます。'):peakMode?
     tr('카드를 눌러 두 시점을 비교하세요. 시간별 모의값으로, 요금 산정용 최대수요와 다릅니다.','Select a peak to inspect that hour. These modeled averages do not determine utility demand charges.','カードで各ピーク時刻を確認。時間平均の試算で、料金計算用の最大需要とは異なります。'):net?
-    tr('조명만 바꾼 비교입니다. 발열이 줄면 냉방은 줄고 난방은 늘 수 있습니다.','Only lighting changes. Less heat can reduce cooling and increase heating.','照明だけを変更。発熱が減ると冷房は減り、暖房は増える場合があります。'):
+    tr('조명만 바꿨습니다. 조명에서 나는 열이 줄면 냉방은 줄고 난방은 늘 수 있습니다.','Only lighting changes. Less heat can reduce cooling and increase heating.','照明だけを変更。発熱が減ると冷房は減り、暖房は増える場合があります。'):
     shift+' · '+sky+' · '+(signal()?tr('노란빛은 점등, 하늘색은 창입니다. 조명을 눌러 출력과 자연광을 확인하세요.','Gold shows lit fixtures, cyan marks windows. Tap a light for output and daylight.','黄色は点灯、水色は窓です。照明を押して出力と昼光を確認。'):tr('색이 진할수록 절감 효과가 큽니다.','Darker rooms save more.','濃い色ほど削減効果が大きいです。'))
    $('dlLightPanel').hidden=net;$('dlNet').hidden=!net
    $('dlPeak').setAttribute('aria-pressed',String(peakMode))
@@ -437,8 +450,8 @@ if(typeof document!=='undefined'){
    ranked=daylightOrder(rows,+floor.value,metric.value)
    high=Math.max(0,ranked[0]?.[metric.value]||0)
    const total=ranked.reduce((acc,r)=>acc+r.saved,0)
-   $('dlBasis').textContent=tr('전실 재실 가정','Occupied shift','全室在室の試算')+' · '+
-    ranked.length+tr('개 공간',' rooms','室')+' · '+tr('조명 절감','Lighting saved','照明削減')+' '+fmt(total)+' kWh'
+   $('dlBasis').textContent=tr('모든 공간에 사람이 있다고 가정','Occupied shift','全室在室の試算')+' · '+
+    ranked.length+tr('개 공간',' rooms','室')+' · '+tr('조명 전력량 절감','Lighting saved','照明削減')+' '+fmt(total)+' kWh'
    $('dlMax').textContent=ranked.length?value(ranked[0]):'—'
    picker.replaceChildren(...ranked.map(r=>new Option(names[r.room.f]+' · R'+r.room.id,r.room.id)))
    $('dlRanks').replaceChildren()
