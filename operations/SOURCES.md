@@ -171,3 +171,19 @@ python3 prepare_units.py rtu.zip > units.js
 python3 test_calendar.py
 node evidence.test.cjs
 ```
+
+## Three independent field replays
+
+- Simon Pommerencke Melgaard et al., [six Danish offices](https://doi.org/10.5281/zenodo.10673763). The extract covers local time 07:00–18:55 on 13 March and 6 June 2023 with the original UTC offsets. Six rooms × two days × 144 five-minute samples gives 1,728 records. Office geometry is schematic. Ceiling illuminance does not directly measure desk illuminance or lighting consumption.
+- Tallinn University of Technology, [School data](https://doi.org/10.5281/zenodo.23317530). Three classrooms with matching channels have 288 pairs of CO₂ and temperature readings each for 11 November 2020. Differences between 25 consecutive meter readings give 24 hourly intervals and 116.21 kWh for SV08. The register covers all 22 served rooms. No room-level electricity is allocated.
+- Zeynep Duygu Tekler, Eikichi Ono, Yuzhen Peng, Sicheng Zhang, Bertrand Lasternas and Adrian Chong, [ROBOD v7](https://doi.org/10.6084/m9.figshare.19234530.v7). Room 2 has 288 five-minute rows for 14 December 2021. A second illuminance series reads the sample eight hours earlier as a sensitivity test. The primary series retains the recorded time. An empty-room interval is not a measured saving.
+
+These data use [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The site selects fields and dates, groups channels, converts units and draws charts. Source files are checked by the extractors.
+
+From this directory run the following with the credited source downloads, then compare the output against [office/readings.js](office/readings.js), [school/data.js](school/data.js) and [metered-day.js](metered-day.js).
+
+```sh
+python3 office/prepare.py dataset__2023_02_27__2023_12_31.csv > /tmp/office-readings.js
+python3 school/extract.py school_open_data_EST.zip > /tmp/school-data.js
+python3 build-metered.py ROBOD_ROOM_ARCHIVE.zip --day > /tmp/room-day.js
+```

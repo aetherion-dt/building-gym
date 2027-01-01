@@ -1,5 +1,19 @@
 # Wireless lighting simulation
 
+## Compare a work surface and a daylight model
+
+Open [Workplane](https://labs.atrn.ai/demo/building-gym/lighting/workplane/?lang=en). Pick an actual measurement point in the 3D view, then switch to the plan. The point stays selected. Move the desk through five measured heights. The daylight comparison uses a separate dataset.
+
+![Measured illuminance on a 45-point desk grid](../docs/record-desk.jpg)
+
+The desk has 45 points on a 20 cm grid. Change the height from 80 to 120 cm and compare a corner with the centre. Only the points are readings. The surface between them interpolates colour. The second study has 237 measured and modelled pairs and uses room and point identifiers because the source does not supply point coordinates.
+
+![Measured and modelled daylight by room and point](../docs/record-daylight.jpg)
+
+In [the lighting twin](https://labs.atrn.ai/demo/building-gym/lighting/twin.html?lang=en), select a luminaire in the room, adjust blind position and compare both sides of the divider. The fixture percentage and room power come from that simulation. The desk and classroom measurements do not calibrate the twin.
+
+[Data and reproduction](NOTICE.md) · [Numerical checks](workplane/measure.test.cjs)
+
 ## Follow daylight through a room
 
 In the R52 sun path, **Archive** opens the [24-hour blind comparison](../operations/?role=desk&day=1&compare=1&weather=0&bearing=180&shade=12&hour=17&lamp=4#meeting). The link carries the fixture, local hour, bearing and blind transmission. The comparison uses the indicated historical weather day (July 1 by default) and simulated occupancy. It does not transfer live forecasts, manual lamp settings or the twin’s lux estimates. The meeting model uses a normalized daylight credit. Compare alternatives within that model only.
@@ -78,7 +92,7 @@ Select 탈린 예보 불러오기 to request 24 hourly forecasts at a fixed poin
 
 ## Room 3D
 
-[Open the twin](twin.html?lang=en). Select **Room 3D** and use **Window** and **Inner** to move between the shortest and longest nearest-window distances in the room's ray samples. An empty ray list has no modeled window contribution and ranks last. Window focus is unavailable if no point has a window ray. Identical distances disable the second preset. These positions stay fixed as the sky changes.
+[Open the twin](https://labs.atrn.ai/demo/building-gym/lighting/twin.html?lang=en). Select **Room 3D** and use **Window** and **Inner** to move between the shortest and longest nearest-window distances in the room's ray samples. An empty ray list has no modeled window contribution and ranks last. Window focus is unavailable if no point has a window ray. Identical distances disable the second preset. These positions stay fixed as the sky changes.
 
 Tap a virtual fixture or its floor point. Keyboard users can focus the reading and use arrow keys, Home or End. The reading shows room, hour, solar azimuth clockwise from north, fixture number, modeled daylight in lx and lamp output in percent. **+1 h** pauses playback and advances one hour, wrapping at midnight. The gold arrow follows incoming sunlight in plan as the camera rotates. **Fit** resets the camera. Use the floor plan to choose another room.
 
@@ -96,4 +110,4 @@ Run `node --test lighting/twin.test.cjs lighting/daylight-study.test.cjs` from t
 
 ### When heating offsets dimming savings
 
-[Open the 24-hour energy comparison](twin.html?lang=en#energy) and select **Cold day**. Orange marks identify hours where lighting and HVAC move in opposite directions. The arrow button pauses playback and cycles through these hours. Changes that reverse the lighting trend take priority, then the largest absolute HVAC changes. The dimming model cannot raise lighting use above its reference. For the opposite case, try [automatic blinds in R52](../operations/?role=desk&day=1&weather=0&bearing=ifc&shade=100&lang=en#meeting). The button names the next destination. The chart, room and signed values follow the selected hour. Negative changes mean less electricity after dimming. The hourly split in Wh follows the selected scope, while the 3D view shows one room. Both changes must reach 0.05 Wh before rounding. If no hour qualifies, **No offset** jumps to the largest absolute total change. With no visible change the button is disabled. These are modeled effects, including thermal carry-over.
+[Open the 24-hour energy comparison](https://labs.atrn.ai/demo/building-gym/lighting/twin.html?lang=en#energy) and select **Cold day**. Orange marks identify hours where lighting and HVAC move in opposite directions. The arrow button pauses playback and cycles through these hours. Changes that reverse the lighting trend take priority, then the largest absolute HVAC changes. The dimming model cannot raise lighting use above its reference. For the opposite case, try [automatic blinds in R52](../operations/?role=desk&day=1&weather=0&bearing=ifc&shade=100&lang=en#meeting). The button names the next destination. The chart, room and signed values follow the selected hour. Negative changes mean less electricity after dimming. The hourly split in Wh follows the selected scope, while the 3D view shows one room. Both changes must reach 0.05 Wh before rounding. If no hour qualifies, **No offset** jumps to the largest absolute total change. With no visible change the button is disabled. These are modeled effects, including thermal carry-over.

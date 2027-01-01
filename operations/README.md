@@ -1,5 +1,19 @@
 # 3D building operations
 
+## Follow the instrument readings
+
+These replays use separate sites. Date, time and site belong to each recording. None of the measured series drives the R52 dispatch model.
+
+1. [Aalborg](https://labs.atrn.ai/demo/building-gym/operations/office/?lang=en) shows six offices. Start with office A on 6 June at 12:40. Move to 13:00 and 13:05 to separate the on signal, the dimming command and the ceiling reading.
+2. [The school replay](https://labs.atrn.ai/demo/building-gym/operations/school/?lang=en) compares three classrooms and the energy register of air handler SV08. Select 08:05 for temperature, 13:45 for CO₂, then 09:00 for the next hour of metered electricity.
+3. [Singapore](https://labs.atrn.ai/demo/building-gym/operations/?role=owner&lang=en#meteredStudy) follows room 2 on 14 December 2021. The next hour after the 17:10 occupancy change contains 101.144 Wh of lighting consumption. A separate clock-shift comparison exposes a possible time mismatch.
+
+![Three classroom histories and one shared energy register](../docs/record-school.jpg)
+
+![Five-minute records in the Singapore room](../docs/record-singapore.jpg)
+
+[Sources and replay limits](SOURCES.md)
+
 ## A meeting in R52
 
 [Open the room](https://labs.atrn.ai/demo/building-gym/operations/?role=desk&lang=en#meeting) or [start the guided tour](https://labs.atrn.ai/demo/building-gym/operations/?role=desk&lang=en&tour=1#meeting). Drag to rotate, pinch or scroll to zoom, and reset the camera with the curved arrow. **Compare lights** uses one camera, one time and two lighting policies. Drag the divider or focus it and press the arrow keys. Use the plan view for a top-down comparison.
@@ -52,7 +66,7 @@ Run `node --test operations/room-action.test.cjs` from the repository root to ch
 
 ![Room grid and selected room on the building model](../docs/room-grid.png)
 
-[Inspect recorded lighting](index.html?role=owner&lang=en#fieldStudy) in six Aalborg offices. Adjust the vacancy delay and check which rooms still had active motion signals.
+[Inspect recorded lighting](https://labs.atrn.ai/demo/building-gym/operations/?role=owner&lang=en#fieldStudy) in six Aalborg offices. Adjust the vacancy delay and check which rooms still had active motion signals.
 
 [Open the workday](https://labs.atrn.ai/demo/building-gym/operations/) · [Review the investment](https://labs.atrn.ai/demo/building-gym/operations/?role=owner) · [Data attribution](NOTICE.md)
 
@@ -213,7 +227,7 @@ cmp observed-data.js "$WORK/observed-data.js"
 
 ## Occupancy-aware dimming
 
-[Compare timers](index.html?lang=en&role=owner#lightPolicy). Motion, a missing input or a rise of at least 25 ppm in CO₂ over 15 minutes cancels the combined timer. Requiring a current clear signal as well as the full preceding wait is conservative. The control rule has no access to reference counts, the lamp state or measured brightness. They cannot trigger an adjustment.
+[Compare timers](https://labs.atrn.ai/demo/building-gym/operations/?lang=en&role=owner#lightPolicy). Motion, a missing input or a rise of at least 25 ppm in CO₂ over 15 minutes cancels the combined timer. Requiring a current clear signal as well as the full preceding wait is conservative. The control rule has no access to reference counts, the lamp state or measured brightness. They cannot trigger an adjustment.
 
 For each room, select the most vacant minutes among waits of 5, 10, 15, 20 and 30 minutes with zero occupied overlap in August and September. Require at least ten days of records and 100 occupied baseline intervals. Otherwise maintain the original setting. As in the recorded switch panel, use complete weekday intervals from the six offices in the [Aalborg dataset](https://doi.org/10.5281/zenodo.10673763) by S. P. Melgaard et al. under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 

@@ -19,17 +19,36 @@
  stage.append(grip)
  stripe.querySelector('small').textContent=say('연동 전','Daylight off','連動前')
  const reveal=$('reveal'),best=$('maxGap'),hint=$('compareHint')
+ reveal.setAttribute('aria-describedby','compareHint')
  best.textContent=say('최대 차이','Peak gap','最大差')
  best.title=say('현재 재실 조건에서 자동 감광 효과가 가장 큰 시각','Hour of greatest automatic dimming for this occupancy','この在室条件で自動調光の効果が最大になる時刻')
- let open=false,split=50,hits=[],probe=-1,lastRoom=null,drag=null,models
+ let linked=false,open=false,split=50,hits=[],probe=-1,lastRoom=null,drag=null,models
+ let revealFrame=0
+ function endTransition(){
+  cancelAnimationFrame(revealFrame)
+  revealFrame=0
+ }
+ function revealHalf(){
+  if(!linked||matchMedia('(prefers-reduced-motion: reduce)').matches){cut(50);return}
+  const start=performance.now()
+  function step(now){
+   const progress=Math.min(1,Math.max(0,(now-start)/230))
+   cut(50*(1-(1-progress)**3))
+   revealFrame=progress<1?requestAnimationFrame(step):0
+  }
+  step(start)
+ }
  function cut(v){
   split=Math.round(Math.max(0,Math.min(100,v)))
-  grip.style.left='clamp(22px,'+split+'%,100% - 22px)'
+  if(!linked)grip.style.left='clamp(22px,'+split+'%,100% - 22px)'
   grip.setAttribute('aria-valuenow',split)
   grip.setAttribute('aria-valuetext',say('연동 전 ','Before ','連動前 ')+split+'%')
   schedule()
  }
  function toggle(on){
+  endTransition()
+  const keep=on?view==='inside':linked
+  linked=on&&keep
   open=on;probe=-1;models=null
   if(location.protocol!=='file:'&&(!location.hash||location.hash==='#compare')){
    const link=new URL(location.href)
@@ -37,28 +56,29 @@
    history.replaceState(null,'',link)
   }
   if(on&&sunMap)$('mapMode').click()
-  card.classList.toggle('divided',on)
-  stripe.hidden=grip.hidden=best.hidden=!on
+  card.classList.toggle('divided',on&&!linked)
+  card.classList.toggle('linkedSplit',linked)
+  grip.hidden=best.hidden=!on;stripe.hidden=!on||linked
   reveal.setAttribute('aria-pressed',String(on))
   reveal.querySelector('span').textContent=on?say('비교 닫기','Close split','比較を閉じる'):say('조명 비교','Compare lights','照明比較')
   hint.textContent=on?say('경계선을 끌거나 조명을 누르세요','Drag the line or tap a light','線を動かすか照明を選択'):say('밝기를 낮추기 전후의 전력을 비교해 보세요','See how dimming changes power in this room','この部屋の調光前後の電力を比較')
-  if(on){cut(50);camera.reset();camera.enable(true)}
-  else if(lastRoom!==null)home()
+  if(on){stop();revealHalf();if(!linked)camera.reset();camera.enable(true)}
+  else if(!keep&&lastRoom!==null)home()
   schedule()
  }
  reveal.onclick=()=>toggle(!open)
  for(const e of [...document.querySelectorAll('#views button'),$('mapMode'),$('startWalk'),$('daylightOpen')])
   e.addEventListener('click',()=>{if(open)toggle(false)},true)
- grip.onpointerdown=e=>{drag=e.pointerId;grip.setPointerCapture(drag)}
+ grip.onpointerdown=e=>{endTransition();drag=e.pointerId;grip.setPointerCapture(drag)}
  grip.onpointermove=e=>{
   if(drag!==e.pointerId)return
   const b=cv.getBoundingClientRect()
-  cut(100*(e.clientX-b.left)/b.width)
+  cut(100*(e.clientX-b.left-(linked?grip.origin:0))/(linked?grip.span:b.width))
  }
  grip.onlostpointercapture=()=>{drag=null}
  grip.onkeydown=e=>{
   const v={ArrowRight:split+5,ArrowLeft:split-5,Home:0,End:100}[e.key]
-  if(v!=null){e.preventDefault();cut(v)}
+  if(v!=null){e.preventDefault();endTransition();cut(v)}
  }
  best.onclick=()=>{
   if(best.disabled)return
@@ -70,7 +90,7 @@
    return
   }
   stop();$('hour').value=peak.i
-  probe=-1;cut(50);choose(room)
+  endTransition();probe=-1;cut(50);choose(room)
  }
  function show(){
   if(lastRoom!==current.id){probe=-1;lastRoom=current.id;models=null}
@@ -87,22 +107,24 @@
   $('adaptLight').textContent=fig(after,1)+' W'
   $('lightGap').textContent=(diff>0?'−':diff<0?'+':'')+fig(Math.abs(diff),1)+' W'
   $('lightGap').classList.toggle('extra',diff<0)
-  hint.textContent=probe<0?say('경계선을 끌거나 조명을 누르세요','Drag the line or tap a light','線を動かすか照明を選択'):'#'+(probe+1)+' · '+solar(current,hr())[probe]+' lx · '+a[probe]+' → '+b[probe]+'%'
+  if(!linked)hint.textContent=probe<0?say('경계선을 끌거나 조명을 누르세요','Drag the line or tap a light','線を動かすか照明を選択'):'#'+(probe+1)+' · '+luxText(solar(current,hr())[probe])+' · '+a[probe]+' → '+b[probe]+'%'
   return [a,b]
  }
  window.fixtureCompare={
   get active(){return open},
   pick(x,y){
-   const pick=hits.map(v=>[Math.min(Math.hypot(x-v.u,y-v.v),Math.hypot(x-v.a,y-v.b)),v.i]).sort((a,b)=>a[0]-b[0])[0]
-   probe=pick&&pick[0]<24?pick[1]:-1
+   const pick=fixtureAt(hits,x,y)
+   if(pick===null)return
+   probe=pick
    schedule()
   },
-  paint(g,w,h,cam,ratio){
+  paint(g,w,h,cam,ratio,room=null){
+   if(room){probe=room.index;lastRoom=current.id}
    const vals=show(),dark=document.documentElement.dataset.theme==='dark'
-   const start=stripe.offsetHeight,end=54,ch=h-start-end
+   const start=room?0:stripe.offsetHeight,end=room?0:54,ch=h-start-end
    if(ch<36)return
    const lux=solar(current,hr()),sky=sun(hr())
-   const key=JSON.stringify([current.id,cam,w,h,ch,ratio,probe,dark,vals,hr(),sky,lux,kelvin(),
+   const key=JSON.stringify([current.id,cam,w,h,ch,ratio,room?.focus,probe,dark,vals,hr(),sky,lux,kelvin(),
     $('facing').value,$('blind').value,window.interior?.gpuReady])
    // Before a visitor picks a fixture, mark the largest output change.
    const delta=vals[0].map((x,i)=>Math.abs(x-vals[1][i]))
@@ -112,11 +134,17 @@
      const c=document.createElement('canvas')
      c.width=Math.round(w*ratio);c.height=Math.round(ch*ratio)
      const ctx=c.getContext('2d');ctx.scale(ratio,ratio)
-     const scene=window.interior?.roomScene(ctx,w,ch,cam,values,point,lux,sky,null)??
+     const scene=window.interior?.roomScene(ctx,w,ch,cam,values,point,lux,sky,room?.focus??null)??
       drawLuminaireView(ctx,w,ch,cam,levels[current.f],current,'room',()=>values,point,dark)
      hits=scene.targets.map(p=>({...p,v:p.v+start,b:p.b+start}))
      return c
     })}
+   }
+   if(room){
+    grip.origin=room.left;grip.span=w
+    grip.style.left=(room.left+Math.max(22,Math.min(w-22,w*split/100)))+'px'
+    const reading='L'+(point+1)+' '+say('연동 전','Before','連動前')+' '+vals[0][point]+'% → '+vals[1][point]+'%\n'+say('방 전체 ','Room ','室内合計 ')+$('fullLight').textContent+' → '+$('adaptLight').textContent
+    if(hint.textContent!==reading)hint.textContent=reading
    }
    const mid=Math.round(w*split/100)
    g.save();g.beginPath();g.rect(0,start,mid,ch);g.clip()
@@ -125,7 +153,8 @@
    g.drawImage(models.views[1],0,start,w,ch);g.restore()
    g.fillStyle='#09293c66';g.fillRect(mid-2,start,4,ch)
    g.fillStyle='#fff';g.fillRect(mid-1,start,2,ch)
-   grip.style.top=(start+ch*.52)+'px'
+   grip.style.top=(room?room.top+ch-23:start+ch*.52)+'px'
+   return {targets:hits}
   }
  }
  toggle(location.hash==='#compare')

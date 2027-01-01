@@ -134,6 +134,31 @@
   g.strokeStyle='#ffe496';g.lineWidth=2;g.stroke()
   g.restore()
  }
+ // Both endpoints come from the renderer. The floor ring is a locator,
+ // not a photometric sample or a measured footprint.
+ function locate(t){
+  if(!t||![t.u,t.v,t.a,t.b].every(Number.isFinite))return
+  g.save()
+  const tilt=Math.max(.35,Math.min(1.5,.89+camera.read().elevation))
+  for(const [color,width] of [['#092737db',4],['#75fff0',1.8]]){
+   g.strokeStyle=color;g.lineWidth=width
+   g.beginPath();g.ellipse(t.a,t.b,10,10*Math.sin(tilt),0,0,Math.PI*2);g.stroke()
+   g.beginPath();g.arc(t.u,t.v,7,0,Math.PI*2);g.stroke()
+   g.setLineDash([4,3]);g.beginPath();g.moveTo(t.u,t.v);g.lineTo(t.a,t.b);g.stroke();g.setLineDash([])
+  }
+  g.restore()
+ }
+ // Orbit handles rotation. Also ignore vertical swipes released on the canvas.
+ let press=null,swiped=false
+ cv.addEventListener('pointerdown',e=>{
+  press=[e.clientX,e.clientY];swiped=!e.isPrimary
+ },true)
+ function track(e){
+  if(press&&Math.hypot(e.clientX-press[0],e.clientY-press[1])>7)swiped=true
+ }
+ cv.addEventListener('pointermove',track,true)
+ cv.addEventListener('pointerup',e=>{track(e);press=null},true)
+ cv.addEventListener('pointercancel',()=>{press=null;swiped=true},true)
  window.interior={
   roomScene,
   inspect(i){
@@ -146,14 +171,18 @@
   get gpuReady(){return !!gpu},
   pick(x,y){
    if(bar.hidden&&!stage.classList.contains('inside'))return false
-   const dist=t=>Math.min(Math.hypot(x-t.u,y-t.v),Math.hypot(x-t.a,y-t.b))
-   const hit=hits.slice().sort((a,b)=>dist(a)-dist(b))[0]
-   if(hit&&dist(hit)<24){selected=hit.i;schedule()}
+   if(swiped)return true
+   const hit=fixtureAt(hits,x,y)
+   if(hit!==null){selected=hit;schedule()}
    return true
   },
   render(active){
    stage.classList.toggle('inside',active)
    bar.hidden=controls.hidden=badge.hidden=!active
+   if(!active&&$('compareHint')?.dataset.room){
+    delete $('compareHint').dataset.room
+    $('compareHint').textContent=say('밝기를 낮추기 전후의 전력을 비교해 보세요','See how dimming changes power in this room','この部屋の調光前後の電力を比較')
+   }
    if(!active){window.sunTrace?.(false);mode=0;selected=-1;return false}
    if(id!==current.id){id=current.id;mode=0;selected=-1}
    $('nextHour').disabled=drill
@@ -176,7 +205,7 @@
    const focus=mode===2?far:near,i=selected<0?focus:selected
    const sunLabel=sky.altitude>0?'☀ '+Math.round((sky.az*180/Math.PI+360)%360)+'°':say('밤','Night','夜間')
    const state=draft!==level(current)?say('예상','Preview','試行'):say('모의','Sim','模擬')
-   const text=state+' R'+id+' · '+String(hr()).padStart(2,'0')+':00 · '+sunLabel+' · L'+(i+1)+'  '+fig(lux[i])+' lx · '+power[i]+'%'
+   const text=state+' R'+id+' · '+String(hr()).padStart(2,'0')+':00 · '+sunLabel+' · L'+(i+1)+'  '+luxText(lux[i])+' · '+power[i]+'%'
    if(read.textContent!==text){
     read.textContent=text
     read.setAttribute('aria-valuemax',lux.length)
@@ -202,10 +231,20 @@
    const href=meetingPath+params+'#meeting'
    if(cross.getAttribute('href')!==href)cross.setAttribute('href',href)
    bar.hidden=!!trace
+   const hint=$('compareHint')
+   if(!window.fixtureCompare?.active&&hint){
+    hint.dataset.room='1'
+    const value=luxText(lux[i])
+    const text=say('모의','Sim','模擬')+' · L'+(i+1)+' · '+value+' · '+say('바닥에서 2.6 m · 등이나 바닥 원을 누르세요','2.6 m high · Tap a lamp or floor ring','床上2.6 m・照明か床の円を選択')
+    if(hint.textContent!==text)hint.textContent=text
+   }
    const top=trace?.top||bar.offsetHeight+4,left=trace?.left||0,bottom=Math.max(12,h-camera.bar.offsetTop+cv.offsetTop+4)
    const ch=Math.max(65,h-top-(bottom>h*.45?50:bottom))
    g.save();g.translate(left,top);g.beginPath();g.rect(0,0,w-left,ch);g.clip()
-   const scene=roomScene(g,w-left,ch,camera.read(),power,i,lux,sky,mode?current.pts[i]:null)
+   const focusPoint=mode?current.pts[i]:null
+   const comparing=window.fixtureCompare?.active
+   const scene=comparing?fixtureCompare.paint(g,w-left,ch,camera.read(),cv.width/w,{left,top,index:i,focus:focusPoint}):
+    roomScene(g,w-left,ch,camera.read(),power,i,lux,sky,focusPoint)
    if(study){
     const point=scene.targets.find(t=>t.i===i)
     if(point&&beam.lx)drawBeam(point,localSky(sky),beam.lx,w-left,ch)
@@ -221,6 +260,7 @@
     g.beginPath();g.moveTo(-4,0);g.lineTo(13,0);g.moveTo(7,-6);g.lineTo(13,0);g.lineTo(7,6);g.stroke()
     g.restore()
    }
+   locate(scene.targets.find(t=>t.i===i))
    g.restore()
    hits=scene.targets.map(t=>({...t,u:t.u+left,a:t.a+left,v:t.v+top,b:t.b+top}))
    const marker=hits.find(t=>t.i===i)
@@ -230,7 +270,12 @@
     badge.classList.toggle('beside',!!side)
     badge.style.left=Math.max(left+43,Math.min(w-43,marker.u+side*54))+'px'
     badge.style.top=Math.max(top+1,marker.v-(side?13:35))+'px'
-    badge.textContent='L'+(i+1)+' · '+power[i]+'%'
+    const tag='L'+(i+1)
+    const changed=badge.dataset.lamp!==tag
+    badge.dataset.lamp=tag
+    badge.textContent=tag+' · '+(comparing?'2.6 m':power[i]+'%')
+    if(changed&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
+     badge.animate?.([{opacity:.25},{opacity:1}],{duration:180})
    }
    return true
   }

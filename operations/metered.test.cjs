@@ -19,3 +19,22 @@ for(const [a,b] of rooms){
 assert.equal(rooms.reduce((n,[a])=>n+a.n,0),52128)
 assert.equal(rooms.reduce((n,[a])=>n+a.n-a.missing,0),47435)
 assert.equal(rooms.reduce((n,[,b])=>n+b.missing,0),85)
+
+const {date,points}=require('./metered-day')
+assert.equal(date,'2021-12-14')
+assert.equal(points.length,288)
+assert.equal(points.filter(r=>r[1]===null).length,7)
+assert.equal(points.filter(r=>r[3]===null).length,7)
+for(const [i,[energy,lux,count,shift]] of points.entries()){
+ assert.ok(Number.isFinite(energy)&&energy>=0&&Number.isInteger(count)&&count>=0)
+ for(const v of [lux,shift])assert.ok(v===null||Number.isFinite(v)&&v>=0)
+ if(i>=96)assert.equal(shift,points[i-96][1])
+}
+assert.equal(points.findIndex(r=>r[2]>0),132)
+assert.equal(points.findIndex(r=>r[1]===null),58)
+assert.equal(points.findIndex(r=>r[3]===null),154)
+assert.equal(points[205][2],4)
+assert.deepEqual(points[206],[.00837,0,0,451.4714355])
+assert.ok(points.slice(206,218).every(r=>r[2]===0&&r[0]>0))
+assert.ok(Math.abs(points.slice(206,218).reduce((s,r)=>s+r[0]*1000,0)-101.144285)<1e-9)
+assert.ok(Math.abs(points.reduce((s,r)=>s+r[0],0)-2.637415693)<1e-9)

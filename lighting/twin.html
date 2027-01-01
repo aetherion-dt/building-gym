@@ -421,7 +421,7 @@ function draw(){
  w=cv.clientWidth;h=cv.clientHeight;if(!w)return
  const ratio=Math.min(2,devicePixelRatio||1);cv.width=w*ratio;cv.height=h*ratio;g.scale(ratio,ratio)
  paths=[]
- if(window.interior?.render(!study&&view==="inside"&&!window.fixtureCompare?.active))return
+ if(window.interior?.render(!study&&view==="inside"))return
  if(study?.draw(g,w,h))return
  if(!study&&window.fixtureCompare?.active)return fixtureCompare.paint(g,w,h,camera.read(),ratio)
  // Camera and floor buttons sit on the canvas. Leave their rows free.
@@ -470,6 +470,21 @@ function cameraLanguage(){
  catch{return query(window)||document.documentElement.lang}
 }
 function roomAt(x,y){return [...paths].reverse().find(([q])=>g.isPointInPath(q,x*cv.width/w,y*cv.height/h))?.[1]}
+// The luminaire and its floor projection are two handles for the same sample.
+function fixtureAt(points,x,y,radius=22){
+ let picked=null,limit=radius
+ for(const point of points){
+  for(const [u,v] of [[point.u,point.v],[point.a,point.b]]){
+   if(!Number.isFinite(u)||!Number.isFinite(v))continue
+   const distance=Math.hypot(x-u,y-v)
+   if(distance<limit){picked=point.i;limit=distance}
+  }
+ }
+ return picked
+}
+function luxText(value){
+ return Number.isFinite(value)&&value>=0?fig(value)+' lx':'—'
+}
 function pickRoom(px,py){
  if($('tourDesk').open)return
  if(window.interior?.pick(px,py))return

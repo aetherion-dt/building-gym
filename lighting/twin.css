@@ -505,3 +505,19 @@ html[data-theme=dark] #twin details{background:none!important}
  #twin .stage.inside:has(#traceBeam:not([hidden])):has(#sunTrace:not([hidden])) canvas{min-height:clamp(440px,59dvh,540px)}
 }
 #twin #traceDay:not([hidden]){display:block;color:var(--key);font-size:12px;font-weight:650;padding:6px 0;text-decoration:underline;text-underline-offset:2px}
+
+/* Keep the comparison controls in the same row while the room is open. */
+#twin .sceneCard:has(.stage.inside) #lightCompare{min-height:62px;box-sizing:border-box;gap:6px}
+#twin .sceneCard:has(.stage.inside) #compareHint{line-height:1.25;font-variant-numeric:tabular-nums}
+#twin .linkedSplit #lightSplit{z-index:3}
+@media(max-width:480px){
+ #twin .sceneCard:has(.stage.inside) #lightCompare button{padding-inline:5px;font-size:12px}
+ #twin .linkedSplit #reveal svg{display:none}
+ #twin .sceneCard:has(.stage.inside) #compareHint{font-size:11px}
+}
+#twin .linkedSplit #compareHint{white-space:pre-line}
+@media(max-width:600px) and (orientation:portrait){
+ #twin:has(.stage.inside) #tourText{display:none}
+ #twin .stage.inside:has(#sunTrace:not([hidden])) canvas{min-height:max(468px,59dvh)}
+}
+@media(max-width:360px){#twin .sceneCard:has(.stage.inside) #lightCompare{min-height:74px}}

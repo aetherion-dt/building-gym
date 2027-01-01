@@ -2,6 +2,23 @@
  const by=id=>document.getElementById(id)
  const twin=!!by('harvest')
  const say=(ko,en,ja)=>({en,ja})[document.documentElement.lang.slice(0,2)]||ko
+ const extra=document.querySelector('.ls-note')
+ if(extra){
+  const studies=[
+   ['workplane/',say('책상 높이와 조도 실측 →','Desk height and measured light →','机の高さと照度の実測 →')],
+   ['../operations/office/',say('사무실 6곳의 점등 기록 →','Lighting in six offices →','6室の点灯記録 →')]
+  ]
+  for(const [page,title]of studies.reverse()){
+   const link=document.createElement('a')
+   link.translate=false
+   const requested=new URLSearchParams(location.search).get('lang')
+   const lang=[requested,document.documentElement.lang,navigator.language].map(x=>x?.slice(0,2)).find(x=>['ko','ja','en'].includes(x))
+   link.href=page+'index.html?lang='+(lang||'en')
+   link.textContent=title
+   if(window.top!==window)link.target='_top'
+   extra.prepend(link,document.createTextNode(' '))
+  }
+ }
  const num=n=>n.toLocaleString('en',{maximumFractionDigits:Math.abs(n)<10?2:Math.abs(n)<100?1:0})
  // Differences follow from the figures on the screen.
  const shown=n=>+num(n).replaceAll(',','')

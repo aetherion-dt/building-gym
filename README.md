@@ -27,6 +27,31 @@ Eight people enter R52. At 15:28, seven scheduled lights draw **210 W**. The day
 
 The lighting twin link carries the room, fixture, window direction and blind setting. It opens a separate daylight model at 15:00 under a clear sky. Its lux estimates and clock are independent of the meeting replay. From the R52 sun path, **Meeting room** returns the selected fixture and window settings to the meeting model.
 
+## When the light is on but the room is still dim
+
+[Six offices in Aalborg](https://labs.atrn.ai/demo/building-gym/operations/office/?lang=en) · [Desk measurements](https://labs.atrn.ai/demo/building-gym/lighting/workplane/?lang=en) · [School HVAC](https://labs.atrn.ai/demo/building-gym/operations/school/?lang=en)
+
+[한국어 · 사무실 조도](https://labs.atrn.ai/demo/building-gym/operations/office/?lang=ko) · [日本語 · 机上照度](https://labs.atrn.ai/demo/building-gym/lighting/workplane/?lang=ja) · [Singapore · Recorded lighting](https://labs.atrn.ai/demo/building-gym/operations/?role=owner&lang=en#meteredStudy) · [Istanbul · Daylight](https://labs.atrn.ai/demo/building-gym/lighting/workplane/?lang=en&study=day)
+
+![Lighting command, occupancy and measured illuminance for office A](docs/record-office.jpg)
+
+On 6 June 2023, office A reported **on** at 12:40 with the setpoint at zero. At 13:00 the setpoint was **99.5%** and the ceiling sensor read **104 lx**. The next five-minute sample read **488 lx**. Follow the same room through all three times before comparing another room. These records alone cannot establish switching latency or watts.
+
+| Question | What to try | What to look for |
+| --- | --- | --- |
+| Is a brighter desk more evenly lit? | Compare the 80 and 120 cm planes in [the 45-point grid](https://labs.atrn.ai/demo/building-gym/lighting/workplane/?lang=en). | Mean illuminance rises from 268 to 369 lx. The minimum divided by the mean falls from 0.67 to 0.53. |
+| Does the daylight model fit every desk? | In the same viewer, choose the 12th floor at 15:00 and point Z4-5. | The instrument reads 694 lx. The simulation predicts 556 lx. |
+| Does an empty room immediately stop using energy? | Open [the operations view](https://labs.atrn.ai/demo/building-gym/operations/?role=owner&lang=en#meteredStudy) and choose the Singapore sample at 17:10. | Compare the following twelve five-minute intervals with the recorded occupancy. |
+| Can three classrooms share a single reading? | In [the school replay](https://labs.atrn.ai/demo/building-gym/operations/school/?lang=en), select 13:45. | The CO₂ readings span 518 ppm. One air-handling unit serves 22 rooms. |
+
+| [Desk height](https://labs.atrn.ai/demo/building-gym/lighting/workplane/?lang=en) | [Daylight prediction](https://labs.atrn.ai/demo/building-gym/lighting/workplane/?lang=en&study=day) |
+| --- | --- |
+| [![Measured illuminance across a desk](docs/record-desk.jpg)](https://labs.atrn.ai/demo/building-gym/lighting/workplane/?lang=en) | [![Floor average and pointwise error](docs/record-daylight.jpg)](https://labs.atrn.ai/demo/building-gym/lighting/workplane/?lang=en&study=day) |
+| [School · air handling](https://labs.atrn.ai/demo/building-gym/operations/school/?lang=en) | [Singapore · lighting](https://labs.atrn.ai/demo/building-gym/operations/?lang=en&role=owner#meteredStudy) |
+| [![Three classrooms on a shared air handler](docs/record-school.jpg)](https://labs.atrn.ai/demo/building-gym/operations/school/?lang=en) | [![Occupancy and recorded lighting](docs/record-singapore.jpg)](https://labs.atrn.ai/demo/building-gym/operations/?lang=en&role=owner#meteredStudy) |
+
+Run the local server described below. The recordings are independent of the R52 simulation. See [lighting credits](lighting/NOTICE.md) and [operations sources](operations/SOURCES.md) for extraction steps and limitations.
+
 ### A day with automatic blinds
 
 [![R52 at a scheduled blind change with fixed and automatic electricity totals and a 24-hour power trace](docs/blind-day.png)](https://labs.atrn.ai/demo/building-gym/operations/?role=desk&lang=en&day=1#meeting)
@@ -147,9 +172,9 @@ Compare power and indoor temperatures across weather-matched hours at two roofto
 
 ### Trace an energy change to a room
 
-- In the [lighting twin](lighting/twin.html#energy), select **Peak kW**. Choose the building, a floor or a room. Select either peak to see the light output at that hour. The comparison sums lighting, heating and cooling within each hour before finding each scenario’s maximum. These are simulated hourly means. A tariff may use a different interval.
-- In [building operations](operations/index.html?role=owner), choose **Compare rooms for one day**. Sort the 24 modeled rooms by net savings or extra HVAC use. Open a row to inspect the largest absolute difference in combined power during the 08:00–19:00 workday. Return to the same floor and order with **Room comparison**.
-- In [meter checks](operations/index.html?role=year#meterCheck), select a time-stamped CSV and choose one meter by column number. The browser processes the file locally. Label power in kW or interval energy in kWh. The comparison uses the meter’s own history. It does not attribute changes in measured demand to a lighting policy.
+- In the [lighting twin](https://labs.atrn.ai/demo/building-gym/lighting/twin.html?lang=en#energy), select **Peak kW**. Choose the building, a floor or a room. Select either peak to see the light output at that hour. The comparison sums lighting, heating and cooling within each hour before finding each scenario’s maximum. These are simulated hourly means. A tariff may use a different interval.
+- In [building operations](https://labs.atrn.ai/demo/building-gym/operations/?role=owner&lang=en), choose **Compare rooms for one day**. Sort the 24 modeled rooms by net savings or extra HVAC use. Open a row to inspect the largest absolute difference in combined power during the 08:00–19:00 workday. Return to the same floor and order with **Room comparison**.
+- In [meter checks](https://labs.atrn.ai/demo/building-gym/operations/?role=year&lang=en#meterCheck), select a time-stamped CSV and choose one meter by column number. The browser processes the file locally. Label power in kW or interval energy in kWh. The comparison uses the meter’s own history. It does not attribute changes in measured demand to a lighting policy.
 
 ### Multi-building operations
 

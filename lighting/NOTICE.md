@@ -10,3 +10,12 @@ BIM4EEB Project, [BIM4EEB Demonstration building BIM Model](https://doi.org/10.5
 ## Additional sites
 
 [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright). The [coordinate and attribute extract](footprints.json) is available under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), separately from the MIT code. Each way ID resolves at https://www.openstreetmap.org/way/ followed by its number. Coordinates are longitude, latitude in degrees. The viewer projects rings to local metres, extrudes them and adds illustrative equal-height levels and perimeter panels. No surveyed windows, live occupancy, interior plans or operator endorsement are implied. Kyoto covers the hotel base only. The Marina Bay deck is unlit.
+
+## Measured workplanes and daylight pairs
+
+- Behnam Rosti, [Low-cost modular monitoring system for indoor lighting assessment](https://doi.org/10.5281/zenodo.18770001). Selected the conventional and diffused grids and five workplane heights. The common 80 cm plane is counted once in the six grids. Order runs along x, then from positive to negative y.
+- Hande Apak and Ibrahim Erol, [Point level measured and simulated illuminance data for cellular classrooms and an open plan design studio](https://doi.org/10.17632/n8vyf75696.1). Matched measured and simulated values by floor, room, point and hour window. Signed error is simulated minus measured. The mean absolute error uses the individual point errors.
+
+Both records use [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The extracts, visualizations and screenshots select, reorder and round source fields. The studies use different buildings and conditions.
+
+From the lighting directory run `python3 workplane/prepare.py ECODAQ_DIRECTORY DAYLIGHT_WORKBOOK.xlsx > /tmp/workplane-samples.js` and compare with [samples.js](workplane/samples.js). The first directory contains df_conv.csv, df_diff.csv and df_height.csv. The script verifies the published files before extraction.

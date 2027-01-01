@@ -7,6 +7,10 @@ const lang=[url.searchParams.get('lang'),stored,...(navigator.languages||[]),nav
 const tr=(en,ko,ja)=>({en,ko,ja})[lang]
 document.documentElement.lang=lang
 $('lang').value=lang
+$('officeLink').href+='?lang='+lang
+$('officeLink').textContent=tr('Aalborg · Switch signal and ceiling light in six offices →','올보르 사무실 6곳 · 점등 신호와 실제 밝기 비교 →','オールボーの6室 · 点灯信号と明るさを比較 →')
+$("schoolLink").href+="?lang="+lang
+$("schoolLink").textContent=tr("School · Compare three classrooms on one air handler →","학교 실측 · 공조기 한 대에 연결된 세 교실 비교 →","学校の実測値 · 同じ空調機につながる3教室を比較 →")
 const openSourceName=tr('Aetherion Open Source','에테리온 오픈소스','エテリオンのオープンソース')
 $('home').innerHTML='<i>← </i>'+tr('Aetherion Open Source','에테리온 오픈소스','エテリオンの<wbr>オープンソース')
 $('home').href='https://labs.atrn.ai/'+(lang==='en'?'':lang+'/')+'?lang='+lang
@@ -317,7 +321,7 @@ function init(){
    fields.forEach(([id],i)=>{if(typeof prev.values?.[i]==='string')$(id).value=prev.values[i]})
   }
  }catch{}
- setupEnvironment();showSky();graph();mode(url.searchParams.get('role')==='portfolio'?3:url.searchParams.get('role')==='year'?2:url.searchParams.get('role')==='owner'?1:0)
+ setupEnvironment();showSky();graph();mode(url.searchParams.get('role')==='portfolio'?3:url.searchParams.get('role')==='year'?2:(url.searchParams.get('role')==='owner'||(location.hash==='#meteredStudy'&&!url.searchParams.has('role')))?1:0)
 }
 // The saved choice, or the system setting until there is one.
 const systemDark=matchMedia('(prefers-color-scheme: dark)')

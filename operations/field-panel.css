@@ -165,3 +165,22 @@
 @container(max-width:400px){
  #meteredStudy>.filters select{font-size:13px!important}
 }
+
+#meteredStudy.rawDay .dayPlot{grid-template-columns:minmax(0,1fr)}
+#meteredStudy.rawDay .peakChoices{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+#meteredStudy.rawDay .delayRow,#meteredStudy .trace i[hidden]{display:none}
+#meteredStudy .clockPair{margin-top:10px;background:var(--subtle);color:var(--fg);padding:8px;border-radius:8px;text-align:center;font-weight:650;font-size:14px;font-variant-numeric:tabular-nums}
+#meteredStudy .clockSource{color:var(--subtext);text-align:center;font-size:12px;margin:3px 0}
+#meteredStudy.rawDay .chartDesk p{font-size:13px;line-height:1.45;margin:8px 0 0}
+#meteredStudy.rawDay .trace svg{height:clamp(44px,7vh,78px)}
+#meteredStudy.rawDay .peakChoices button{padding:3px;font-size:12px}
+@media(max-width:480px){
+ #meteredStudy .clockPair{font-size:12px;min-height:3.8em;align-content:center}
+ #meteredStudy.rawDay .meterN{display:none}
+ #meteredStudy.rawDay .chartDesk{--left:74px;padding:8px}
+ #meteredStudy.rawDay .signal strong{font-size:12px}
+ #meteredStudy.rawDay .peakChoices button{flex-direction:column;gap:0}
+}
+
+.recordLinks{display:flex;align-items:center;flex-wrap:wrap;gap:0 24px;margin:8px 0 16px}
+.recordLinks a{align-items:center;display:inline-flex;min-height:42px;font-weight:660;font-size:14px;color:inherit;line-height:1.4;word-break:keep-all}

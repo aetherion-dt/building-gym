@@ -1,4 +1,4 @@
-"""Reduce ROBOD v7 to room totals and mean time-of-day profiles. No raw records exported."""
+"""Reduce ROBOD v7 to room totals and mean time-of-day profiles. Optional --day exports only anonymous five-minute signals."""
 import csv
 import hashlib
 import io
@@ -62,11 +62,37 @@ def reduce_room(rows, shift):
                        for d, (e, k, lx) in waits.items()}, profile=profile)
 
 
+def sample_day(rows):
+    by_time = {timestamp(r): r for r in rows}
+    assert len(rows) == len(by_time)
+    start = datetime.strptime("2021-12-14 00:00 +0800", "%Y-%m-%d %H:%M %z")
+    def light(when):
+        value = by_time.get(when, {}).get("illuminance [lux]")
+        return float(value) if value else None
+    points = []
+    for i in range(288):
+        when = start + timedelta(minutes=i*5)
+        r = by_time[when]
+        count = int(r["occupant_count [number]"])
+        assert int(r["occupant_presence [binary]"]) == (count > 0)
+        points.append([float(r["lighting_energy [kWh]"]), light(when), count,
+                       light(when - timedelta(hours=8))])
+    return dict(date=start.date().isoformat(), points=points)
+
+
 if __name__ == "__main__":
     archive = Path(sys.argv[1]).read_bytes()
     if hashlib.sha256(archive).hexdigest() != DIGEST:
         raise ValueError("Expected the ROBOD v7 room archive")
     with zipfile.ZipFile(io.BytesIO(archive)) as data:
+        if "--day" in sys.argv:
+            with data.open("combined_Room2.csv") as stream:
+                day = sample_day(list(csv.DictReader(io.TextIOWrapper(stream, encoding="utf8"))))
+            print("// Z. D. Tekler et al., ROBOD v7, doi:10.6084/m9.figshare.19234530.v7, CC BY 4.0")
+            print("// Extracted kWh, lx, count and lx from eight hours earlier. UTC+8, 5 min.")
+            print("const meteredDay=" + json.dumps(day, separators=(",", ":"), allow_nan=False))
+            print("if(typeof module!=='undefined')module.exports=meteredDay")
+            sys.exit()
         rooms = []
         for i in range(1, 6):
             with data.open(f"combined_Room{i}.csv") as stream:

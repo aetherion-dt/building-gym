@@ -23,7 +23,7 @@ function page(){
  const context={document,location:{search:''},innerWidth:1440,keepView(){},addEventListener(){},requestAnimationFrame:()=>1,cancelAnimationFrame(){},setInterval,clearInterval,URLSearchParams,MutationObserver:class{observe(){}},ResizeObserver:class{observe(){}}}
  context.window=context.parent=context
  context.attachOrbit=()=>({reset(){},enable(){},read:()=>({}),bar:stub()})
- vm.runInNewContext(script+';globalThis.page={all,levels,lookup,choose,renew,outputAt,solar,fixtureDaylight,beamAt,daylightOutput,duty,impact:()=>lastImpact}',context)
+ vm.runInNewContext(script+';globalThis.page={fixtureAt,luxText,all,levels,lookup,choose,renew,outputAt,solar,fixtureDaylight,beamAt,daylightOutput,duty,impact:()=>lastImpact}',context)
  return {...context.page,set(values){for(const [id,v] of Object.entries(values))element(id)[typeof v==='boolean'?'checked':'value']=v;context.page.renew()},text:id=>element(id).textContent}
 }
 const total=(p,k)=>p.impact()[0].reduce((s,pair)=>s+pair[k],0)
@@ -152,4 +152,16 @@ test('daylight jump selects the earliest maximum for each light and skips dark r
    assert.equal(readings[profile.hour],profile.peak)
   })
  }
+})
+
+test('a projected lamp and its floor ring select the same sample; empty space keeps selection',()=>{
+ const {fixtureAt,luxText}=page()
+ const targets=[{i:0,u:9,v:8,a:20,b:48},{i:3,u:28,v:10,a:31,b:43}]
+ assert.equal(fixtureAt(targets,28,11),3)
+ assert.equal(fixtureAt(targets,32,44),3)
+ assert.equal(fixtureAt(targets,21,48),0)
+ assert.equal(fixtureAt(targets,150,96),null)
+ assert.equal(fixtureAt([{i:1,u:null,v:null}],0,0),null)
+ assert.equal(luxText(0),'0 lx')
+ for(const missing of [null,undefined,NaN,-1])assert.equal(luxText(missing),'—')
 })

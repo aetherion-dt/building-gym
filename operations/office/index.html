@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en" translate="no">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1">
+ <title>Lighting and occupancy in Aalborg · Building Gym</title>
+ <meta name="description" content="Step through two days of five-minute records from six Danish offices. Compare the on/off signal, dimming setpoint, measured ceiling light and camera counts.">
+ <link rel="stylesheet" href="office.css">
+</head>
+<body>
+<header><div class="bound">
+ <a id="back" href="../index.html" class="brand"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg><span data-text="back"></span></a>
+ <button id="method" class="flat"><span data-text="method"></span></button>
+ <select id="lang" aria-label="Language / 언어 / 言語"><option value="ko">한국어</option><option value="en">English</option><option value="ja">日本語</option></select>
+ <button id="theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13A9 9 0 0 1 11 3 9 9 0 1 0 21 13Z"/></svg></button>
+</div></header>
+<main class="bound">
+ <div class="lead">
+  <div><p class="small" data-text="kicker"></p><h1 data-text="title"></h1></div>
+  <select id="pickDay"><option value="2023-06-06">2023.06.06</option><option value="2023-03-13">2023.03.13</option></select>
+ </div>
+ <nav id="stories"></nav>
+ <section class="workspace">
+  <div class="spatial">
+    <div id="scene">
+      <div id="picture" tabindex="0" role="group"><canvas id="mesh" aria-hidden="true"></canvas><canvas id="floor" hidden aria-hidden="true"></canvas></div>
+      <svg id="leader" aria-hidden="true"><path/><circle r="4"/></svg>
+      <div id="label" aria-hidden="true"><span></span><b></b></div>
+      <div class="section"><b id="roomTitle"></b><small id="size"></small></div>
+      <div class="viewTools"><button id="swap"></button><button id="reset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9a8 8 0 1 1 .5 7M4.5 4v6h6"/></svg></button></div>
+      <div id="north" aria-hidden="true"><span id="compass"><svg viewBox="0 0 24 24"><path d="m12 3 6 17-6-4-6 4Z"/></svg></span>N</div>
+      <div class="bottom"><select id="layer">
+        <option value="lamp" data-text="set"></option><option value="count" data-text="people"></option>
+        <option value="air" data-text="air"></option><option value="solar" data-text="west"></option><option value="off" data-text="hide"></option>
+      </select><div id="orbit"><button id="left">↶</button><button id="right">↷</button><button id="minus">−</button><button id="plus">+</button></div></div>
+    </div>
+    <nav id="rooms"></nav>
+    <div class="facts">
+      <div><span data-text="people"></span><b id="people"></b></div>
+      <div><span>CO₂</span><b id="co2"></b></div>
+      <div><span data-text="indoor"></span><b id="temp"></b></div>
+      <div><span data-text="west"></span><b id="west"></b></div>
+    </div>
+  </div>
+  <div class="story">
+    <div class="cursor"><div><span data-text="time"></span><strong id="clock"></strong></div><button id="range"></button></div>
+    <div class="traces">
+      <div class="readouts">
+        <div><span data-text="switch"></span><b id="switch"></b></div>
+        <div><span data-text="set"></span><b id="setting"></b></div>
+        <div><span data-text="light"></span><b id="lux"></b></div>
+      </div>
+      <div id="bands">
+        <canvas id="chart" aria-hidden="true"></canvas>
+        <input id="slider" type="range" step="1" min="0" max="143">
+      </div>
+      <div id="ticks"></div>
+    </div>
+    <div id="transport">
+      <button id="prev">−5</button><button id="play"><span aria-hidden="true" id="glyph"></span><span id="state"></span></button><button id="next">+5</button>
+      <select id="pace"><option value="1700">0.5×</option><option value="850" selected>1×</option><option value="425">2×</option></select>
+    </div>
+    <p id="reading" role="status" aria-atomic="true"></p>
+    <div class="caption"><span id="guide"></span><span id="position"></span></div>
+    <div id="marks"></div>
+    <p id="note"></p>
+  </div>
+ </section>
+ <div class="under"><span data-text="tip"></span><a href="../../lighting/workplane/" id="desk" data-text="desk"></a></div>
+ <dialog id="details" aria-labelledby="methodTitle">
+   <div class="modalTop"><h2 data-text="method" id="methodTitle"></h2><button id="close">×</button></div>
+   <p data-text="source"></p><p data-text="bounds"></p><p data-text="geometry"></p>
+   <p class="source">Melgaard et al. (2024) · Aalborg University · CC BY 4.0</p>
+   <div class="out"><a href="https://zenodo.org/records/10673763" data-text="data"></a><a href="https://doi.org/10.1016/j.dib.2024.110326" data-text="paper"></a><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0 ↗</a><a href="https://github.com/aetherion-dt/building-gym/tree/main/operations/office" data-text="code"></a></div>
+ </dialog>
+ <noscript>Enable JavaScript to replay the records.</noscript>
+</main>
+<script src="../../common/orbit.js"></script>
+<script src="../../common/fixtures.js"></script>
+<script src="readings.js"></script>
+<script src="study.js"></script>
+<script src="cutaway.js"></script>
+<script src="view.js"></script>
+<script src="strings.js"></script>
+<script src="office.js"></script>
+</body>
+</html>

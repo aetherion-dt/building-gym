@@ -171,7 +171,7 @@
    picker.disabled=power.length===1
   }
   for(const k of power.keys()){
-   const option=picker.options[k],text='L'+(k+1)+' · '+power[k]+'% · '+fig(lux[k])+' lx'
+   const option=picker.options[k],text='L'+(k+1)+' · '+power[k]+'% · '+luxText(lux[k])
    if(option.textContent!==text)option.textContent=text
   }
   if(picker.selectedIndex!==index)picker.selectedIndex=index
@@ -193,7 +193,7 @@
   }
   for(const [k,b] of Array.from(lights.children).entries()){
    const powerText=power[k]+'%'
-   const value='L'+(k+1)+' · '+fig(lux[k])+' lx · '+powerText
+   const value='L'+(k+1)+' · '+luxText(lux[k])+' · '+powerText
    if(b.title!==value){
     b.title=value
     b.setAttribute('aria-label',value)
@@ -231,7 +231,7 @@
   readout('traceOrigin',sourceName+' · '+hourName(h))
   readout('traceNow',(a.altitude>0?t('태양 ','Sun ','高度 ')+Math.max(0,alt)+'°':t('밤','Night','夜間'))+' · '+label)
   readout('traceLamp','L'+(i+1)+' · '+power[i]+'%')
-  readout('traceLux',fig(lux[i])+' lx')
+  readout('traceLux',luxText(lux[i]))
   const now=hour?source.format(hour.time).slice(0,5)+' · '+hour.temp+' °C · '+t('발표 ','Issued ','発表 ')+source.format(source.stamp):''
   const hint=t('곡선은 태양 고도 · 막대는 구름의 양','Sun elevation curve · bars show cloud cover','曲線は太陽高度・棒は雲量')
   const direct=$('traceBeam')
