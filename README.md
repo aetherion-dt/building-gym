@@ -8,6 +8,12 @@ Eight people enter R52. At 15:28, seven scheduled lights draw **210 W**. The day
 
 [![Meeting room R52, split lighting view with a shared timeline and occupancy, temperature and CO₂ traces](docs/meeting.png)](https://labs.atrn.ai/demo/building-gym/operations/?role=desk&lang=en#meeting)
 
+**Watch in 30 seconds**
+
+- [Which lights should dim first? A 3D daylight comparison](https://www.youtube.com/shorts/GXxzCYp-K5M) · [한국어](https://www.youtube.com/shorts/W8bj-zvoCn0) · [日本語](https://www.youtube.com/shorts/4EsEOA1xFfc)
+- [Cooling only when occupied: what do you save, and what do you lose?](https://www.youtube.com/shorts/FuCN1m8wL2s) · [한국어](https://www.youtube.com/shorts/n1gEvkbzhCA) · [日本語](https://www.youtube.com/shorts/VrJtgO5gkac)
+- [Why does dimming the lights by 90 W save only 55 W?](https://www.youtube.com/shorts/EdwuHjZSL1Y) · [한국어](https://www.youtube.com/shorts/qYmJVW8B70Y) · [日本語](https://www.youtube.com/shorts/VfahVmdN_u0)
+
 | Question | Try it | Inputs |
 | --- | --- | --- |
 | Will shading the windows save energy overall? | [Compare the same meeting with 45% transmission](https://labs.atrn.ai/demo/building-gym/operations/?role=desk&lang=en&bearing=ifc&shade=45#meeting). Switch between the two July records, then try another orientation. | Two automatic runs with the same attendance, ventilation and weather. The reference uses the 275° IFC window with the blind open. |
