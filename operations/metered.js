@@ -9,6 +9,7 @@
  let single=false,shifted=false
  const missing=t('결측','Missing','欠測')
  const points=meteredDay.points
+ const runs=meteredRuns(points)
  const arrival=points.findIndex(row=>row[2]>0)
  const empty=points.findIndex((row,i)=>i>arrival&&row[2]===0)
  const later=points.slice(empty,empty+12)
@@ -39,6 +40,7 @@
   const columns=j!==2?'':values.map((v,i)=>`<path d="M${(i+.5)*step} 60V${y(v).toFixed(2)}" stroke="currentColor" opacity=".55" stroke-width="${step*.7}"/>`).join('')
   return `<div class="signal sig${j}"><div><span>${single&&j===0?t("조명 전력량","Lighting energy","照明電力量"):metrics[j]}</span><strong></strong></div>
    <div class="trace"><svg viewBox="0 0 960 64" preserveAspectRatio="none" aria-hidden="true" fill="none">
+    ${single?runs.map(r=>`<rect class="runBand" data-start="${r.start}" x="${step*r.start}" width="${step*(r.end-r.start)}" height="60"/>`).join(''):''}
     <defs><linearGradient id="trace${j}" x2="0" y2="1"><stop stop-color="currentColor" stop-opacity=".26"/><stop offset="1" stop-color="currentColor" stop-opacity=".03"/></linearGradient></defs>
     <path d="M0 60H960 M0 0V60 M240 0V60 M480 0V60 M720 0V60 M960 0V60" stroke="var(--edge)" vector-effect="non-scaling-stroke"/>
     ${j===2?columns:area}
@@ -59,6 +61,9 @@
    stage.style.setProperty('--light',slot[2]/peaks[1])
    stage.style.setProperty('--ambient',.49+.36*slot[2]/peaks[1]+.15*slot[1]/peaks[0])
   }else{
+   const active=runs.find(r=>index>=r.start&&index<r.end)
+   panel.querySelectorAll('.runBand').forEach(el=>el.classList.toggle('current',+el.dataset.start===active?.start))
+   panel.querySelectorAll('.runChoice').forEach(el=>el.setAttribute('aria-pressed',String(+el.dataset.jump===active?.start)))
    const [,raw,,aligned]=points[index]
    const lx=v=>v==null?missing:v.toFixed(1)+' lx'
    const source=clock((index+192)%288)
@@ -74,7 +79,7 @@
    e.querySelector('i').style.top=(60-53*slot[j+1]/peaks[j])/64*100+'%'
   })
   input.setAttribute('aria-valuetext',label+' · '+Array.from(panel.querySelectorAll('.signal'),x=>x.innerText).join(' · '))
-  panel.querySelectorAll('[data-jump]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.jump===index)))
+  panel.querySelectorAll('.peakChoices [data-jump]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.jump===index)))
  }
  const daily=t('시간대별 평균','Daily profile','時間帯別の平均')
  const target=t('전력 최고','Peak power','最大電力')
@@ -110,7 +115,9 @@
      <div class="meterAxis"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
      <input type="range" min="0" max="${profile.length-1}" step="1" aria-label="${t('현지 시각','Local time','現地時刻')}">
      <div class="peakChoices">${events.map(([name,j])=>`<button type="button" data-jump="${j}">${name} <b>${clock(j)}</b></button>`).join('')}</div>
-     ${single?`<div class="clockPair"></div><div class="clockSource"></div>
+     ${single?`<div class="runTitle">${t('0명 기록 중 조명 사용 · 구간 합계 / 평균 전력','Zero count with lighting use · total / mean power','0人の記録中に照明を使用 · 区間合計 / 平均電力')}</div>
+     <div class="runChoices">${runs.map(r=>`<button class="runChoice" type="button" data-jump="${r.start}"><b>${clock(r.start)}–${clock(r.end)}</b><span>${r.minutes}${min}</span><strong>${r.wh.toFixed(2)} Wh / ${r.watts.toFixed(1)} W</strong></button>`).join('')}</div>
+     <div class="clockPair"></div><div class="clockSource"></div>
      <p>${t(`${clock(empty)}에 4명에서 0명으로 바뀐 뒤 한 시간 동안 조명에 ${used} Wh가 쓰였습니다. 낭비나 센서 오류로 단정할 수는 없습니다.`,`At ${clock(empty)} the count fell from 4 to 0. Lighting used ${used} Wh over the next hour. This alone cannot establish waste or a sensor fault.`,`${clock(empty)}に4人から0人になり、その後1時間の照明電力量は${used} Whでした。無駄やセンサー異常とは断定できません。`)}</p>`:''}
     </div>
    </div>
@@ -121,6 +128,7 @@
    </div><p>${r.days}${t('일간 집계 · 빈방에서 사용한 전력량입니다. 실제 절감 가능량은 별도 확인이 필요합니다.',' days recorded · Vacancy use alone cannot establish savings.','日間の集計 · 空室時の消費量から削減可能量は確定できません。')}</p>`}`,
   note:single?`<p>ROBOD v7 · Z. D. Tekler et al. · <a href="https://doi.org/10.6084/m9.figshare.19234530.v7">Figshare</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
   <p>${t('같은 공간의 5분 기록 288개입니다. 조명 전력량은 kWh를 Wh로 바꿨습니다. 조도 결측 7곳은 선을 끊고 음영으로 표시했습니다. +8시간은 조도에만 적용한 가설입니다.','288 five-minute records from one space. Lighting energy converted from kWh to Wh. Shaded breaks mark seven missing lux samples. Only lux timestamps shift in the +8 h hypothesis.','同じ空間の5分値288件。照明電力量をkWhからWhに換算。照度の欠測7件は線を切り、背景に色を付けました。＋8時間は照度だけをずらす仮説です。')}</p>`:`<p>${grid} ${t('15분 단위 평균에 사용한 5분 표본','Five-minute samples in 15-minute means','15分平均に使用した5分標本')} ${num(r.n-r.missing)} / ${num(r.n)} · ${t('빈방 조도 표본','Vacant light samples','空室時の照度標本')} ${num(n)}</p><p>National University of Singapore · SDE4 · 2021-09-07 – 12-23 · UTC+8 · Z. D. Tekler et al. · <a href="https://doi.org/10.6084/m9.figshare.19234530.v7">ROBOD v7</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+   <p>${t('당일 5분 기록에서 인원이 0명이고 조명 전력량이 양수인 연속 구간만 표시합니다. 인원이나 계량값이 빠지면 구간을 끊습니다. 조도는 별도입니다. 평균 전력은 구간 Wh를 시간으로 나눈 값입니다. 건물 전체 사용량이나 절감량은 아닙니다.','Within this day, each run requires zero people recorded and positive lighting Wh every five minutes. Missing counts or energy break the run. Lux is independent. Mean W = Wh divided by hours. These are neither building totals nor savings.','当日、5分ごとに人数が0人で照明電力量が正の区間です。人数か電力量が欠測なら区切ります。照度は別記録です。平均電力はWhを時間数で割った値で、建物全体の使用量や削減量ではありません。')}</p>
    <p>${t('야간 조도 피크를 고려해 실내 센서 시각에 8시간을 더한 경우와 원본을 비교합니다. 전력량과 인원 시각은 그대로입니다. 기록 공백에서 대기를 초기화하고 조도가 없어도 전력량을 합산합니다. 센서 조도는 책상 밝기와 다를 수 있습니다.','Compare an eight-hour shift of the indoor sensor clock against the original night peaks. Energy and occupancy clocks stay fixed. Gaps reset the wait. Energy includes intervals without lux. The sensor may differ from the work plane.','深夜の照度ピークを考慮し、センサー時刻に8時間を加えた場合と原本を比較します。電力と人数の時刻は固定です。欠測で待機をリセットし、照度欠測時も電力量を集計します。センサー値は机上照度と異なる場合があります。')} <a href="https://doi.org/10.5281/zenodo.24363981">Lura et al.</a></p>`}
  })
  // Keep the delay beside the only figures it affects, outside the chart controls.

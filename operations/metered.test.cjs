@@ -38,3 +38,9 @@ assert.deepEqual(points[206],[.00837,0,0,451.4714355])
 assert.ok(points.slice(206,218).every(r=>r[2]===0&&r[0]>0))
 assert.ok(Math.abs(points.slice(206,218).reduce((s,r)=>s+r[0]*1000,0)-101.144285)<1e-9)
 assert.ok(Math.abs(points.reduce((s,r)=>s+r[0],0)-2.637415693)<1e-9)
+const runs=require('./metered-runs')
+const day=runs(points)
+assert.deepEqual(day.map(r=>[r.start,r.end,r.minutes,r.wh.toFixed(2),r.watts.toFixed(1)]),
+ [[0,132,660,'600.59','54.6'],[206,288,410,'416.43','60.9']])
+const valid=[.001,null,0]
+assert.deepEqual(runs([valid,[.001,4,null],valid,[null,4,0],[0,4,0],valid,valid]).map(r=>[r.start,r.end]),[[0,1],[2,3],[5,7]])

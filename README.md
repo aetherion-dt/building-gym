@@ -1,5 +1,7 @@
 # Building Gym
 
+[Inspect the Singapore lighting record](https://labs.atrn.ai/demo/building-gym/operations/?role=owner&lang=en#meteredStudy). Select the recorded day to compare continuous intervals with a zero occupant count and positive lighting energy. Each interval shows duration, metered energy and mean power. Missing counts or readings break the interval. A zero count alone cannot establish that switching off was appropriate.
+
 ## From one meeting room to 20,000 lights
 
 [Take the 45-second tour](https://labs.atrn.ai/demo/building-gym/operations/?role=desk&lang=en&tour=1#meeting) · [한국어](https://labs.atrn.ai/demo/building-gym/operations/?role=desk&lang=ko&tour=1#meeting) · [日本語](https://labs.atrn.ai/demo/building-gym/operations/?role=desk&lang=ja&tour=1#meeting)

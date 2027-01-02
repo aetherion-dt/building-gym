@@ -4,16 +4,18 @@
  const say=(ko,en,ja)=>({en,ja})[document.documentElement.lang.slice(0,2)]||ko
  const extra=document.querySelector('.ls-note')
  if(extra){
+  const locale=[new URLSearchParams(location.search).get('lang'),document.documentElement.lang].find(v=>['ko','en','ja'].includes(v))||'ko'
   const studies=[
+   ['../operations/',{ko:'실측 · 0명일 때 조명 사용량 →',en:'Measured lighting use at zero occupancy count →',ja:'実測 · 0人の記録時の照明電力量 →'}[locale],'&role=owner&sample=17:10#meteredStudy'],
    ['workplane/',say('책상 높이와 조도 실측 →','Desk height and measured light →','机の高さと照度の実測 →')],
    ['../operations/office/',say('사무실 6곳의 점등 기록 →','Lighting in six offices →','6室の点灯記録 →')]
   ]
-  for(const [page,title]of studies.reverse()){
+  for(const [page,title,suffix=""]of studies.reverse()){
    const link=document.createElement('a')
    link.translate=false
    const requested=new URLSearchParams(location.search).get('lang')
    const lang=[requested,document.documentElement.lang,navigator.language].map(x=>x?.slice(0,2)).find(x=>['ko','ja','en'].includes(x))
-   link.href=page+'index.html?lang='+(lang||'en')
+   link.href=page+'index.html?lang='+(lang||'en')+suffix
    link.textContent=title
    if(window.top!==window)link.target='_top'
    extra.prepend(link,document.createTextNode(' '))
